@@ -22,6 +22,7 @@
 
 #include <string.h>
 
+#include <zephyr/bluetooth/conn.h>
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/led_strip.h>
@@ -54,6 +55,7 @@ static uint8_t battery_levels[ZMK_SPLIT_BLE_PERIPHERAL_COUNT];
 static bool battery_reported[ZMK_SPLIT_BLE_PERIPHERAL_COUNT];
 
 static struct k_work_delayable render_work;
+static bool battery_rgb_ready;
 static bool blink_phase = true;
 static uint8_t breath_level = 8;
 static int8_t breath_dir = 1;
@@ -261,7 +263,36 @@ static void render_work_cb(struct k_work *work) {
     }
 }
 
-static void schedule_render(void) { k_work_reschedule(&render_work, K_NO_WAIT); }
+static void schedule_render(void) {
+    if (!battery_rgb_ready) {
+        return;
+    }
+    k_work_reschedule(&render_work, K_NO_WAIT);
+}
+
+#if IS_ENABLED(CONFIG_BT)
+/*
+ * The split central's per-peripheral connection state has no public ZMK
+ * event, so re-render whenever any BLE connection changes. The render then
+ * asks the split transport which source ids are still connected.
+ */
+static void battery_rgb_connected(struct bt_conn *conn, uint8_t err) {
+    ARG_UNUSED(conn);
+    ARG_UNUSED(err);
+    schedule_render();
+}
+
+static void battery_rgb_disconnected(struct bt_conn *conn, uint8_t reason) {
+    ARG_UNUSED(conn);
+    ARG_UNUSED(reason);
+    schedule_render();
+}
+
+BT_CONN_CB_DEFINE(battery_rgb_conn_callbacks) = {
+    .connected = battery_rgb_connected,
+    .disconnected = battery_rgb_disconnected,
+};
+#endif // IS_ENABLED(CONFIG_BT)
 
 static int battery_rgb_battery_cb(const zmk_event_t *eh) {
     const struct zmk_peripheral_battery_state_changed *ev =
@@ -349,6 +380,7 @@ static int battery_rgb_init(void) {
     return 0;
 #endif
     k_work_init_delayable(&render_work, render_work_cb);
+    battery_rgb_ready = true;
 
 #if IS_ENABLED(CONFIG_ZMK_BATTERY_RGB_SELFTEST)
     k_work_reschedule(&selftest_work, K_SECONDS(2));
