@@ -108,14 +108,9 @@ include:
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
     artifact-name: dongle-lcd-eyelash_nano
-
-  # xiao_ble 版接收器（使用 adapter 自带的 xiao 引脚）
-  - board: xiao_ble//zmk
-    shield: prospector_adapter dongle-lcd
-    snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
-    artifact-name: dongle-lcd-xiao_ble
 ```
+
+目前只支持 / 只编译 `eyelash_nano` 版本。
 
 左右半键盘继续使用原来的 peripheral 配置，`dongle-lcd` 只负责 central。
 
@@ -154,19 +149,48 @@ snippet: studio-rpc-usb-uart joystick-psp-dongle-central
 `dongle-lcd.conf` 中的核心项：
 
 ```conf
-CONFIG_LV_Z_VDB_SIZE=25
+# ST7789 是 RGB565 彩色屏，必须强制 16 位；否则 ZMK 的单色屏默认值
+# (LV_COLOR_DEPTH_1) 会让 LVGL 发送 1bpp 缓冲，屏幕保持黑屏。
+CONFIG_LV_COLOR_DEPTH_16=y
+CONFIG_LV_Z_BITS_PER_PIXEL=16
+CONFIG_LV_COLOR_16_SWAP=y
+CONFIG_LV_Z_VDB_SIZE=12
 CONFIG_LV_Z_DOUBLE_VDB=n
-CONFIG_LV_Z_MEM_POOL_SIZE=40960
+CONFIG_LV_Z_MEM_POOL_SIZE=32768
+
+CONFIG_MAIN_STACK_SIZE=8192
+CONFIG_ZMK_WATCHDOG=n
+CONFIG_ZMK_WATCHDOG_STUDIO_RPC=n
+CONFIG_ZMK_SLEEP=n
+
 CONFIG_PROSPECTOR_BACKLIGHT_OFF_ON_IDLE=n
 CONFIG_PROSPECTOR_MIN_IDLE_TIMEOUT_MS=600000
 CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE=n
 CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 ```
 
+- `LV_COLOR_DEPTH_16` / `LV_Z_BITS_PER_PIXEL=16`：点亮 LCD 的关键。`VDB_SIZE=12`
+  是按 16bpp 调过的行数，`MEM_POOL_SIZE=32768` 为 16bpp 让出 RAM。
+- `CONFIG_MAIN_STACK_SIZE=8192`：ST7789、LVGL 状态屏等初始化在 USB 之前跑在
+  main stack 上，4 KB 在多模块 dongle 上不够，8 KB 更稳。
+- `CONFIG_ZMK_WATCHDOG=n` / `CONFIG_ZMK_SLEEP=n`：dongle 先保持最干净的启动路径。
+  需要 watchdog 诊断时可以再打开，但要确认启动/连接窗口能正常喂狗。
 - `CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE=n`：dongle 本身没有按键活动，不能按空闲熄屏。
 - `PROSPECTOR_STATUS_SCREEN_*` 可改成 `CLASSIC` / `RADII` / `FIELD`，对应
   `prospector-zmk-module` 内置的其它状态界面主题。
 - 若屏幕刷新异常或内存不足，可上调 `CONFIG_LV_Z_MEM_POOL_SIZE`（会占用 RAM）。
+
+### 为什么之前会黑屏 / 起不来
+
+- **黑屏**：`new_trackpad` 最终配置解析成了 `LV_COLOR_DEPTH_1` +
+  `LV_Z_BITS_PER_PIXEL=1`，但面板是 `ST7789V_RGB565`。LVGL 把 1 位缓冲发给
+  ST7789，屏幕就一直是黑的。仓库里 `737c8503` 曾经修过，后来 `24a2fa72`
+  把 16 位配置删掉了，本模块把它恢复并做了 RAM 预算。
+- **启动不稳定**：main stack 只有 4096，而 dongle 上多了 display、watchdog、
+  PSP/TPS43 等 `POST_KERNEL` 初始化；初始化在 USB 之前，溢出时没有任何日志。
+  提到 8192 并先关闭 watchdog/sleep 后稳定。
+- 本模块的 CI 构建不包含 PSP 摇杆中继，RAM 会比完整 Sofle dongle 低一些；
+  完整配置加上摇杆中继后仍需留意 RAM 余量。
 
 ### eyelash_nano 的 ST7789 引脚
 
@@ -196,8 +220,8 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 ## CI
 
 `.github/workflows/build.yml` 使用 `cormoran/zmk` 的
-`build-user-config.yml@main+dya`，按 `build.yaml` 编译
-`eyelash_nano` + `xiao_ble` 两个目标。仓库内的 `config/` 只是编译测试用的
+`build-user-config.yml@main+dya`，按 `build.yaml` 只编译 `eyelash_nano`
+一个目标（不再编译 `xiao_ble` 版本）。仓库内的 `config/` 只是编译测试用的
 最小配置，不是某把键盘的正式固件配置。
 
 ## 命名说明
