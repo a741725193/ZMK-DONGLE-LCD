@@ -172,6 +172,10 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 - `CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE=n`：dongle 本身没有按键活动，不能按空闲熄屏。
 - `PROSPECTOR_STATUS_SCREEN_*` 可改成 `CLASSIC` / `RADII` / `FIELD`，对应
   `prospector-zmk-module` 内置的其它状态界面主题。
+- 这个 dongle 没有光线传感器和触摸屏：`PROSPECTOR_USE_AMBIENT_LIGHT_SENSOR`、
+  `APDS9960`、`INPUT_CST816S`、`PROSPECTOR_TOUCH_UI` 都显式关闭；LVGL 的
+  `button` / `switch` / `slider`（只被触摸 UI 使用）和 `I2C` 也关闭。
+  `CONFIG_SENSOR=y` 仅用于 ZMK keymap 的编码器/传感器事件，不是光线传感器。
 - 若屏幕刷新异常或内存不足，可上调 `CONFIG_LV_Z_MEM_POOL_SIZE`（会占用 RAM）。
 
 ### 为什么之前会黑屏 / 起不来
