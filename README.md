@@ -206,7 +206,8 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
   - `>= 50%`：绿色
 - 亮度：`CONFIG_ZMK_BATTERY_RGB_BRIGHTNESS=64`（0–255）
 - 连接状态通过 ZMK split transport 的 `get_available_source_ids()` 获取，
-  不只是依赖“有没有收到电量事件”，所以左右手都断开后会回到蓝色。
+  不只是依赖“有没有收到电量事件”；BLE 连接/断开回调会触发重新渲染，所以
+  左右手都断开后会立即回到蓝色。
 
 如果以后把 LED 改成串联：
 
@@ -217,9 +218,10 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 - `LEFT_SOURCE` / `RIGHT_SOURCE` 是**连接顺序索引**，不是物理左右；如果左右
   反了，把 0/1 对调。
 
-> 蓝色呼吸 vs 蓝色常亮的实测结果：两者最终 Flash 都是 **549,076 B**、
-> RAM 都是 **214,124 B**，差异被链接对齐吸收，没有可测量的 ROM/RAM 开销，
-> 所以保留蓝色呼吸效果。
+> 蓝色呼吸 vs 蓝色常亮的对比构建：两者都是 Flash **549,076 B** / RAM
+> **214,124 B**，差异为 0（被链接对齐吸收），所以保留蓝色呼吸效果。加入
+> BLE 连接/断开回调后，最终固件为 Flash **549,140 B** / RAM **214,124 B**，
+> 回调只增加 64 B Flash、0 B RAM。
 
 ### eyelash_nano 的 ST7789 引脚
 
