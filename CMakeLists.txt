@@ -1,4 +1,10 @@
 # ZMK-DONGLE-LCD
 #
-# Devicetree / Kconfig-only module: the dongle (central) shield is defined
-# under boards/shields/dongle-lcd. There is no C source to compile here.
+# The dongle's battery/connection RGB indicator is built into this module
+# (src/battery_rgb.c). Do not add tokyo2006/zmk-battery-rgb as well: both
+# would define CONFIG_ZMK_BATTERY_RGB.
+
+if(CONFIG_ZMK_BATTERY_RGB)
+  zephyr_library()
+  zephyr_library_sources(src/battery_rgb.c)
+endif()

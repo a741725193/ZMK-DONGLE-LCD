@@ -29,6 +29,7 @@ ZMK-DONGLE-LCD/
 │   ├── Kconfig.defconfig
 │   └── boards/
 │       └── eyelash_nano.overlay        # ST7789 / 背光引脚（P0.19/P0.07/P0.17/P0.14/P0.03/P0.23）
+├── src/battery_rgb.c                   # 内置 RGB 电池/连接指示灯驱动
 ├── zephyr/module.yml
 ├── CMakeLists.txt
 ├── Kconfig
@@ -51,10 +52,13 @@ ZMK-DONGLE-LCD/
 ### 功能模块（`dongle-lcd.conf` 中引用到的配置项）
 
 - `zmk-module-runtime-input-processor`（`&mouse_runtime_input_processor`，必需）
-- `zmk-battery-rgb`（电池指示灯，可选，去掉对应 `CONFIG_ZMK_BATTERY_RGB` 即可）
 - `tps43-input-module`（TPS43 trackpad 的 Studio RPC relay，可选）
 - 其余 Studio / Fast Keymap / Runtime Macro / Watchdog 等模块为可选，
   不需要时删除 `dongle-lcd.conf` 中对应段落即可。
+
+> RGB 电池/连接指示灯驱动已经内置在 `src/battery_rgb.c`，**不要再添加
+> `tokyo2006/zmk-battery-rgb`**，否则会和本模块重复定义
+> `CONFIG_ZMK_BATTERY_RGB`。
 
 > `&mouse_runtime_input_processor` 在 devicetree 里是无条件引用的，
 > 因此 `zmk-module-runtime-input-processor` 是硬依赖。
@@ -189,6 +193,32 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
   提到 8192 并先关闭 watchdog/sleep 后稳定。
 - 接收器端不包含摇杆中继；摇杆只存在于右半键盘的构建里。dongle 的 RAM 主要留给
   display、TPS43 RPC、Studio 和 BLE。
+
+## RGB 电池 / 连接指示灯
+
+驱动内置在 `src/battery_rgb.c`，从 `zmk-battery-rgb` 迁入并改为：
+
+- **没有任何从设备连接**（或尚未收到电量）→ **蓝色**
+- 当前硬件是 3 颗 WS2812 并联，`chain-length = <1>` → 蓝色**呼吸**
+- 有从设备上报电量后，取**已连接设备中较低的电量**显示：
+  - `< 20%`：红色，500 ms 闪烁
+  - `20% ~ 49%`：橙色
+  - `>= 50%`：绿色
+- 亮度：`CONFIG_ZMK_BATTERY_RGB_BRIGHTNESS=64`（0–255）
+- 连接状态通过 ZMK split transport 的 `get_available_source_ids()` 获取，
+  不只是依赖“有没有收到电量事件”，所以左右手都断开后会回到蓝色。
+
+如果以后把 LED 改成串联：
+
+- `chain-length = <2>`：pixel 0 = 左手电量（`LEFT_SOURCE`），
+  pixel 1 = 右手电量（`RIGHT_SOURCE`）
+- `chain-length = <3>`：pixel 2 额外显示输出状态
+  （USB 绿色 / BLE 已连接蓝色 / 其它红色）
+- `LEFT_SOURCE` / `RIGHT_SOURCE` 是**连接顺序索引**，不是物理左右；如果左右
+  反了，把 0/1 对调。
+
+> 蓝色呼吸和蓝色常亮的 ROM/RAM 差异见提交记录：呼吸只多用几十字节，
+> 不到 0.1%，所以保留呼吸效果。
 
 ### eyelash_nano 的 ST7789 引脚
 
