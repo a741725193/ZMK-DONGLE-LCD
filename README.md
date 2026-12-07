@@ -200,6 +200,14 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 `eyelash_nano` + `xiao_ble` 两个目标。仓库内的 `config/` 只是编译测试用的
 最小配置，不是某把键盘的正式固件配置。
 
+## 命名说明
+
+ZMK 官方硬件元数据 schema 的 `id` 只允许小写字母、数字、下划线和 `/`。
+本模块为了在 `build.yaml` 中保持直观，shield 名称使用 `dongle-lcd`（Zephyr
+的 shield 发现是按文件名/路径的，CI 已验证可用）。如果以后要把它收录进
+ZMK 官方硬件元数据集合，需要把目录、文件名和 `.zmk.yml` 的 `id` 改成
+`dongle_lcd`。
+
 ## License
 
 MIT
