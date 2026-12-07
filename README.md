@@ -217,8 +217,9 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 - `LEFT_SOURCE` / `RIGHT_SOURCE` 是**连接顺序索引**，不是物理左右；如果左右
   反了，把 0/1 对调。
 
-> 蓝色呼吸和蓝色常亮的 ROM/RAM 差异见提交记录：呼吸只多用几十字节，
-> 不到 0.1%，所以保留呼吸效果。
+> 蓝色呼吸 vs 蓝色常亮的实测结果：两者最终 Flash 都是 **549,076 B**、
+> RAM 都是 **214,124 B**，差异被链接对齐吸收，没有可测量的 ROM/RAM 开销，
+> 所以保留蓝色呼吸效果。
 
 ### eyelash_nano 的 ST7789 引脚
 
