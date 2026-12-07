@@ -12,7 +12,7 @@ config ZMK_BATTERY_RGB
       chain-length 2: the two halves only. chain-length 1: the lower half.
 
       If no peripheral is connected (or no battery has been reported yet),
-      the battery pixel(s) are blue; on a 1-pixel chain the blue breathes.
+      the battery pixel(s) are purple; on a 1-pixel chain the purple breathes.
 
 config ZMK_BATTERY_RGB_LEFT_SOURCE
     int "Peripheral index shown on pixel 0"

@@ -14,10 +14,10 @@
  * 1 pixel: the lowest battery among the connected halves.
  *
  * If no peripheral is connected (or it has not reported a battery yet), the
- * battery pixels are blue. On a 1-pixel chain the blue breathes.
+ * battery pixels are purple. On a 1-pixel chain the purple breathes.
  *
  * Rendering is event driven; the only timers are the low-battery blink and
- * the blue breathing animation.
+ * the purple breathing animation.
  */
 
 #include <string.h>
@@ -67,7 +67,7 @@ static struct led_rgb scaled(struct led_rgb c) {
     return c;
 }
 
-static struct led_rgb blue(void) { return scaled((struct led_rgb){.b = 255}); }
+static struct led_rgb purple(void) { return scaled((struct led_rgb){.r = 255, .b = 255}); }
 
 static struct led_rgb color_for_level(uint8_t level) {
     if (level < LOW_THRESHOLD) {
@@ -171,7 +171,7 @@ static bool battery_pixel(struct led_rgb *pixel, int source, bool connected) {
 
     if (!connected || !source_level(source, &level)) {
         /* Not connected, or connected but no battery report yet. */
-        *pixel = blue();
+        *pixel = purple();
         return false;
     }
 
@@ -232,7 +232,7 @@ static void render_work_cb(struct k_work *work) {
             blink = level < LOW_THRESHOLD;
         } else {
             /* No peripheral connected, or none has reported a battery yet. */
-            pixels[0] = (struct led_rgb){.b = breath_level};
+            pixels[0] = (struct led_rgb){.r = breath_level, .b = breath_level};
             breathe = true;
         }
     }

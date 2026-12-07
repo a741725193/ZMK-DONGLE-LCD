@@ -198,8 +198,8 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 
 驱动内置在 `src/battery_rgb.c`，从 `zmk-battery-rgb` 迁入并改为：
 
-- **没有任何从设备连接**（或尚未收到电量）→ **蓝色**
-- 当前硬件是 3 颗 WS2812 并联，`chain-length = <1>` → 蓝色**呼吸**
+- **没有任何从设备连接**（或尚未收到电量）→ **紫色**
+- 当前硬件是 3 颗 WS2812 并联，`chain-length = <1>` → 紫色**呼吸**
 - 有从设备上报电量后，取**已连接设备中较低的电量**显示：
   - `< 20%`：红色，500 ms 闪烁
   - `20% ~ 49%`：橙色
@@ -207,7 +207,7 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 - 亮度：`CONFIG_ZMK_BATTERY_RGB_BRIGHTNESS=64`（0–255）
 - 连接状态通过 ZMK split transport 的 `get_available_source_ids()` 获取，
   不只是依赖“有没有收到电量事件”；BLE 连接/断开回调会触发重新渲染，所以
-  左右手都断开后会立即回到蓝色。
+  左右手都断开后会立即回到紫色。
 
 如果以后把 LED 改成串联：
 
@@ -218,8 +218,8 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 - `LEFT_SOURCE` / `RIGHT_SOURCE` 是**连接顺序索引**，不是物理左右；如果左右
   反了，把 0/1 对调。
 
-> 蓝色呼吸 vs 蓝色常亮的对比构建：两者都是 Flash **549,076 B** / RAM
-> **214,124 B**，差异为 0（被链接对齐吸收），所以保留蓝色呼吸效果。加入
+> 紫色呼吸 vs 紫色常亮的对比构建：两者都是 Flash **549,076 B** / RAM
+> **214,124 B**，差异为 0（被链接对齐吸收），所以保留紫色呼吸效果。加入
 > BLE 连接/断开回调后，最终固件为 Flash **549,140 B** / RAM **214,124 B**，
 > 回调只增加 64 B Flash、0 B RAM。
 
