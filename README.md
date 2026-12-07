@@ -119,7 +119,26 @@ include:
 
 左右半键盘继续使用原来的 peripheral 配置，`dongle-lcd` 只负责 central。
 
-### 3. 原来的 joystick relay（可选）
+### 3. keymap 文件名（重要）
+
+ZMK 只会按 **shield 名 / 板名** 查找 keymap，例如 `dongle-lcd.keymap`、
+`eyelash_nano.keymap`。原来的 `sofle_trackball.keymap` 能匹配
+`sofle_trackball_left/right/dongle`，但匹配不到改名后的 `dongle-lcd`。
+
+在 `config/` 里加一个同名 keymap 即可复用原来的键位表：
+
+```c
+// config/dongle-lcd.keymap
+#include "sofle_trackball.keymap"
+```
+
+或者在使用该模块的 build 目标里显式指定：
+
+```yml
+cmake-args: -DKEYMAP_FILE=/absolute/path/to/config/sofle_trackball.keymap
+```
+
+### 4. 原来的 joystick relay（可选）
 
 原 Sofle 配置里的 `joystick-psp-dongle-central` snippet 不在本模块内。如果仍需
 PSP 摇杆中继，在 build 目标里加上这个 snippet（或把它也抽成独立 snippet）：

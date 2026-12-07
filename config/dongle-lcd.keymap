@@ -1,0 +1,9 @@
+/*
+ * ZMK looks for a keymap whose name matches the shield (`dongle-lcd`) or the
+ * board. Reuse the shared keyboard keymap so the dongle compiles exactly the
+ * same layers as the halves.
+ *
+ * For your own zmk-config, add a file with this name next to your main
+ * keymap (or pass -DKEYMAP_FILE=<path> in cmake-args).
+ */
+#include "sofle_trackball.keymap"
