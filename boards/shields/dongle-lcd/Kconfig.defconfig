@@ -1,0 +1,12 @@
+if SHIELD_DONGLE_LCD
+
+config ZMK_KEYBOARD_NAME
+    default "dongle-lcd"
+
+config ZMK_SPLIT
+    default y
+
+config ZMK_SPLIT_ROLE_CENTRAL
+    default y
+
+endif # SHIELD_DONGLE_LCD

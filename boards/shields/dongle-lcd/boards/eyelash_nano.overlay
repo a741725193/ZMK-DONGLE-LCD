@@ -1,0 +1,86 @@
+/*
+ * ZMK-DONGLE-LCD - eyelash_nano board overlay
+ *
+ * ST7789 LCD wiring used by the dongle PCB. The prospector_adapter shield
+ * has its own eyelash_nano overlay (nice_nano-style pins); this file is
+ * processed after it because the build uses:
+ *
+ *     shield: prospector_adapter dongle-lcd
+ *
+ * so the pin assignments here win.
+ *
+ *   ST7789V (SPI3 + MIPI-DBI):
+ *     SCK  = P0.19
+ *     MOSI = P0.07
+ *     CS   = P0.17
+ *     DC   = P0.14
+ *     RES  = P0.03
+ *     BLK  = P0.23 (PWM1, inverted)
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+&pinctrl {
+    dongle_lcd_spi3_default: dongle_lcd_spi3_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 19)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 7)>;
+        };
+    };
+
+    dongle_lcd_spi3_sleep: dongle_lcd_spi3_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 19)>,
+                    <NRF_PSEL(SPIM_MOSI, 0, 7)>;
+            low-power-enable;
+        };
+    };
+
+    dongle_lcd_pwm1_default: dongle_lcd_pwm1_default {
+        group1 {
+            psels = <NRF_PSEL(PWM_OUT0, 0, 23)>;
+            nordic,invert;
+        };
+    };
+
+    dongle_lcd_pwm1_sleep: dongle_lcd_pwm1_sleep {
+        group1 {
+            psels = <NRF_PSEL(PWM_OUT0, 0, 23)>;
+            low-power-enable;
+        };
+    };
+};
+
+disp_spi: &spi3 {
+    pinctrl-0 = <&dongle_lcd_spi3_default>;
+    pinctrl-1 = <&dongle_lcd_spi3_sleep>;
+    cs-gpios = <&gpio0 17 GPIO_ACTIVE_LOW>;
+};
+
+&pwm1 {
+    pinctrl-0 = <&dongle_lcd_pwm1_default>;
+    pinctrl-1 = <&dongle_lcd_pwm1_sleep>;
+};
+
+/ {
+    mipi_dbi {
+        dc-gpios = <&gpio0 14 GPIO_ACTIVE_HIGH>;
+        reset-gpios = <&gpio0 3 GPIO_ACTIVE_LOW>;
+    };
+};
+
+/*
+ * The prospector_adapter eyelash_nano overlay enables the APDS9960 ambient
+ * light sensor on i2c0 with default pins P0.17 (SCL) / P0.20 (SDA).
+ * P0.17 is the display chip-select here, so i2c0 init steals the CS line
+ * and every panel write is lost (driver init still logs the orientation,
+ * the screen stays black). This dongle has no ALS: disable both.
+ */
+&apds9960 {
+    status = "disabled";
+};
+
+&i2c0 {
+    status = "disabled";
+};

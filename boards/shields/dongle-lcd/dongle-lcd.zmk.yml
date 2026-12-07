@@ -1,0 +1,8 @@
+file_format: "1"
+id: dongle-lcd
+name: dongle-lcd
+type: shield
+url: https://github.com/a741725193/ZMK-DONGLE-LCD
+features:
+  - display
+  - pointer

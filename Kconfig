@@ -1,0 +1,4 @@
+# ZMK-DONGLE-LCD
+#
+# No module-level Kconfig options yet. Shield options live in
+# boards/shields/dongle-lcd/Kconfig.defconfig.

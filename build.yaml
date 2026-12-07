@@ -1,0 +1,17 @@
+---
+# Compile-test matrix for this module (CI only).
+#
+# The LCD is provided by the prospector_adapter shield from
+# tokyo2006/prospector-zmk-module. Keep it BEFORE dongle-lcd so the dongle's
+# board overlay can override the ST7789 pin mapping.
+include:
+  - board: eyelash_nano
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
+    artifact-name: dongle-lcd-eyelash_nano
+  - board: xiao_ble//zmk
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
+    artifact-name: dongle-lcd-xiao_ble
