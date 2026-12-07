@@ -133,14 +133,8 @@ ZMK 只会按 **shield 名 / 板名** 查找 keymap，例如 `dongle-lcd.keymap`
 cmake-args: -DKEYMAP_FILE=/absolute/path/to/config/sofle_trackball.keymap
 ```
 
-### 4. 原来的 joystick relay（可选）
-
-原 Sofle 配置里的 `joystick-psp-dongle-central` snippet 不在本模块内。如果仍需
-PSP 摇杆中继，在 build 目标里加上这个 snippet（或把它也抽成独立 snippet）：
-
-```yml
-snippet: studio-rpc-usb-uart joystick-psp-dongle-central
-```
+> 接收器端不包含摇杆中继。这个 dongle 没有摇杆硬件；PSP 摇杆只保留在右半键盘的
+> `joystick-psp*` 构建里。
 
 ---
 
@@ -187,10 +181,10 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
   ST7789，屏幕就一直是黑的。仓库里 `737c8503` 曾经修过，后来 `24a2fa72`
   把 16 位配置删掉了，本模块把它恢复并做了 RAM 预算。
 - **启动不稳定**：main stack 只有 4096，而 dongle 上多了 display、watchdog、
-  PSP/TPS43 等 `POST_KERNEL` 初始化；初始化在 USB 之前，溢出时没有任何日志。
+  TPS43 等 `POST_KERNEL` 初始化；初始化在 USB 之前，溢出时没有任何日志。
   提到 8192 并先关闭 watchdog/sleep 后稳定。
-- 本模块的 CI 构建不包含 PSP 摇杆中继，RAM 会比完整 Sofle dongle 低一些；
-  完整配置加上摇杆中继后仍需留意 RAM 余量。
+- 接收器端不包含摇杆中继；摇杆只存在于右半键盘的构建里。dongle 的 RAM 主要留给
+  display、TPS43 RPC、Studio 和 BLE。
 
 ### eyelash_nano 的 ST7789 引脚
 
@@ -215,7 +209,7 @@ CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR=y
 - 移除了原 `sofle_trackball.dtsi` 里的 RGB 灯带、背光、真实 kscan 等键盘硬件，
   只保留 transform / 物理布局 / sensors
 - 保留 `boards/eyelash_nano.overlay` 的屏幕引脚与 APDS9960/i2c0 冲突修复
-- PSP 摇杆中继不包含在模块内（见上文，可选）
+- 接收器不包含 PSP 摇杆中继（dongle 无摇杆硬件；摇杆只保留在右半键盘构建）
 
 ## CI
 
