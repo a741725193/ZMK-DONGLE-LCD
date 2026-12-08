@@ -42,7 +42,8 @@ west build -b eyelash_nano \
      -DCONFIG_ZMK_STUDIO=y \
      -DCONFIG_ZMK_STUDIO_LOCKING=n \
      -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y \
-     -DCONFIG_ZMK_WPM=y
+     -DCONFIG_ZMK_WPM=y \
+     -DCMAKE_EXE_LINKER_FLAGS=-Wl,--wrap=zmk_display_status_screen
 ```
 
 The module must be in `west.yml` as usual, together with

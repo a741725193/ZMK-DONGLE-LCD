@@ -21,5 +21,14 @@ if(CONFIG_ZMK_DONGLE_LCD_FIELD_POC)
     src/themes/field/field_layout.c
   )
   zephyr_include_directories(src/themes/field)
-  zephyr_ld_options(-Wl,--wrap=zmk_display_status_screen)
+
+  # zephyr_ld_options() from a module is not applied to the final
+  # zephyr_final link in the CI build. Require the wrap to arrive through
+  # CMAKE_EXE_LINKER_FLAGS (build.yaml does this for the PoC target).
+  if(NOT CMAKE_EXE_LINKER_FLAGS MATCHES "--wrap=zmk_display_status_screen")
+    message(WARNING
+      "ZMK_DONGLE_LCD_FIELD_POC needs "
+      "-DCMAKE_EXE_LINKER_FLAGS=-Wl,--wrap=zmk_display_status_screen; "
+      "otherwise the stock status screen stays visible.")
+  endif()
 endif()
