@@ -141,3 +141,12 @@ config ZMK_DONGLE_LCD_PORTRAIT_MONO_FONTS
     help
       Replace the four generated fonts with LVGL's built-in Montserrat 20/28 to
       isolate a crash to the font files.
+
+config ZMK_DONGLE_LCD_PORTRAIT_PART
+    int "Portrait diagnostic part (0=full, 1=labels only, 2=boxes only)"
+    range 0 2
+    default 0
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Build only the text or only the boxes of the C layout to isolate a crash
+      during widget creation.
