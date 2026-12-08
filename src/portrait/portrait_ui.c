@@ -13,6 +13,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
+#include <zephyr/sys/util.h>
 
 #ifndef CONFIG_ZMK_DONGLE_LCD_BRAND
 #define CONFIG_ZMK_DONGLE_LCD_BRAND ""
