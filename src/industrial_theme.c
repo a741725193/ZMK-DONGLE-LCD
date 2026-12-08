@@ -1,16 +1,12 @@
 /*
- * ZMK-DONGLE-LCD - FIELD theme proof of concept
+ * ZMK-DONGLE-LCD - INDUSTRIAL status-screen theme
  *
  * Keeps tokyo2006/prospector-zmk-module's ST7789 driver, board overlays,
  * backlight and battery RGB indicator, but replaces only the display status
- * screen component. The FIELD renderer is ported from
- * S7venYoung/zmk-prospector (display-themes/src/field_layout.c).
- *
- * This adapter is intentionally small: it turns the central's ZMK events
- * (layer, HID modifiers, split battery/connection, output, WPM) into the
- * arguments expected by field_layout_update().
+ * screen component. The dashboard is built from fonts/widgets already used by
+ * the stock OPERATOR screen; the generated industrial fonts and triangle
+ * artwork were removed after they crashed this target at first draw.
  */
-
 #include <lvgl.h>
 #include <stdio.h>
 #include <string.h>
@@ -33,13 +29,11 @@
 #include <zmk/events/endpoint_changed.h>
 #include <zmk/events/wpm_state_changed.h>
 
-#include "field_layout.h"
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
 #include "industrial_lite.h"
-#endif
 
-#if !IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL)
-struct field_poc_state {
+#define FIRST_REFRESH_MS 300
+
+struct theme_state {
     uint8_t layer;
     uint8_t wpm;
     uint8_t battery_level[2];
@@ -48,13 +42,13 @@ struct field_poc_state {
     uint8_t profile;
     bool usb_connected;
     bool ble_connected;
-    bool ble_bonded;
 };
 
 static uint8_t battery_level[2];
 static bool battery_connected[2];
 static uint8_t active_profile;
-static bool field_ready;
+static bool theme_ready;
+static bool live_reads_allowed;
 
 static uint8_t clamp_profile(int index) {
     if (index < 0 || index >= ZMK_BLE_PROFILE_COUNT) {
@@ -63,16 +57,14 @@ static uint8_t clamp_profile(int index) {
     return (uint8_t)index;
 }
 
-static struct field_poc_state field_poc_get_state(const zmk_event_t *eh) {
-    bool initializing = (eh == NULL);
+static struct theme_state theme_get_state(const zmk_event_t *eh) {
+    bool initializing = (eh == NULL) && !live_reads_allowed;
 
     if (!initializing) {
         const struct zmk_peripheral_battery_state_changed *battery =
             as_zmk_peripheral_battery_state_changed(eh);
         if (battery != NULL && battery->source < ARRAY_SIZE(battery_level)) {
             battery_level[battery->source] = battery->state_of_charge;
-            /* A reported level means this half is reachable; a later
-             * split-status event can still mark it disconnected. */
             battery_connected[battery->source] = true;
         }
 
@@ -89,17 +81,14 @@ static struct field_poc_state field_poc_get_state(const zmk_event_t *eh) {
         }
     }
 
-    struct field_poc_state state = {0};
+    struct theme_state state = {0};
     state.profile = active_profile;
 
-    /* Do not call live USB/BLE/HID/keymap APIs during display initialization.
-     * The first render uses safe defaults; subsequent events refresh them. */
     if (!initializing) {
         state.layer = (uint8_t)zmk_keymap_highest_layer_active();
         state.modifiers = (uint8_t)zmk_hid_get_explicit_mods();
         state.usb_connected = zmk_usb_is_powered();
         state.ble_connected = zmk_ble_profile_is_connected(active_profile);
-        state.ble_bonded = !zmk_ble_profile_is_open(active_profile);
 #if IS_ENABLED(CONFIG_ZMK_WPM)
         int wpm = zmk_wpm_get_state();
         state.wpm = (wpm > 0 && wpm < 256) ? (uint8_t)wpm : 0;
@@ -115,8 +104,8 @@ static struct field_poc_state field_poc_get_state(const zmk_event_t *eh) {
     return state;
 }
 
-static void field_poc_update(struct field_poc_state state) {
-    if (!field_ready) {
+static void theme_update(struct theme_state state) {
+    if (!theme_ready) {
         return;
     }
 
@@ -129,42 +118,43 @@ static void field_poc_update(struct field_poc_state state) {
         snprintf(layer_name, sizeof(layer_name), "L%u", state.layer);
     }
 
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
     industrial_lite_update(state.layer, layer_name, state.battery_level[0],
                            state.battery_valid[0], state.battery_level[1],
                            state.battery_valid[1], state.wpm, state.modifiers,
                            state.usb_connected, state.profile,
                            state.ble_connected);
-#else
-    field_layout_update(state.layer, layer_name, state.battery_level[0],
-                        state.battery_valid[0], state.battery_level[1],
-                        state.battery_valid[1], state.wpm, state.modifiers,
-                        state.usb_connected, state.profile, state.ble_connected,
-                        state.ble_bonded);
-#endif
 }
 
-ZMK_DISPLAY_WIDGET_LISTENER(field_poc_listener, struct field_poc_state, field_poc_update,
-                            field_poc_get_state)
-ZMK_SUBSCRIPTION(field_poc_listener, zmk_layer_state_changed);
-ZMK_SUBSCRIPTION(field_poc_listener, zmk_keycode_state_changed);
-ZMK_SUBSCRIPTION(field_poc_listener, zmk_peripheral_battery_state_changed);
-ZMK_SUBSCRIPTION(field_poc_listener, zmk_split_central_status_changed);
-ZMK_SUBSCRIPTION(field_poc_listener, zmk_ble_active_profile_changed);
-ZMK_SUBSCRIPTION(field_poc_listener, zmk_endpoint_changed);
+ZMK_DISPLAY_WIDGET_LISTENER(theme_listener, struct theme_state, theme_update,
+                            theme_get_state)
+ZMK_SUBSCRIPTION(theme_listener, zmk_layer_state_changed);
+ZMK_SUBSCRIPTION(theme_listener, zmk_keycode_state_changed);
+ZMK_SUBSCRIPTION(theme_listener, zmk_peripheral_battery_state_changed);
+ZMK_SUBSCRIPTION(theme_listener, zmk_split_central_status_changed);
+ZMK_SUBSCRIPTION(theme_listener, zmk_ble_active_profile_changed);
+ZMK_SUBSCRIPTION(theme_listener, zmk_endpoint_changed);
 #if IS_ENABLED(CONFIG_ZMK_WPM)
-ZMK_SUBSCRIPTION(field_poc_listener, zmk_wpm_state_changed);
+ZMK_SUBSCRIPTION(theme_listener, zmk_wpm_state_changed);
 #endif
-#endif /* !CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL */
 
 /*
- * Replace the status-screen component directly.
- *
- * The app object is linked before the Prospector module's static library, so
- * this strong definition satisfies ZMK's zmk_display_status_screen() reference
- * and the module's custom_status_screen.o is not pulled in. This is more
- * reliable than --wrap on the final Zephyr link, which did not redirect the
- * call in CI.
+ * Delay the first live read by a few display frames. Reading USB/BLE/HID
+ * state from zmk_display_status_screen() was the common factor in the early
+ * bring-up failures; doing it from the LVGL thread shortly after boot is safe
+ * and still gives the user live layer/battery/WPM data without pressing a key.
+ */
+static void first_refresh_cb(lv_timer_t *timer) {
+    lv_timer_delete(timer);
+    live_reads_allowed = true;
+    theme_listener_init();
+}
+
+/*
+ * ZMK asks the display layer for zmk_display_status_screen(). This strong
+ * definition is linked from the app, ahead of the Prospector module's own
+ * status screen object. The build target still passes
+ * -Wl,--allow-multiple-definition because the shield's screen object remains
+ * in its static library.
  */
 lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_t *screen = lv_obj_create(NULL);
@@ -172,34 +162,10 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL)
-    /* Diagnostic: no FIELD renderer, no ZMK state, no event listeners. */
-    lv_obj_t *line1 = lv_label_create(screen);
-    lv_label_set_text(line1, "SCREEN REPLACEMENT OK");
-    lv_obj_set_style_text_color(line1, lv_color_hex(0xFFCA13), LV_PART_MAIN);
-    lv_obj_align(line1, LV_ALIGN_CENTER, 0, -12);
-
-    lv_obj_t *line2 = lv_label_create(screen);
-    lv_label_set_text(line2, "MINIMAL POC");
-    lv_obj_set_style_text_color(line2, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
-    lv_obj_align(line2, LV_ALIGN_CENTER, 0, 12);
-#elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
     industrial_lite_create(screen);
-    field_ready = true;
-    /* Do not run the state listener during display initialization. The
-     * renderer's own create path already shows BASE/0/--; the first ZMK event
-     * after boot performs the live update. Calling listener_init() here is
-     * the common factor between the two firmware builds that failed to boot. */
-#else
-    field_layout_create(screen);
-    field_ready = true;
-    /* See the INDUSTRIAL branch above: defer the first state update to a real
-     * ZMK event instead of running it inside zmk_display_status_screen(). */
-#endif
+    theme_ready = true;
 
-#if !IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL)
-    (void)field_poc_listener_init;
-#endif
+    lv_timer_create(first_refresh_cb, FIRST_REFRESH_MS, NULL);
 
     return screen;
 }

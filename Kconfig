@@ -49,45 +49,20 @@ config ZMK_BATTERY_RGB_BRIGHTNESS
     depends on ZMK_BATTERY_RGB
 
 # ---------------------------------------------------------------------------
-# Display theme proof of concept
+# Display theme
 # ---------------------------------------------------------------------------
 
-config ZMK_DONGLE_LCD_FIELD_POC
-    bool "FIELD theme proof of concept"
+config ZMK_DONGLE_LCD_INDUSTRIAL_THEME
+    bool "INDUSTRIAL status-screen theme"
     default n
     depends on ZMK_DISPLAY
     help
-      Replace the Prospector status screen with the FIELD renderer ported from
-      S7venYoung/zmk-prospector. This uses a linker wrap and keeps the
-      tokyo2006/prospector-zmk-module ST7789 driver, board overlays, backlight
-      and split-state bridge untouched.
+      Replace the Prospector status screen with the yellow/black INDUSTRIAL
+      dashboard: robot eyes, CORNE/USB header, large layer name, WPM,
+      segmented battery cards and keycap modifiers.
 
-      This is a single-theme PoC for validating the port. It does not include
-      runtime theme switching, palettes or the other twelve themes.
-
-choice ZMK_DONGLE_LCD_POC_VARIANT
-    prompt "PoC display variant"
-    default ZMK_DONGLE_LCD_POC_INDUSTRIAL
-    depends on ZMK_DONGLE_LCD_FIELD_POC
-
-config ZMK_DONGLE_LCD_POC_INDUSTRIAL
-    bool "INDUSTRIAL theme"
-    help
-      Yellow/black industrial dashboard: robot eyes, CAUTION stripes, large
-      layer name, segmented batteries and keycap modifiers.
-
-config ZMK_DONGLE_LCD_POC_FIELD
-    bool "FIELD theme"
-    help
-      Animated 8x6 line field with layer name, outputs, batteries and modifier
-      symbols.
-
-config ZMK_DONGLE_LCD_POC_MINIMAL
-    bool "Minimal status-screen diagnostic"
-    help
-      Replace the status screen with a black screen and two labels only.
-      Does not create a theme renderer, read ZMK state or register event
-      listeners. Use this to separate a screen-replacement failure from a
-      renderer/state-adapter failure.
-
-endchoice
+      Keeps the tokyo2006/prospector-zmk-module ST7789 driver, board overlays,
+      backlight and split-state bridge untouched. The renderer uses only fonts
+      already used by the stock OPERATOR screen; generated industrial fonts and
+      triangle artwork are intentionally not used because they crashed at
+      first draw on this target.

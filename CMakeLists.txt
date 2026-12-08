@@ -10,23 +10,19 @@ if(CONFIG_ZMK_BATTERY_RGB)
   zephyr_library_sources(src/battery_rgb.c)
 endif()
 
-# FIELD theme proof of concept.
+# INDUSTRIAL status-screen theme.
 #
-# Keep the Prospector hardware module's panel/backlight/state code and replace
-# only the status-screen component. Compiling the strong
-# zmk_display_status_screen() definition into the app means the Prospector
-# module's custom_status_screen.o is not pulled from its static library.
-if(CONFIG_ZMK_DONGLE_LCD_FIELD_POC)
-  target_sources(app PRIVATE src/field_poc.c)
+# Keeps the Prospector hardware module's panel/backlight/state code and
+# replaces only the status-screen component. The renderer is compiled into the
+# app so its strong zmk_display_status_screen() can override the module's
+# screen object at link time.
+if(CONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME)
+  target_sources(app PRIVATE
+    src/industrial_theme.c
+    src/themes/industrial/industrial_lite.c
+  )
   target_include_directories(app PRIVATE
     src/themes
-    src/themes/field
     src/themes/industrial
   )
-
-  if(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
-    target_sources(app PRIVATE src/themes/industrial/industrial_lite.c)
-  elseif(CONFIG_ZMK_DONGLE_LCD_POC_FIELD)
-    target_sources(app PRIVATE src/themes/field/field_layout.c)
-  endif()
 endif()

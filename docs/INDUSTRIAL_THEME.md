@@ -1,0 +1,89 @@
+# INDUSTRIAL status-screen theme
+
+Adds a yellow/black INDUSTRIAL dashboard to ZMK-DONGLE-LCD while keeping the
+Prospector hardware layer intact.
+
+## What it changes
+
+- Keeps `tokyo2006/prospector-zmk-module` ST7789 driver, rotation, backlight,
+  eyelash_nano pin mapping and split central setup.
+- Keeps the stock RGB battery indicator.
+- Replaces only `zmk_display_status_screen()` with a strong definition compiled
+  into the app (`src/industrial_theme.c`).
+- Uses only fonts and LVGL widgets already used by the stock OPERATOR screen:
+  `DINishExpanded_Light_36`, `FR_Medium_32`, `FG_Medium_26`, `FG_Medium_20`.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `src/industrial_theme.c` | Screen replacement + ZMK state adapter + first-refresh timer |
+| `src/themes/industrial/industrial_lite.c` | Safe INDUSTRIAL renderer |
+| `src/themes/industrial/industrial_lite.h` | Renderer API |
+| `src/themes/fonts_carrefinho.h` | Local declarations for the four proven fonts |
+| `CMakeLists.txt` | Builds the theme when `CONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME=y` |
+| `Kconfig` | New theme option |
+| `build.yaml` | Adds the `dongle-lcd-industrial` CI target |
+
+## Display composition
+
+- Gold 280x55 header with two robot eyes, CORNE and a USB/BLE/OFF badge
+- Gold/ink caution strip
+- Large layer name (`BASE` / `LOWER` / `RAISE`)
+- WPM number and unit
+- Two paper battery cards with eight segments each
+- Footer keycaps: CMD / OPT / CTRL / SHIFT
+
+The reference's ultra-heavy industrial font and slanted triangle stripes are
+approximated with the proven fonts and straight gold tabs. The generated
+industrial fonts and `lv_draw_triangle` artwork were removed after they crashed
+this target at first draw.
+
+## State mapping
+
+| Display input | Source |
+| --- | --- |
+| layer | `zmk_keymap_highest_layer_active()` + `zmk_keymap_layer_name()` |
+| modifiers | `zmk_hid_get_explicit_mods()`; masks 0x88 GUI, 0x44 ALT, 0x11 CTRL, 0x22 SHIFT |
+| batteries | `zmk_peripheral_battery_state_changed` source 0/1 |
+| connection | `zmk_split_central_status_changed` slot 0/1 |
+| USB | `zmk_usb_is_powered()` |
+| BLE | `zmk_ble_active_profile_index()` / profile connected API |
+| WPM | `zmk_wpm_get_state()` when `CONFIG_ZMK_WPM=y` |
+
+Split peripheral indices are pairing order, not guaranteed physical left/right.
+
+The first live read is deferred by 300 ms in an LVGL timer. Until then the
+screen shows the renderer's defaults (`BASE`, `0 WPM`, `--`). Immediate reads
+from `zmk_display_status_screen()` were intentionally removed during bring-up;
+the timer keeps startup safe while still updating without a keypress.
+
+## Build
+
+GitHub Actions: run `Build` and download the `dongle-lcd-industrial` artifact.
+The normal `dongle-lcd-eyelash_nano` artifact remains the rollback firmware.
+
+Local build:
+
+```sh
+west build -b eyelash_nano \
+  -- -DSHIELD="prospector_adapter dongle-lcd" \
+     -DCONFIG_ZMK_STUDIO=y \
+     -DCONFIG_ZMK_STUDIO_LOCKING=n \
+     -DCONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME=y \
+     -DCONFIG_ZMK_WPM=y \
+     -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+```
+
+## Known limitations
+
+- The Prospector module still compiles its own status-screen object; the build
+  uses `-Wl,--allow-multiple-definition` and the app definition wins. A future
+  clean-up should patch/fork `custom_status_screen.c` so only one definition
+  exists.
+- One theme only. No DYA `display_theme`, palette selector or runtime switching.
+- Generated industrial fonts, Symbols modifier glyphs and triangle caution
+  stripes are not used. Reintroducing them requires testing each font/draw call
+  on the target; the earlier versions crashed at first draw.
+- Flash/RAM: the safe-font build is only a few KB larger than the stock
+  firmware. A 49 KB LVGL pool is not required for this renderer.
