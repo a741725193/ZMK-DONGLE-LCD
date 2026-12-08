@@ -72,13 +72,9 @@ static void battery_card(lv_obj_t *root, int hand, int x) {
 }
 
 static void fit_layer(const char *name) {
-    const lv_font_t *font = &FR_Regular_48;
+    const lv_font_t *font = &DINishExpanded_Light_36;
     lv_point_t size;
 
-    lv_text_get_size(&size, name, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-    if (size.x > 244) {
-        font = &FR_Regular_36;
-    }
     lv_text_get_size(&size, name, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     if (size.x > 244) {
         font = &FG_Medium_26;
@@ -110,7 +106,7 @@ lv_obj_t *industrial_lite_create(lv_obj_t *parent) {
         box(root, 2 + i * 28, 47, 20, 8, GOLD, 0);
     }
 
-    layer_label = text(root, 18, 58, 244, &FR_Regular_48, PAPER, "BASE");
+    layer_label = text(root, 18, 58, 244, &DINishExpanded_Light_36, PAPER, "BASE");
     lv_obj_set_style_text_align(layer_label, LV_TEXT_ALIGN_CENTER, 0);
 
     wpm_label = text(root, 72, 116, 72, &FR_Medium_32, GOLD, "0");
@@ -126,12 +122,12 @@ lv_obj_t *industrial_lite_create(lv_obj_t *parent) {
     lv_obj_set_style_border_width(footer, 2, 0);
     lv_obj_set_style_border_color(footer, lv_color_hex(0x3C4640), 0);
 
-    static const char *symbols[] = {SYMBOL_COMMAND, SYMBOL_OPTION,
-                                    SYMBOL_CONTROL, SYMBOL_SHIFT};
+    static const char *tags[] = {"CMD", "OPT", "CTRL", "SHIFT"};
     for (int i = 0; i < 4; i++) {
         mod_key[i] = box(footer, 12 + i * 56, 0, 48, 33, PANEL, 5);
-        mod_sym[i] = text(mod_key[i], 0, 0, 48, &Symbols_Semibold_32, MUTED,
-                          symbols[i]);
+        mod_sym[i] = text(mod_key[i], 0, 0, 48, &FG_Medium_20, MUTED,
+                          tags[i]);
+        lv_obj_set_style_text_letter_space(mod_sym[i], -1, 0);
     }
 
     /* Gold corner ticks. */
