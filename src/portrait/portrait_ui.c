@@ -226,6 +226,13 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 #define A_TEXT 0xEDE8D6
 #define A_BORDER 0x5A6048
 #define A_OFF 0xB7B09A
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_A_RED_ACTIVE)
+#define A_ACTIVE_BG 0x7A2A2A
+#define A_ACTIVE_FG 0xF3E4D4
+#else
+#define A_ACTIVE_BG A_INK
+#define A_ACTIVE_FG A_GOLD
+#endif
 
 static lv_obj_t *a_out, *a_layer, *a_wpm, *a_badge;
 static lv_obj_t *a_num[2];
@@ -295,8 +302,8 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
                 mk_box(root, 14 + i * 43, 229, 39, 38, A_GOLD, 6);
             }
         } else {
-            mods_create(&a_mods, root, 14, 229, 212, 38, 4, 6, A_INK, A_GOLD, A_GOLD,
-                        A_INK, 0xD9A80F, 1, false);
+            mods_create(&a_mods, root, 14, 229, 212, 38, 4, 6, A_ACTIVE_BG, A_ACTIVE_FG,
+                        A_GOLD, A_INK, 0xD9A80F, 1, false);
         }
     } else {
         a_badge = NULL;

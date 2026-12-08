@@ -173,6 +173,14 @@ config ZMK_HUD_LINK_TIMEOUT_MS
     help
       After this long without a valid state frame the screen shows WAIT.
 
+config ZMK_DONGLE_LCD_A_RED_ACTIVE
+    bool "Use dark red for triggered A keycaps"
+    default n
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      A-layout keycaps are yellow by default. When a modifier is active they
+      turn dark red instead of dark ink.
+
 config ZMK_DONGLE_LCD_PORTRAIT_FONT_24
     bool "Use Montserrat 24 for the portrait text (diagnostic)"
     default n
