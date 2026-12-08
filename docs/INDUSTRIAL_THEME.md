@@ -40,6 +40,12 @@ height = 240 px unchanged
 The right edge stays fixed. Changing the mask value shifts/resizes the content
 area; re-check the header, battery cards, WPM and footer if you change it.
 
+`CONFIG_ZMK_DONGLE_LCD_LEFT_CORNER_R` (default **60 px**) adds black corner
+masks over the left top/bottom of the glass. The physical glass is R5 mm
+(about 43 px); 60 px makes the left visible corner rounder while staying below
+the simulated outer-frame left radius. The masks are two small A8 canvases
+(no full framebuffer).
+
 ## Display composition
 
 - Gold 280x55 header with two robot eyes, the keyboard brand from

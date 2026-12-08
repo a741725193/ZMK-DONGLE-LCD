@@ -82,3 +82,15 @@ config ZMK_DONGLE_LCD_LEFT_MASK_PX
       the drawing puts the active area left of centre. Masking 24 px
       (about 2.8 mm) balances the visible left/right bezels. The remaining
       content width is 280 - this value, with the height unchanged at 240.
+
+config ZMK_DONGLE_LCD_LEFT_CORNER_R
+    int "Left visible corner radius (px)"
+    default 60
+    range 43 80
+    depends on ZMK_DONGLE_LCD_INDUSTRIAL_THEME
+    help
+      Radius of the black corner masks added over the left top/bottom of the
+      display. The physical glass is R5 mm (~43 px); a larger value makes the
+      visible left corner rounder by covering more glass with black. The
+      masks are drawn as two small A8 canvases and do not allocate a full
+      framebuffer.

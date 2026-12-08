@@ -8,6 +8,7 @@
  * artwork were removed after they crashed this target at first draw.
  */
 #include <lvgl.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <zephyr/kernel.h>
@@ -149,6 +150,50 @@ static void first_refresh_cb(lv_timer_t *timer) {
     theme_listener_init();
 }
 
+#ifndef CONFIG_ZMK_DONGLE_LCD_LEFT_CORNER_R
+#define CONFIG_ZMK_DONGLE_LCD_LEFT_CORNER_R 60
+#endif
+
+#define CORNER_R CONFIG_ZMK_DONGLE_LCD_LEFT_CORNER_R
+#define CORNER_R_MAX 80
+
+static uint8_t corner_mask_buf[2][CORNER_R_MAX * CORNER_R_MAX];
+
+static void paint_left_corner(lv_obj_t *screen, uint8_t *buf, int y, bool bottom) {
+    const int r = CORNER_R;
+    if (r < 1 || r > CORNER_R_MAX) {
+        return;
+    }
+
+    lv_obj_t *canvas = lv_canvas_create(screen);
+    lv_obj_set_style_bg_opa(canvas, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(canvas, 0, 0);
+    lv_obj_set_style_pad_all(canvas, 0, 0);
+    lv_obj_clear_flag(canvas, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_canvas_set_buffer(canvas, buf, r, r, LV_COLOR_FORMAT_A8);
+    lv_obj_set_pos(canvas, 0, y);
+    lv_canvas_fill_bg(canvas, lv_color_black(), LV_OPA_TRANSP);
+
+    for (int yy = 0; yy < r; yy++) {
+        float rem = bottom ? (float)yy : (float)(r - yy);
+        int boundary = r - (int)(sqrtf((float)(r * r) - rem * rem) + 0.5f);
+        if (boundary < 0) {
+            boundary = 0;
+        } else if (boundary > r) {
+            boundary = r;
+        }
+        for (int x = 0; x < boundary; x++) {
+            lv_canvas_set_px(canvas, x, yy, lv_color_black(), LV_OPA_COVER);
+        }
+    }
+    lv_obj_invalidate(canvas);
+}
+
+static void create_left_corner_masks(lv_obj_t *screen) {
+    paint_left_corner(screen, corner_mask_buf[0], 0, false);
+    paint_left_corner(screen, corner_mask_buf[1], 240 - CORNER_R, true);
+}
+
 /*
  * ZMK asks the display layer for zmk_display_status_screen(). This strong
  * definition is linked from the app, ahead of the Prospector module's own
@@ -163,6 +208,7 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
     industrial_lite_create(screen);
+    create_left_corner_masks(screen);
     theme_ready = true;
 
     lv_timer_create(first_refresh_cb, FIRST_REFRESH_MS, NULL);
