@@ -24,6 +24,7 @@
 
 #define STYLE CONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE
 
+LV_FONT_DECLARE(lv_font_montserrat_10);
 LV_FONT_DECLARE(lv_font_montserrat_12);
 LV_FONT_DECLARE(lv_font_montserrat_20);
 LV_FONT_DECLARE(lv_font_montserrat_24);
@@ -179,7 +180,7 @@ static void mods_create(struct mod_widgets *m, lv_obj_t *parent, int x, int y, i
             lv_obj_set_style_bg_opa(k, LV_OPA_TRANSP, 0);
         }
         m->key[i] = k;
-        m->label[i] = mk_label(k, 0, (h - 14) / 2, kw, &lv_font_montserrat_12, off_fg,
+        m->label[i] = mk_label(k, 0, (h - 12) / 2, kw, &lv_font_montserrat_10, off_fg,
                                LV_TEXT_ALIGN_CENTER, MOD_NAMES[i]);
     }
     m->on_bg = on_bg;
@@ -441,10 +442,10 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
                             LV_TEXT_ALIGN_CENTER, "--");
         c_pct[1] = mk_label(root, 198, 214, 30, &lv_font_montserrat_12, C_INK,
                             LV_TEXT_ALIGN_CENTER, "--");
-        c_layer = mk_label(root, 50, 98, 140, FONT_BIG, C_INK,
+        c_layer = mk_label(root, 50, 104, 140, FONT_BIG, C_INK,
                            LV_TEXT_ALIGN_CENTER, "BASE");
-        c_wpm = mk_label(root, 52, 140, 100, FONT_NUM, C_INK, LV_TEXT_ALIGN_RIGHT, "0");
-        mk_label(root, 156, 152, 36, FONT_SMALL, C_INK, LV_TEXT_ALIGN_LEFT, "WPM");
+        c_wpm = mk_label(root, 52, 146, 100, FONT_NUM, C_INK, LV_TEXT_ALIGN_RIGHT, "0");
+        mk_label(root, 156, 158, 56, FONT_TINY, C_INK, LV_TEXT_ALIGN_LEFT, "WPM");
     }
 
     if (part != 1) {
