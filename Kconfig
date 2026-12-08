@@ -67,12 +67,6 @@ config ZMK_DONGLE_LCD_INDUSTRIAL_THEME
       triangle artwork are intentionally not used because they crashed at
       first draw on this target.
 
-config ZMK_DONGLE_LCD_BRAND
-    string "Header brand text"
-    default "CORNE"
-    depends on ZMK_DONGLE_LCD_INDUSTRIAL_THEME
-    help
-      Text shown in the INDUSTRIAL header. It is deliberately separate from
-      CONFIG_ZMK_KEYBOARD_NAME so a long BLE/keyboard name cannot overflow the
-      112 px header. Set this to the keyboard's short brand when adapting the
-      theme; an empty value falls back to "CORNE".
+      The header brand follows CONFIG_ZMK_KEYBOARD_NAME; if that is empty the
+      renderer falls back to "CORNE". Long names are ellipsized inside the
+      available header width.

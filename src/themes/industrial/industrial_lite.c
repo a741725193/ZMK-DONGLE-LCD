@@ -20,6 +20,11 @@
 #define MUTED  0x777C76
 #define PANEL  0x1B2420
 
+#ifndef CONFIG_ZMK_KEYBOARD_NAME
+#define CONFIG_ZMK_KEYBOARD_NAME "CORNE"
+#endif
+
+static lv_obj_t *brand_label;
 static lv_obj_t *layer_label;
 static lv_obj_t *wpm_label;
 static lv_obj_t *output_label;
@@ -71,6 +76,21 @@ static void battery_card(lv_obj_t *root, int hand, int x) {
     battery_num[hand] = text(card, 72, 4, 44, &FR_Medium_32, INK, "--");
 }
 
+static void fit_brand(const char *brand) {
+    const lv_font_t *font = &FG_Medium_26;
+    lv_point_t size;
+
+    lv_text_get_size(&size, brand, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    if (size.x > 112) {
+        font = &FG_Medium_20;
+    }
+
+    lv_obj_set_style_text_font(brand_label, font, 0);
+    lv_obj_set_height(brand_label, font->line_height);
+    lv_obj_set_y(brand_label, 16 + (28 - font->line_height) / 2);
+    lv_label_set_text(brand_label, brand);
+}
+
 static void fit_layer(const char *name) {
     const lv_font_t *font = &DINishExpanded_Light_36;
     lv_point_t size;
@@ -93,9 +113,12 @@ lv_obj_t *industrial_lite_create(lv_obj_t *parent) {
     eye(root, 20);
     eye(root, 56);
 
-    const char *brand = CONFIG_ZMK_DONGLE_LCD_BRAND;
-    text(root, 92, 16, 112, &FG_Medium_26, INK,
-         (brand != NULL && brand[0] != '\0') ? brand : "CORNE");
+    const char *brand = CONFIG_ZMK_KEYBOARD_NAME;
+    if (brand[0] == '\0') {
+        brand = "CORNE";
+    }
+    brand_label = text(root, 92, 16, 112, &FG_Medium_26, INK, brand);
+    fit_brand(brand);
 
     lv_obj_t *badge = box(root, 210, 15, 54, 30, GOLD, 6);
     lv_obj_set_style_border_width(badge, 3, 0);
