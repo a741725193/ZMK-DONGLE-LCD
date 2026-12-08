@@ -245,14 +245,14 @@ static void a_card(lv_obj_t *root, int hand, int y) {
     for (int i = 0; i < 8; i++) {
         a_seg[hand][i] = mk_box(track, 3 + i * 17, 3, 15, 18, A_OFF, 1);
     }
-    a_num[hand] = mk_label(card, 170, 4, 36, FONT_NUM, A_INK, LV_TEXT_ALIGN_RIGHT, "--");
+    a_num[hand] = mk_label(card, 170, 4, 36, FONT_SMALL, A_INK, LV_TEXT_ALIGN_RIGHT, "--");
 }
 
 static void a_bat_update(lv_obj_t *seg[8], lv_obj_t *num, uint8_t level, bool valid) {
     char buf[8];
     battery_text(buf, sizeof(buf), level, valid);
     lv_label_set_text(num, buf);
-    lv_obj_set_style_text_font(num, (valid && level >= 100) ? FONT_SMALL : FONT_NUM, 0);
+    lv_obj_set_style_text_font(num, FONT_SMALL, 0);
     uint32_t on = (level < 20) ? A_AMBER : A_GREEN;
     for (int i = 0; i < 8; i++) {
         bool lit = valid && (level * 8 > i * 100);
@@ -269,9 +269,9 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 
     const char *brand = portrait_brand_text();
     if (brand != NULL) {
-        lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_MED, A_INK,
+        lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_SMALL, A_INK,
                                LV_TEXT_ALIGN_CENTER, brand);
-        set_fit_font(b, brand, FONT_MED, FONT_SMALL, 108);
+        set_fit_font(b, brand, FONT_SMALL, FONT_TINY, 108);
     }
 
     lv_obj_t *badge = mk_box(root, 184, 11, 44, 27, A_GOLD, 4);
