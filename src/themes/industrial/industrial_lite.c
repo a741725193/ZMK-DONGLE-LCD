@@ -93,12 +93,14 @@ lv_obj_t *industrial_lite_create(lv_obj_t *parent) {
     eye(root, 20);
     eye(root, 56);
 
-    text(root, 92, 16, 112, &FG_Medium_26, INK, "CORNE");
+    const char *brand = CONFIG_ZMK_DONGLE_LCD_BRAND;
+    text(root, 92, 16, 112, &FG_Medium_26, INK,
+         (brand != NULL && brand[0] != '\0') ? brand : "CORNE");
 
     lv_obj_t *badge = box(root, 210, 15, 54, 30, GOLD, 6);
     lv_obj_set_style_border_width(badge, 3, 0);
     lv_obj_set_style_border_color(badge, lv_color_hex(INK), 0);
-    output_label = text(badge, 18, 5, 34, &FG_Medium_20, INK, "USB");
+    output_label = text(badge, 3, 5, 48, &FG_Medium_20, INK, "USB");
 
     /* Caution strip: gold tabs on an ink band (no triangle drawing). */
     box(root, 0, 47, 280, 8, INK, 0);
@@ -111,7 +113,7 @@ lv_obj_t *industrial_lite_create(lv_obj_t *parent) {
 
     wpm_label = text(root, 72, 116, 72, &FR_Medium_32, GOLD, "0");
     lv_obj_set_style_text_align(wpm_label, LV_TEXT_ALIGN_RIGHT, 0);
-    lv_obj_t *unit = text(root, 146, 123, 45, &FG_Medium_20, PAPER, "WPM");
+    lv_obj_t *unit = text(root, 146, 123, 60, &FG_Medium_20, PAPER, "WPM");
     lv_obj_set_style_text_align(unit, LV_TEXT_ALIGN_LEFT, 0);
 
     battery_card(root, 0, 16);

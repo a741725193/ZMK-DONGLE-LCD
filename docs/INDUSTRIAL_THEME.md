@@ -27,7 +27,8 @@ Prospector hardware layer intact.
 
 ## Display composition
 
-- Gold 280x55 header with two robot eyes, CORNE and a USB/BLE/OFF badge
+- Gold 280x55 header with two robot eyes, a configurable brand and a
+  USB/BLE/OFF badge (`CONFIG_ZMK_DONGLE_LCD_BRAND`, default `CORNE`)
 - Gold/ink caution strip
 - Large layer name (`BASE` / `LOWER` / `RAISE`)
 - WPM number and unit
@@ -82,6 +83,10 @@ west build -b eyelash_nano \
   clean-up should patch/fork `custom_status_screen.c` so only one definition
   exists.
 - One theme only. No DYA `display_theme`, palette selector or runtime switching.
+- The header brand is `CONFIG_ZMK_DONGLE_LCD_BRAND` (default `CORNE`), not
+  automatically copied from `CONFIG_ZMK_KEYBOARD_NAME`. This keeps long BLE
+  names from overflowing the 112 px header; set the brand when adapting a
+  different keyboard.
 - Generated industrial fonts, Symbols modifier glyphs and triangle caution
   stripes are not used. Reintroducing them requires testing each font/draw call
   on the target; the earlier versions crashed at first draw.
