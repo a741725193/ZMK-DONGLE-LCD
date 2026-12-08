@@ -214,13 +214,17 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 /* ================================================================== */
 #if STYLE == 0
 
-#define A_INK 0x0D1310
+#define A_BODY 0x2C2F24
+#define A_INK 0x24261C
 #define A_GOLD 0xFFCA13
-#define A_PAPER 0xF3EFE3
-#define A_GREEN 0x43DF44
-#define A_AMBER 0xFFAE22
-#define A_PANEL 0x1B2420
-#define A_MUTED 0x777C76
+#define A_PAPER 0xD6CFB4
+#define A_GREEN 0x6FBF5A
+#define A_AMBER 0xE8A23A
+#define A_PANEL 0x3B4030
+#define A_MUTED 0x9AA08B
+#define A_TEXT 0xEDE8D6
+#define A_BORDER 0x5A6048
+#define A_OFF 0xB7B09A
 
 static lv_obj_t *a_out, *a_layer, *a_wpm;
 static lv_obj_t *a_num[2];
@@ -236,12 +240,12 @@ static void a_eye(lv_obj_t *p, int x) {
 
 static void a_card(lv_obj_t *root, int hand, int y) {
     lv_obj_t *card = mk_box(root, 14, y, 212, 39, A_PAPER, 9);
-    mk_label(card, 8, 9, 14, FONT_SMALL, A_INK, LV_TEXT_ALIGN_CENTER, hand ? "R" : "L");
+    mk_label(card, 8, 9, 14, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER, hand ? "R" : "L");
     lv_obj_t *track = mk_box(card, 26, 7, 140, 24, A_INK, 3);
     for (int i = 0; i < 8; i++) {
-        a_seg[hand][i] = mk_box(track, 3 + i * 17, 3, 15, 18, 0xB1B4AC, 1);
+        a_seg[hand][i] = mk_box(track, 3 + i * 17, 3, 15, 18, A_OFF, 1);
     }
-    a_num[hand] = mk_label(card, 172, 4, 32, FONT_NUM, A_INK, LV_TEXT_ALIGN_RIGHT, "--");
+    a_num[hand] = mk_label(card, 170, 4, 36, FONT_NUM, A_INK, LV_TEXT_ALIGN_RIGHT, "--");
 }
 
 static void a_bat_update(lv_obj_t *seg[8], lv_obj_t *num, uint8_t level, bool valid) {
@@ -252,12 +256,12 @@ static void a_bat_update(lv_obj_t *seg[8], lv_obj_t *num, uint8_t level, bool va
     uint32_t on = (level < 20) ? A_AMBER : A_GREEN;
     for (int i = 0; i < 8; i++) {
         bool lit = valid && (level * 8 > i * 100);
-        lv_obj_set_style_bg_color(seg[i], lv_color_hex(lit ? on : 0xB1B4AC), 0);
+        lv_obj_set_style_bg_color(seg[i], lv_color_hex(lit ? on : A_OFF), 0);
     }
 }
 
 static lv_obj_t *create_style(lv_obj_t *parent) {
-    lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, A_INK, 0);
+    lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, A_BODY, 0);
 
     mk_box(root, 0, 0, 240, 50, A_GOLD, 0);
     a_eye(root, 14);
@@ -280,16 +284,16 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         mk_box(root, 2 + i * 26, 45, 20, 6, A_GOLD, 0);
     }
 
-    a_layer = mk_label(root, 0, 56, 240, FONT_BIG, A_PAPER,
+    a_layer = mk_label(root, 0, 60, 240, FONT_BIG, A_TEXT,
                        LV_TEXT_ALIGN_CENTER, "BASE");
-    a_wpm = mk_label(root, 60, 98, 80, FONT_NUM, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
-    mk_label(root, 144, 110, 50, FONT_SMALL, A_PAPER, LV_TEXT_ALIGN_LEFT, "WPM");
+    a_wpm = mk_label(root, 60, 96, 80, FONT_NUM, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
+    mk_label(root, 144, 106, 50, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
 
     a_card(root, 0, 140);
     a_card(root, 1, 183);
 
     mods_create(&a_mods, root, 12, 228, 216, 38, 4, 5, A_GOLD, A_INK, A_PANEL, A_MUTED,
-                0x3C4640, 0, false);
+                A_BORDER, 1, false);
     return root;
 }
 
