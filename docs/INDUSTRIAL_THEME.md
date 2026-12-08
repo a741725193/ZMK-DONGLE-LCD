@@ -25,6 +25,21 @@ Prospector hardware layer intact.
 | `Kconfig` | New theme option |
 | `build.yaml` | Adds the `dongle-lcd-industrial` CI target |
 
+## Bezel symmetry
+
+The physical frame is 41.13 mm wide with a 32.63 mm active area; the panel is
+left of centre. To make the visible bezels symmetric the theme reserves
+`CONFIG_ZMK_DONGLE_LCD_LEFT_MASK_PX` (default **24 px**, about 2.8 mm) of pure
+black at the left edge. The content is re-laid out to the remaining width:
+
+```
+active width = 280 - 24 = 256 px
+height = 240 px unchanged
+```
+
+The right edge stays fixed. Changing the mask value shifts/resizes the content
+area; re-check the header, battery cards, WPM and footer if you change it.
+
 ## Display composition
 
 - Gold 280x55 header with two robot eyes, the keyboard brand from

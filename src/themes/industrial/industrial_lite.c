@@ -20,6 +20,21 @@
 #define MUTED  0x777C76
 #define PANEL  0x1B2420
 
+#ifndef CONFIG_ZMK_DONGLE_LCD_LEFT_MASK_PX
+#define CONFIG_ZMK_DONGLE_LCD_LEFT_MASK_PX 24
+#endif
+
+#define LEFT_MASK   CONFIG_ZMK_DONGLE_LCD_LEFT_MASK_PX
+#define CONTENT_W   (280 - LEFT_MASK)
+#define BRAND_X     88
+#define BRAND_W     (CONTENT_W - 154)
+#define BADGE_X     (CONTENT_W - 62)
+#define BAT_W       ((CONTENT_W - 24) / 2)
+#define BAT_RX      (CONTENT_W - 8 - BAT_W)
+#define FOOTER_W    (CONTENT_W - 28)
+#define KEY_W       ((FOOTER_W - 36) / 4)
+#define CAUTION_GAP ((CONTENT_W - 22) / 9)
+
 #ifndef CONFIG_ZMK_KEYBOARD_NAME
 #define CONFIG_ZMK_KEYBOARD_NAME "CORNE"
 #endif
@@ -67,13 +82,13 @@ static void eye(lv_obj_t *parent, int x) {
 }
 
 static void battery_card(lv_obj_t *root, int hand, int x) {
-    lv_obj_t *card = box(root, x, 151, 120, 42, PAPER, 9);
+    lv_obj_t *card = box(root, x, 151, BAT_W, 42, PAPER, 9);
     lv_obj_t *track = box(card, 7, 9, 60, 24, INK, 3);
     for (int i = 0; i < 8; i++) {
         battery_seg[hand][i] = box(track, 3 + i * 7, 3, 6, 18, 0xB1B4AC, 0);
     }
     box(card, 67, 16, 3, 10, INK, 1);
-    battery_num[hand] = text(card, 72, 4, 44, &FR_Medium_32, INK, "--");
+    battery_num[hand] = text(card, 69, 4, BAT_W - 72, &FR_Medium_32, INK, "--");
 }
 
 static void fit_brand(const char *brand) {
@@ -81,7 +96,7 @@ static void fit_brand(const char *brand) {
     lv_point_t size;
 
     lv_text_get_size(&size, brand, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-    if (size.x > 112) {
+    if (size.x > BRAND_W) {
         font = &FG_Medium_20;
     }
 
@@ -96,7 +111,7 @@ static void fit_layer(const char *name) {
     lv_point_t size;
 
     lv_text_get_size(&size, name, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-    if (size.x > 244) {
+    if (size.x > CONTENT_W - 28) {
         font = &FG_Medium_26;
     }
 
@@ -107,58 +122,61 @@ static void fit_layer(const char *name) {
 }
 
 lv_obj_t *industrial_lite_create(lv_obj_t *parent) {
-    lv_obj_t *root = box(parent, 0, 0, 280, 240, INK, 0);
+    /* The left strip stays pure black (the screen background); the content
+     * area starts after the mask and is 280 - LEFT_MASK px wide. */
+    lv_obj_t *root = box(parent, LEFT_MASK, 0, CONTENT_W, 240, INK, 0);
 
-    box(root, 0, 0, 280, 55, GOLD, 0);
-    eye(root, 20);
-    eye(root, 56);
+    box(root, 0, 0, CONTENT_W, 55, GOLD, 0);
+    eye(root, 16);
+    eye(root, 52);
 
     const char *brand = CONFIG_ZMK_KEYBOARD_NAME;
     if (brand[0] == '\0') {
         brand = "CORNE";
     }
-    brand_label = text(root, 92, 16, 112, &FG_Medium_26, INK, brand);
+    brand_label = text(root, BRAND_X, 16, BRAND_W, &FG_Medium_26, INK, brand);
     fit_brand(brand);
 
-    lv_obj_t *badge = box(root, 210, 15, 54, 30, GOLD, 6);
+    lv_obj_t *badge = box(root, BADGE_X, 15, 54, 30, GOLD, 6);
     lv_obj_set_style_border_width(badge, 3, 0);
     lv_obj_set_style_border_color(badge, lv_color_hex(INK), 0);
     output_label = text(badge, 3, 5, 48, &FG_Medium_20, INK, "USB");
 
     /* Caution strip: gold tabs on an ink band (no triangle drawing). */
-    box(root, 0, 47, 280, 8, INK, 0);
+    box(root, 0, 47, CONTENT_W, 8, INK, 0);
     for (int i = 0; i < 10; i++) {
-        box(root, 2 + i * 28, 47, 20, 8, GOLD, 0);
+        box(root, 2 + i * CAUTION_GAP, 47, 20, 8, GOLD, 0);
     }
 
-    layer_label = text(root, 18, 58, 244, &DINishExpanded_Light_36, PAPER, "BASE");
+    layer_label = text(root, 14, 58, CONTENT_W - 28,
+                       &DINishExpanded_Light_36, PAPER, "BASE");
     lv_obj_set_style_text_align(layer_label, LV_TEXT_ALIGN_CENTER, 0);
 
-    wpm_label = text(root, 72, 116, 72, &FR_Medium_32, GOLD, "0");
+    wpm_label = text(root, 64, 116, 72, &FR_Medium_32, GOLD, "0");
     lv_obj_set_style_text_align(wpm_label, LV_TEXT_ALIGN_RIGHT, 0);
-    lv_obj_t *unit = text(root, 146, 123, 60, &FG_Medium_20, PAPER, "WPM");
+    lv_obj_t *unit = text(root, 138, 123, 60, &FG_Medium_20, PAPER, "WPM");
     lv_obj_set_style_text_align(unit, LV_TEXT_ALIGN_LEFT, 0);
 
-    battery_card(root, 0, 16);
-    battery_card(root, 1, 144);
-    box(root, 138, 154, 3, 36, 0x354039, 1);
+    battery_card(root, 0, 8);
+    battery_card(root, 1, BAT_RX);
+    box(root, CONTENT_W / 2 - 1, 154, 2, 36, 0x354039, 1);
 
-    lv_obj_t *footer = box(root, 18, 197, 244, 37, PANEL, 10);
+    lv_obj_t *footer = box(root, 14, 197, FOOTER_W, 37, PANEL, 10);
     lv_obj_set_style_border_width(footer, 2, 0);
     lv_obj_set_style_border_color(footer, lv_color_hex(0x3C4640), 0);
 
     static const char *tags[] = {"CMD", "OPT", "CTRL", "SHIFT"};
     for (int i = 0; i < 4; i++) {
-        mod_key[i] = box(footer, 12 + i * 56, 0, 48, 33, PANEL, 5);
-        mod_sym[i] = text(mod_key[i], 0, 0, 48, &FG_Medium_20, MUTED,
+        mod_key[i] = box(footer, 12 + i * (KEY_W + 4), 0, KEY_W, 33, PANEL, 5);
+        mod_sym[i] = text(mod_key[i], 0, 0, KEY_W, &FG_Medium_20, MUTED,
                           tags[i]);
         lv_obj_set_style_text_letter_space(mod_sym[i], -1, 0);
     }
 
     /* Gold corner ticks. */
     for (int i = 0; i < 3; i++) {
-        box(root, 16 + i * 19, 128, 16, 10, GOLD, 0);
-        box(root, 209 + i * 19, 128, 16, 10, GOLD, 0);
+        box(root, 12 + i * 19, 128, 16, 10, GOLD, 0);
+        box(root, CONTENT_W - 70 + i * 19, 128, 16, 10, GOLD, 0);
     }
 
     return root;

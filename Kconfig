@@ -70,3 +70,15 @@ config ZMK_DONGLE_LCD_INDUSTRIAL_THEME
       The header brand follows CONFIG_ZMK_KEYBOARD_NAME; if that is empty the
       renderer falls back to "CORNE". Long names are ellipsized inside the
       available header width.
+
+config ZMK_DONGLE_LCD_LEFT_MASK_PX
+    int "Left black mask (px)"
+    default 24
+    range 0 40
+    depends on ZMK_DONGLE_LCD_INDUSTRIAL_THEME
+    help
+      Width of the pure-black strip added at the left edge of the 280x240
+      canvas. The physical frame is 41.13 mm wide with a 32.63 mm active area;
+      the drawing puts the active area left of centre. Masking 24 px
+      (about 2.8 mm) balances the visible left/right bezels. The remaining
+      content width is 280 - this value, with the height unchanged at 240.
