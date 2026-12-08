@@ -219,6 +219,17 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+    /* The display driver may have cached 280x240 capabilities before the
+     * orientation was changed back to NORMAL. Force the LVGL display to the
+     * native portrait resolution before any widget is created, otherwise
+     * flushes of the 280px-tall layout can overrun the panel window. */
+    lv_display_t *disp = lv_display_get_default();
+    if (disp != NULL) {
+        lv_display_set_resolution(disp, 240, 280);
+    }
+#endif
+
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
     portrait_diag_screen(screen);
 #elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
