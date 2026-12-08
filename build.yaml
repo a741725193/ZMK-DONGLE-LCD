@@ -61,3 +61,9 @@ include:
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=2 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
     artifact-name: dongle-lcd-diag-c-static
+  # C layout, static, using only LVGL's stock Montserrat fonts.
+  - board: eyelash_nano
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=2 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_MONO_FONTS=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-diag-c-mono

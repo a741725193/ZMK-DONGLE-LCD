@@ -125,3 +125,11 @@ config ZMK_DONGLE_LCD_PORTRAIT_STATIC
     help
       Build the selected layout but skip portrait_ui_update(). This separates a
       crash during widget creation from a crash during the first state update.
+
+config ZMK_DONGLE_LCD_PORTRAIT_MONO_FONTS
+    bool "Use stock Montserrat fonts in the portrait UI (diagnostic)"
+    default n
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Replace the four generated fonts with LVGL's built-in Montserrat 20/28 to
+      isolate a crash to the font files.
