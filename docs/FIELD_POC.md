@@ -10,14 +10,16 @@ The goal is not to replace the Prospector hardware module yet. It keeps:
 - the existing RGB battery indicator
 - the existing compile-time status-screen selection
 
-and replaces **only** `zmk_display_status_screen()` with the FIELD renderer,
-using the linker option `-Wl,--wrap=zmk_display_status_screen`.
+and replaces **only** `zmk_display_status_screen()` with the FIELD renderer.
+The PoC source is compiled into the app and defines a strong
+`zmk_display_status_screen()`; the Prospector module's own
+`custom_status_screen.o` is then not pulled from its static library.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `src/field_poc.c` | Wrapper + ZMK event state adapter |
+| `src/field_poc.c` | Strong status-screen replacement + ZMK event state adapter |
 | `src/themes/field/field_layout.c` | FIELD renderer, ported from `display-themes/src/field_layout.c` |
 | `src/themes/field/field_layout.h` | Renderer API |
 | `src/themes/field/fonts_carrefinho.h` | Local declarations for the four fonts/symbols used by FIELD |
@@ -26,9 +28,10 @@ using the linker option `-Wl,--wrap=zmk_display_status_screen`.
 | `build.yaml` | Adds a `dongle-lcd-field-poc` CI target |
 
 The original `custom_status_screen.c` and its operator/field/classic/radii
-widgets still compile. ZMK's call to `zmk_display_status_screen()` is redirected
-to `__wrap_zmk_display_status_screen()`; the unused original screen should be
-removed by `--gc-sections`.
+widgets still compile, but their `zmk_display_status_screen()` object is not
+pulled from the module's static library because the app already provides the
+symbol. This avoids relying on `--wrap`, which did not redirect the call in the
+CI Zephyr link.
 
 ## Build
 
@@ -42,8 +45,7 @@ west build -b eyelash_nano \
      -DCONFIG_ZMK_STUDIO=y \
      -DCONFIG_ZMK_STUDIO_LOCKING=n \
      -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y \
-     -DCONFIG_ZMK_WPM=y \
-     -DCMAKE_EXE_LINKER_FLAGS=-Wl,--wrap=zmk_display_status_screen
+     -DCONFIG_ZMK_WPM=y
 ```
 
 The module must be in `west.yml` as usual, together with
@@ -74,9 +76,9 @@ swap the mapping in `field_poc.c` if the halves are reversed.
 - The FIELD idle animation runs even when WPM is 0. If WPM stays 0 on the
   central, check that your core enables `CONFIG_ZMK_WPM` and that split keycode
   events reach the central.
-- The PoC has not been built or flashed in this environment. Verify the
-  `--wrap` link option and the 280×240 layout on hardware before porting more
-  themes.
+- The first PoC build used `--wrap`; it built and flashed but the stock screen
+  remained visible. The current revision defines the status screen directly in
+  the app instead; verify this on hardware before porting more themes.
 - Flash/RAM must be measured. The PoC adds one renderer and no large assets;
   the later TAPE/BLUEPRINT/TERMINAL/KUROCAT themes are the resource risk.
 

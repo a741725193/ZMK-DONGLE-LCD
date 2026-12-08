@@ -3,7 +3,7 @@
  *
  * Keeps tokyo2006/prospector-zmk-module's ST7789 driver, board overlays,
  * backlight and battery RGB indicator, but replaces only the display status
- * screen through a linker wrap. The FIELD renderer is ported from
+ * screen component. The FIELD renderer is ported from
  * S7venYoung/zmk-prospector (display-themes/src/field_layout.c).
  *
  * This adapter is intentionally small: it turns the central's ZMK events
@@ -143,11 +143,15 @@ ZMK_SUBSCRIPTION(field_poc_listener, zmk_wpm_state_changed);
 #endif
 
 /*
- * ZMK asks the display layer for zmk_display_status_screen(). The link option
- * -Wl,--wrap=zmk_display_status_screen redirects that call here, leaving the
- * Prospector module's own status_screen.c linked but unused.
+ * Replace the status-screen component directly.
+ *
+ * The app object is linked before the Prospector module's static library, so
+ * this strong definition satisfies ZMK's zmk_display_status_screen() reference
+ * and the module's custom_status_screen.o is not pulled in. This is more
+ * reliable than --wrap on the final Zephyr link, which did not redirect the
+ * call in CI.
  */
-lv_obj_t *__wrap_zmk_display_status_screen(void) {
+lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_t *screen = lv_obj_create(NULL);
     lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);

@@ -12,10 +12,10 @@ include:
     artifact-name: dongle-lcd-eyelash_nano
 
   # FIELD theme PoC: same dongle, only the status screen is replaced.
-  # The wrap must be in CMAKE_EXE_LINKER_FLAGS; zephyr_ld_options from a module
-  # was not applied to the final zephyr_final link in CI.
+  # field_poc.c defines a strong zmk_display_status_screen() in the app; the
+  # Prospector module's own screen object is then not pulled from its library.
   - board: eyelash_nano
     shield: prospector_adapter dongle-lcd
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--wrap=zmk_display_status_screen
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y -DCONFIG_ZMK_WPM=y
     artifact-name: dongle-lcd-field-poc
