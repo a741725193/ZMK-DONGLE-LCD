@@ -314,12 +314,12 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     mk_label(root, 16, 156, 70, &lv_font_montserrat_12, 0x8A5A00, LV_TEXT_ALIGN_LEFT, "LEFT");
     b_num[0] = mk_label(root, 176, 152, 48, &FR_Medium_32, B_INK, LV_TEXT_ALIGN_RIGHT, "--");
     lv_obj_t *t0 = b_track(root, 180);
-    b_fill[0] = mk_box(t0, 0, 0, 1, 10, B_INK, 5);
+    b_fill[0] = mk_box(t0, 0, 0, 208, 10, B_INK, 0);
 
     mk_label(root, 16, 196, 70, &lv_font_montserrat_12, 0x8A5A00, LV_TEXT_ALIGN_LEFT, "RIGHT");
     b_num[1] = mk_label(root, 176, 192, 48, &FR_Medium_32, B_INK, LV_TEXT_ALIGN_RIGHT, "--");
     lv_obj_t *t1 = b_track(root, 220);
-    b_fill[1] = mk_box(t1, 0, 0, 1, 10, B_R, 5);
+    b_fill[1] = mk_box(t1, 0, 0, 208, 10, B_R, 0);
 
     mods_create(&b_mods, root, 16, 238, 208, 34, 4, 5, B_INK, B_BG1, B_SOFT, B_INK, B_LINE,
                 1, true);
@@ -377,9 +377,9 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     c_out = mk_label(root, 180, 16, 44, &FG_Medium_20, C_INK, LV_TEXT_ALIGN_RIGHT, "USB");
 
     lv_obj_t *tl = mk_box(root, 12, 62, 30, 152, C_TRACK, 8);
-    c_fill[0] = mk_box(tl, 0, 151, 30, 1, C_GREEN, 8);
+    c_fill[0] = mk_box(tl, 0, 0, 30, 152, C_GREEN, 0);
     lv_obj_t *tr = mk_box(root, 198, 62, 30, 152, C_TRACK, 8);
-    c_fill[1] = mk_box(tr, 0, 151, 30, 1, C_ORANGE, 8);
+    c_fill[1] = mk_box(tr, 0, 0, 30, 152, C_ORANGE, 0);
 
     c_pct[0] = mk_label(root, 12, 218, 30, &lv_font_montserrat_12, C_INK,
                         LV_TEXT_ALIGN_CENTER, "--");
@@ -525,13 +525,13 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     mk_label(b0, 8, 6, 40, &lv_font_montserrat_12, E_MUTED, LV_TEXT_ALIGN_LEFT, "L");
     e_num[0] = mk_label(b0, 40, 2, 52, &FR_Medium_32, E_INK, LV_TEXT_ALIGN_RIGHT, "--");
     lv_obj_t *t0 = mk_box(b0, 8, 32, 86, 7, E_TRACK, 4);
-    e_fill[0] = mk_box(t0, 0, 0, 1, 7, E_BLUE, 4);
+    e_fill[0] = mk_box(t0, 0, 0, 86, 7, E_BLUE, 0);
 
     lv_obj_t *b1 = mk_box(root, 124, 196, 102, 50, E_STRIP, 10);
     mk_label(b1, 8, 6, 40, &lv_font_montserrat_12, E_MUTED, LV_TEXT_ALIGN_LEFT, "R");
     e_num[1] = mk_label(b1, 40, 2, 52, &FR_Medium_32, E_INK, LV_TEXT_ALIGN_RIGHT, "--");
     lv_obj_t *t1 = mk_box(b1, 8, 32, 86, 7, E_TRACK, 4);
-    e_fill[1] = mk_box(t1, 0, 0, 1, 7, E_ORANGE, 4);
+    e_fill[1] = mk_box(t1, 0, 0, 86, 7, E_ORANGE, 0);
 
     mods_create(&e_mods, root, 14, 252, 212, 34, 4, 5, E_INK, E_BG, E_STRIP, E_INK, E_LINE,
                 1, true);
@@ -590,12 +590,12 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     mk_label(root, 14, 186, 80, &lv_font_montserrat_12, F_INK, LV_TEXT_ALIGN_LEFT, "L");
     f_num[0] = mk_label(root, 40, 178, 74, &FR_Medium_32, F_INK, LV_TEXT_ALIGN_RIGHT, "--");
     lv_obj_t *t0 = mk_box(root, 14, 212, 100, 8, F_TRACK, 4);
-    f_fill[0] = mk_box(t0, 0, 0, 1, 8, F_INK, 4);
+    f_fill[0] = mk_box(t0, 0, 0, 100, 8, F_INK, 0);
 
     mk_label(root, 126, 186, 80, &lv_font_montserrat_12, F_INK, LV_TEXT_ALIGN_LEFT, "R");
     f_num[1] = mk_label(root, 152, 178, 74, &FR_Medium_32, F_INK, LV_TEXT_ALIGN_RIGHT, "--");
     lv_obj_t *t1 = mk_box(root, 126, 212, 100, 8, F_TRACK, 4);
-    f_fill[1] = mk_box(t1, 0, 0, 1, 8, F_MAG, 4);
+    f_fill[1] = mk_box(t1, 0, 0, 100, 8, F_MAG, 0);
 
     mods_create(&f_mods, root, 14, 248, 212, 34, 4, 5, F_INK, F_BG, F_TRACK, F_INK, F_LINE,
                 1, true);
