@@ -123,6 +123,9 @@ static void theme_update(struct theme_state state) {
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
     return;
 #endif
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC)
+    return;
+#endif
 
     char layer_name[32];
     const char *live_name =
