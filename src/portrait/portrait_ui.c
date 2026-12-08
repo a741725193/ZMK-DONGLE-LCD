@@ -433,31 +433,31 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     if (part != 2) {
         const char *brand = portrait_brand_text();
         if (brand != NULL) {
-            lv_obj_t *b = mk_label(root, 15, 14, 120, FONT_MED, C_INK, LV_TEXT_ALIGN_LEFT, brand);
+            lv_obj_t *b = mk_label(root, 15, 12, 120, FONT_MED, C_INK, LV_TEXT_ALIGN_LEFT, brand);
             set_fit_font(b, brand, FONT_MED, FONT_SMALL, 120);
         }
-        c_out = mk_label(root, 180, 16, 44, FONT_SMALL, C_INK, LV_TEXT_ALIGN_RIGHT, "USB");
-        c_pct[0] = mk_label(root, 12, 218, 30, &lv_font_montserrat_12, C_INK,
+        c_out = mk_label(root, 180, 14, 44, FONT_SMALL, C_INK, LV_TEXT_ALIGN_RIGHT, "USB");
+        c_pct[0] = mk_label(root, 12, 214, 30, &lv_font_montserrat_12, C_INK,
                             LV_TEXT_ALIGN_CENTER, "--");
-        c_pct[1] = mk_label(root, 198, 218, 30, &lv_font_montserrat_12, C_INK,
+        c_pct[1] = mk_label(root, 198, 214, 30, &lv_font_montserrat_12, C_INK,
                             LV_TEXT_ALIGN_CENTER, "--");
-        c_layer = mk_label(root, 50, 68, 140, FONT_BIG, C_INK,
+        c_layer = mk_label(root, 50, 98, 140, FONT_BIG, C_INK,
                            LV_TEXT_ALIGN_CENTER, "BASE");
-        c_wpm = mk_label(root, 52, 116, 100, FONT_NUM, C_INK, LV_TEXT_ALIGN_RIGHT, "0");
-        mk_label(root, 156, 128, 36, FONT_SMALL, C_INK, LV_TEXT_ALIGN_LEFT, "WPM");
+        c_wpm = mk_label(root, 52, 140, 100, FONT_NUM, C_INK, LV_TEXT_ALIGN_RIGHT, "0");
+        mk_label(root, 156, 152, 36, FONT_SMALL, C_INK, LV_TEXT_ALIGN_LEFT, "WPM");
     }
 
     if (part != 1) {
-        lv_obj_t *tl = mk_box(root, 12, 62, 30, 152, C_TRACK, 8);
+        lv_obj_t *tl = mk_box(root, 12, 58, 30, 152, C_TRACK, 8);
         c_fill[0] = mk_box(tl, 0, 0, 30, 152, C_GREEN, 0);
-        lv_obj_t *tr = mk_box(root, 198, 62, 30, 152, C_TRACK, 8);
+        lv_obj_t *tr = mk_box(root, 198, 58, 30, 152, C_TRACK, 8);
         c_fill[1] = mk_box(tr, 0, 0, 30, 152, C_ORANGE, 0);
         if (part == 2) {
             for (int i = 0; i < 5; i++) {
-                mk_box(root, 27 + i * 39, 236, 30, 30, C_LIGHT, 15);
+                mk_box(root, 27 + i * 39, 232, 30, 30, C_LIGHT, 15);
             }
         } else {
-            mods_create(&c_mods, root, 27, 236, 186, 30, 9, 15, C_INK, C_BG, C_LIGHT, C_INK,
+            mods_create(&c_mods, root, 27, 232, 186, 30, 9, 15, C_INK, C_BG, C_LIGHT, C_INK,
                         0, 0, false);
         }
     }
