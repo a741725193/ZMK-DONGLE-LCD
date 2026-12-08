@@ -85,3 +85,15 @@ include:
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=2 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART=2 -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
     artifact-name: dongle-lcd-diag-c-boxes
+  # C layout, static, simple labels (no width/align/long-mode/fit).
+  - board: eyelash_nano
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=2 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART=3 -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-diag-c-labels-simple
+  # Same, but with stock Montserrat fonts only.
+  - board: eyelash_nano
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=2 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART=3 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_MONO_FONTS=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-diag-c-labels-simple-mono

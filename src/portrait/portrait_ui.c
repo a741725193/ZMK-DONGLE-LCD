@@ -79,6 +79,16 @@ static lv_obj_t *mk_label(lv_obj_t *parent, int x, int y, int w, const lv_font_t
     return o;
 }
 
+static lv_obj_t *mk_label_simple(lv_obj_t *parent, int x, int y, const lv_font_t *font,
+                                 uint32_t color, const char *txt) {
+    lv_obj_t *o = lv_label_create(parent);
+    lv_obj_set_pos(o, x, y);
+    lv_obj_set_style_text_font(o, font, 0);
+    lv_obj_set_style_text_color(o, lv_color_hex(color), 0);
+    lv_label_set_text(o, txt);
+    return o;
+}
+
 const char *portrait_brand_text(void) {
     if (CONFIG_ZMK_DONGLE_LCD_BRAND[0] != '\0') {
         return CONFIG_ZMK_DONGLE_LCD_BRAND;
@@ -385,6 +395,20 @@ static struct mod_widgets c_mods;
 static lv_obj_t *create_style(lv_obj_t *parent) {
     lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, C_BG, 0);
     const int part = CONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART;
+
+    if (part == 3) {
+        const char *brand = portrait_brand_text();
+        if (brand != NULL) {
+            mk_label_simple(root, 15, 14, FONT_MED, C_INK, brand);
+        }
+        mk_label_simple(root, 180, 16, FONT_SMALL, C_INK, "USB");
+        mk_label_simple(root, 12, 218, FONT_TINY, C_INK, "--");
+        mk_label_simple(root, 198, 218, FONT_TINY, C_INK, "--");
+        mk_label_simple(root, 50, 68, FONT_BIG, C_INK, "BASE");
+        mk_label_simple(root, 52, 116, FONT_NUM, C_INK, "0");
+        mk_label_simple(root, 156, 128, FONT_SMALL, C_INK, "WPM");
+        return root;
+    }
 
     if (part != 2) {
         const char *brand = portrait_brand_text();
