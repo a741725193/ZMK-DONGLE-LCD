@@ -1,0 +1,161 @@
+/*
+ * ZMK-DONGLE-LCD - FIELD theme proof of concept
+ *
+ * Keeps tokyo2006/prospector-zmk-module's ST7789 driver, board overlays,
+ * backlight and battery RGB indicator, but replaces only the display status
+ * screen through a linker wrap. The FIELD renderer is ported from
+ * S7venYoung/zmk-prospector (display-themes/src/field_layout.c).
+ *
+ * This adapter is intentionally small: it turns the central's ZMK events
+ * (layer, HID modifiers, split battery/connection, output, WPM) into the
+ * arguments expected by field_layout_update().
+ */
+
+#include <lvgl.h>
+#include <stdio.h>
+#include <string.h>
+#include <zephyr/kernel.h>
+#include <zephyr/sys/util.h>
+
+#include <zmk/display.h>
+#include <zmk/event_manager.h>
+#include <zmk/keymap.h>
+#include <zmk/hid.h>
+#include <zmk/ble.h>
+#include <zmk/usb.h>
+#include <zmk/wpm.h>
+
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/events/keycode_state_changed.h>
+#include <zmk/events/battery_state_changed.h>
+#include <zmk/events/split_central_status_changed.h>
+#include <zmk/events/ble_active_profile_changed.h>
+#include <zmk/events/endpoint_changed.h>
+#include <zmk/events/wpm_state_changed.h>
+
+#include "field_layout.h"
+
+struct field_poc_state {
+    uint8_t layer;
+    uint8_t wpm;
+    uint8_t battery_level[2];
+    bool battery_valid[2];
+    uint8_t modifiers;
+    uint8_t profile;
+    bool usb_connected;
+    bool ble_connected;
+    bool ble_bonded;
+};
+
+static uint8_t battery_level[2];
+static bool battery_connected[2];
+static uint8_t active_profile;
+static bool field_ready;
+
+static uint8_t clamp_profile(int index) {
+    if (index < 0 || index >= ZMK_BLE_PROFILE_COUNT) {
+        return 0;
+    }
+    return (uint8_t)index;
+}
+
+static struct field_poc_state field_poc_get_state(const zmk_event_t *eh) {
+    if (eh != NULL) {
+        const struct zmk_peripheral_battery_state_changed *battery =
+            as_zmk_peripheral_battery_state_changed(eh);
+        if (battery != NULL && battery->source < ARRAY_SIZE(battery_level)) {
+            battery_level[battery->source] = battery->state_of_charge;
+            /* A reported level means this half is reachable; a later
+             * split-status event can still mark it disconnected. */
+            battery_connected[battery->source] = true;
+        }
+
+        const struct zmk_split_central_status_changed *split =
+            as_zmk_split_central_status_changed(eh);
+        if (split != NULL && split->slot < ARRAY_SIZE(battery_connected)) {
+            battery_connected[split->slot] = split->connected;
+        }
+
+        const struct zmk_ble_active_profile_changed *profile =
+            as_zmk_ble_active_profile_changed(eh);
+        if (profile != NULL) {
+            active_profile = clamp_profile(profile->index);
+        }
+    } else {
+        active_profile = clamp_profile(zmk_ble_active_profile_index());
+    }
+
+    struct field_poc_state state = {
+        .layer = (uint8_t)zmk_keymap_highest_layer_active(),
+        .wpm = 0,
+        .modifiers = (uint8_t)zmk_hid_get_explicit_mods(),
+        .profile = active_profile,
+        .usb_connected = zmk_usb_is_powered(),
+        .ble_connected = zmk_ble_profile_is_connected(active_profile),
+        .ble_bonded = !zmk_ble_profile_is_open(active_profile),
+    };
+
+#if IS_ENABLED(CONFIG_ZMK_WPM)
+    int wpm = zmk_wpm_get_state();
+    state.wpm = (wpm > 0 && wpm < 256) ? (uint8_t)wpm : 0;
+#endif
+
+    for (int i = 0; i < ARRAY_SIZE(battery_level); i++) {
+        state.battery_level[i] = battery_level[i];
+        state.battery_valid[i] =
+            battery_connected[i] && battery_level[i] > 0 && battery_level[i] <= 100;
+    }
+
+    return state;
+}
+
+static void field_poc_update(struct field_poc_state state) {
+    if (!field_ready) {
+        return;
+    }
+
+    char layer_name[32];
+    const char *live_name =
+        zmk_keymap_layer_name(zmk_keymap_layer_index_to_id(state.layer));
+    if (live_name != NULL && live_name[0] != '\0') {
+        snprintf(layer_name, sizeof(layer_name), "%s", live_name);
+    } else {
+        snprintf(layer_name, sizeof(layer_name), "L%u", state.layer);
+    }
+
+    field_layout_update(state.layer, layer_name, state.battery_level[0],
+                        state.battery_valid[0], state.battery_level[1],
+                        state.battery_valid[1], state.wpm, state.modifiers,
+                        state.usb_connected, state.profile, state.ble_connected,
+                        state.ble_bonded);
+}
+
+ZMK_DISPLAY_WIDGET_LISTENER(field_poc_listener, struct field_poc_state, field_poc_update,
+                            field_poc_get_state)
+ZMK_SUBSCRIPTION(field_poc_listener, zmk_layer_state_changed);
+ZMK_SUBSCRIPTION(field_poc_listener, zmk_keycode_state_changed);
+ZMK_SUBSCRIPTION(field_poc_listener, zmk_peripheral_battery_state_changed);
+ZMK_SUBSCRIPTION(field_poc_listener, zmk_split_central_status_changed);
+ZMK_SUBSCRIPTION(field_poc_listener, zmk_ble_active_profile_changed);
+ZMK_SUBSCRIPTION(field_poc_listener, zmk_endpoint_changed);
+#if IS_ENABLED(CONFIG_ZMK_WPM)
+ZMK_SUBSCRIPTION(field_poc_listener, zmk_wpm_state_changed);
+#endif
+
+/*
+ * ZMK asks the display layer for zmk_display_status_screen(). The link option
+ * -Wl,--wrap=zmk_display_status_screen redirects that call here, leaving the
+ * Prospector module's own status_screen.c linked but unused.
+ */
+lv_obj_t *__wrap_zmk_display_status_screen(void) {
+    lv_obj_t *screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+
+    field_layout_create(screen);
+    field_ready = true;
+    field_poc_listener_init();
+
+    return screen;
+}

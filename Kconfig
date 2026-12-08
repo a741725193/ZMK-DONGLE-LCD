@@ -47,3 +47,20 @@ config ZMK_BATTERY_RGB_BRIGHTNESS
     default 64
     range 0 255
     depends on ZMK_BATTERY_RGB
+
+# ---------------------------------------------------------------------------
+# Display theme proof of concept
+# ---------------------------------------------------------------------------
+
+config ZMK_DONGLE_LCD_FIELD_POC
+    bool "FIELD theme proof of concept"
+    default n
+    depends on ZMK_DISPLAY
+    help
+      Replace the Prospector status screen with the FIELD renderer ported from
+      S7venYoung/zmk-prospector. This uses a linker wrap and keeps the
+      tokyo2006/prospector-zmk-module ST7789 driver, board overlays, backlight
+      and split-state bridge untouched.
+
+      This is a single-theme PoC for validating the port. It does not include
+      runtime theme switching, palettes or the other twelve themes.

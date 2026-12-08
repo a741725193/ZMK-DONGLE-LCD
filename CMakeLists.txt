@@ -4,7 +4,22 @@
 # (src/battery_rgb.c). Do not add tokyo2006/zmk-battery-rgb as well: both
 # would define CONFIG_ZMK_BATTERY_RGB.
 
+zephyr_library()
+
 if(CONFIG_ZMK_BATTERY_RGB)
-  zephyr_library()
   zephyr_library_sources(src/battery_rgb.c)
+endif()
+
+# FIELD theme proof of concept.
+#
+# Keep the Prospector hardware module's panel/backlight/state code and replace
+# only the status-screen entry point with a linker wrap. The original
+# operator/field/classic/radii status_screen.c remains linked but is unused.
+if(CONFIG_ZMK_DONGLE_LCD_FIELD_POC)
+  zephyr_library_sources(
+    src/field_poc.c
+    src/themes/field/field_layout.c
+  )
+  zephyr_include_directories(src/themes/field)
+  zephyr_ld_options(-Wl,--wrap=zmk_display_status_screen)
 endif()

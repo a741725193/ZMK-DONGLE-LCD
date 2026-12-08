@@ -10,3 +10,10 @@ include:
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
     artifact-name: dongle-lcd-eyelash_nano
+
+  # FIELD theme PoC: same dongle, only the status screen is replaced.
+  - board: eyelash_nano
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y -DCONFIG_ZMK_WPM=y
+    artifact-name: dongle-lcd-field-poc
