@@ -120,6 +120,9 @@ static void theme_update(struct theme_state state) {
     if (!theme_ready) {
         return;
     }
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
+    return;
+#endif
 
     char layer_name[32];
     const char *live_name =
@@ -180,6 +183,26 @@ static void first_refresh_cb(lv_timer_t *timer) {
     theme_listener_init();
 }
 
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
+LV_FONT_DECLARE(lv_font_montserrat_20);
+LV_FONT_DECLARE(lv_font_montserrat_12);
+
+static void portrait_diag_screen(lv_obj_t *screen) {
+    lv_obj_set_style_bg_color(screen, lv_color_hex(0x8FE3C8), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_t *title = lv_label_create(screen);
+    lv_obj_set_style_text_font(title, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_color(title, lv_color_hex(0x0C3A2C), 0);
+    lv_label_set_text(title, "PORTRAIT");
+    lv_obj_align(title, LV_ALIGN_CENTER, 0, -22);
+    lv_obj_t *sub = lv_label_create(screen);
+    lv_obj_set_style_text_font(sub, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(sub, lv_color_hex(0x0C3A2C), 0);
+    lv_label_set_text(sub, "240 x 280");
+    lv_obj_align(sub, LV_ALIGN_CENTER, 0, 22);
+}
+#endif
+
 /*
  * ZMK asks the display layer for zmk_display_status_screen(). This strong
  * definition is linked from the app, ahead of the Prospector module's own
@@ -193,7 +216,9 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
+    portrait_diag_screen(screen);
+#elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
     portrait_ui_create(screen);
 #else
     industrial_lite_create(screen);
