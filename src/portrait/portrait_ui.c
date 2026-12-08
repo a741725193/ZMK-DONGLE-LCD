@@ -314,8 +314,8 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         }
         a_layer = mk_label(root, 0, 66, 240, FONT_BIG, A_TEXT,
                            LV_TEXT_ALIGN_CENTER, "BASE");
-        a_wpm = mk_label(root, 60, 104, 80, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
-        mk_label(root, 144, 114, 50, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
+        a_wpm = mk_label(root, 20, 104, 90, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
+        mk_label(root, 114, 114, 50, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
     }
     return root;
 }
