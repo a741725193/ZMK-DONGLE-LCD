@@ -143,8 +143,8 @@ config ZMK_DONGLE_LCD_PORTRAIT_MONO_FONTS
       isolate a crash to the font files.
 
 config ZMK_DONGLE_LCD_PORTRAIT_PART
-    int "Portrait diagnostic part (0=full, 1=labels, 2=boxes, 3=simple labels)"
-    range 0 3
+    int "Portrait diagnostic part (0=full, 1=labels, 2=boxes, 3=simple labels, 4=labels on screen)"
+    range 0 4
     default 0
     depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
     help

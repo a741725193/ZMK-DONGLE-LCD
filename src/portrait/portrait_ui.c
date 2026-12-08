@@ -410,6 +410,22 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         return root;
     }
 
+    if (part == 4) {
+        lv_obj_set_style_bg_color(parent, lv_color_hex(C_BG), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(parent, LV_OPA_COVER, LV_PART_MAIN);
+        const char *brand = portrait_brand_text();
+        if (brand != NULL) {
+            mk_label_simple(parent, 15, 14, FONT_MED, C_INK, brand);
+        }
+        mk_label_simple(parent, 180, 16, FONT_SMALL, C_INK, "USB");
+        mk_label_simple(parent, 12, 218, FONT_TINY, C_INK, "--");
+        mk_label_simple(parent, 198, 218, FONT_TINY, C_INK, "--");
+        mk_label_simple(parent, 50, 68, FONT_BIG, C_INK, "BASE");
+        mk_label_simple(parent, 52, 116, FONT_NUM, C_INK, "0");
+        mk_label_simple(parent, 156, 128, FONT_SMALL, C_INK, "WPM");
+        return parent;
+    }
+
     if (part != 2) {
         const char *brand = portrait_brand_text();
         if (brand != NULL) {
