@@ -65,12 +65,29 @@ config ZMK_DONGLE_LCD_FIELD_POC
       This is a single-theme PoC for validating the port. It does not include
       runtime theme switching, palettes or the other twelve themes.
 
+choice ZMK_DONGLE_LCD_POC_VARIANT
+    prompt "PoC display variant"
+    default ZMK_DONGLE_LCD_POC_INDUSTRIAL
+    depends on ZMK_DONGLE_LCD_FIELD_POC
+
+config ZMK_DONGLE_LCD_POC_INDUSTRIAL
+    bool "INDUSTRIAL theme"
+    help
+      Yellow/black industrial dashboard: robot eyes, CAUTION stripes, large
+      layer name, segmented batteries and keycap modifiers.
+
+config ZMK_DONGLE_LCD_POC_FIELD
+    bool "FIELD theme"
+    help
+      Animated 8x6 line field with layer name, outputs, batteries and modifier
+      symbols.
+
 config ZMK_DONGLE_LCD_POC_MINIMAL
     bool "Minimal status-screen diagnostic"
-    default n
-    depends on ZMK_DONGLE_LCD_FIELD_POC
     help
       Replace the status screen with a black screen and two labels only.
-      Does not create the FIELD renderer, read ZMK state or register event
+      Does not create a theme renderer, read ZMK state or register event
       listeners. Use this to separate a screen-replacement failure from a
       renderer/state-adapter failure.
+
+endchoice

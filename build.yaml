@@ -11,10 +11,9 @@ include:
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
     artifact-name: dongle-lcd-eyelash_nano
 
-  # Minimal screen diagnostic: proves whether replacing the status-screen
-  # component itself is safe, without the FIELD renderer or ZMK state.
+  # INDUSTRIAL theme: direct status-screen replacement, same hardware layer.
   - board: eyelash_nano
     shield: prospector_adapter dongle-lcd
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y -DCONFIG_ZMK_DONGLE_LCD_POC_MINIMAL=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
-    artifact-name: dongle-lcd-minimal-poc
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y -DCONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-industrial-poc

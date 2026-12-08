@@ -34,6 +34,9 @@
 #include <zmk/events/wpm_state_changed.h>
 
 #include "field_layout.h"
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
+#include "industrial_layout.h"
+#endif
 
 #if !IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL)
 struct field_poc_state {
@@ -61,7 +64,9 @@ static uint8_t clamp_profile(int index) {
 }
 
 static struct field_poc_state field_poc_get_state(const zmk_event_t *eh) {
-    if (eh != NULL) {
+    bool initializing = (eh == NULL);
+
+    if (!initializing) {
         const struct zmk_peripheral_battery_state_changed *battery =
             as_zmk_peripheral_battery_state_changed(eh);
         if (battery != NULL && battery->source < ARRAY_SIZE(battery_level)) {
@@ -82,26 +87,26 @@ static struct field_poc_state field_poc_get_state(const zmk_event_t *eh) {
         if (profile != NULL) {
             active_profile = clamp_profile(profile->index);
         }
-    } else {
-        active_profile = clamp_profile(zmk_ble_active_profile_index());
     }
 
-    struct field_poc_state state = {
-        .layer = (uint8_t)zmk_keymap_highest_layer_active(),
-        .wpm = 0,
-        .modifiers = (uint8_t)zmk_hid_get_explicit_mods(),
-        .profile = active_profile,
-        .usb_connected = zmk_usb_is_powered(),
-        .ble_connected = zmk_ble_profile_is_connected(active_profile),
-        .ble_bonded = !zmk_ble_profile_is_open(active_profile),
-    };
+    struct field_poc_state state = {0};
+    state.profile = active_profile;
 
+    /* Do not call live USB/BLE/HID/keymap APIs during display initialization.
+     * The first render uses safe defaults; subsequent events refresh them. */
+    if (!initializing) {
+        state.layer = (uint8_t)zmk_keymap_highest_layer_active();
+        state.modifiers = (uint8_t)zmk_hid_get_explicit_mods();
+        state.usb_connected = zmk_usb_is_powered();
+        state.ble_connected = zmk_ble_profile_is_connected(active_profile);
+        state.ble_bonded = !zmk_ble_profile_is_open(active_profile);
 #if IS_ENABLED(CONFIG_ZMK_WPM)
-    int wpm = zmk_wpm_get_state();
-    state.wpm = (wpm > 0 && wpm < 256) ? (uint8_t)wpm : 0;
+        int wpm = zmk_wpm_get_state();
+        state.wpm = (wpm > 0 && wpm < 256) ? (uint8_t)wpm : 0;
 #endif
+    }
 
-    for (int i = 0; i < ARRAY_SIZE(battery_level); i++) {
+    for (int i = 0; i < (int)ARRAY_SIZE(battery_level); i++) {
         state.battery_level[i] = battery_level[i];
         state.battery_valid[i] =
             battery_connected[i] && battery_level[i] > 0 && battery_level[i] <= 100;
@@ -124,11 +129,27 @@ static void field_poc_update(struct field_poc_state state) {
         snprintf(layer_name, sizeof(layer_name), "L%u", state.layer);
     }
 
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
+    struct prospector_keyboard_data data = {0};
+    data.active_layer = state.layer;
+    data.wpm_value = state.wpm;
+    data.battery_level = state.battery_valid[0] ? state.battery_level[0] : 0;
+    data.peripheral_battery[0] =
+        state.battery_valid[1] ? state.battery_level[1] : 0;
+    data.modifier_flags = state.modifiers;
+    data.usb_connected = state.usb_connected;
+    data.ble_connected = state.ble_connected;
+    data.ble_bonded = state.ble_bonded;
+    data.profile_slot = state.profile;
+    data.has_dynamic_data = true;
+    industrial_layout_update(&data, layer_name);
+#else
     field_layout_update(state.layer, layer_name, state.battery_level[0],
                         state.battery_valid[0], state.battery_level[1],
                         state.battery_valid[1], state.wpm, state.modifiers,
                         state.usb_connected, state.profile, state.ble_connected,
                         state.ble_bonded);
+#endif
 }
 
 ZMK_DISPLAY_WIDGET_LISTENER(field_poc_listener, struct field_poc_state, field_poc_update,
@@ -170,6 +191,10 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_label_set_text(line2, "MINIMAL POC");
     lv_obj_set_style_text_color(line2, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
     lv_obj_align(line2, LV_ALIGN_CENTER, 0, 12);
+#elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
+    industrial_layout_create(screen);
+    field_ready = true;
+    field_poc_listener_init();
 #else
     field_layout_create(screen);
     field_ready = true;
