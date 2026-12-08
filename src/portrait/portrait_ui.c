@@ -226,7 +226,7 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 #define A_BORDER 0x5A6048
 #define A_OFF 0xB7B09A
 
-static lv_obj_t *a_out, *a_layer, *a_wpm;
+static lv_obj_t *a_out, *a_layer, *a_wpm, *a_badge;
 static lv_obj_t *a_num[2];
 static lv_obj_t *a_seg[2][8];
 static struct mod_widgets a_mods;
@@ -238,14 +238,18 @@ static void a_eye(lv_obj_t *p, int x) {
     mk_box(pupil, 2, 0, 3, 3, A_GOLD, LV_RADIUS_CIRCLE);
 }
 
-static void a_card(lv_obj_t *root, int hand, int y) {
+static void a_card(lv_obj_t *root, int hand, int y, bool labels) {
     lv_obj_t *card = mk_box(root, 14, y, 212, 39, A_PAPER, 9);
-    mk_label(card, 8, 9, 14, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER, hand ? "R" : "L");
+    if (labels) {
+        mk_label(card, 8, 9, 14, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER, hand ? "R" : "L");
+    }
     lv_obj_t *track = mk_box(card, 26, 7, 140, 24, A_INK, 3);
     for (int i = 0; i < 8; i++) {
         a_seg[hand][i] = mk_box(track, 3 + i * 17, 3, 15, 18, A_OFF, 1);
     }
-    a_num[hand] = mk_label(card, 170, 4, 36, FONT_SMALL, A_INK, LV_TEXT_ALIGN_RIGHT, "--");
+    a_num[hand] = labels
+                      ? mk_label(card, 170, 4, 36, FONT_SMALL, A_INK, LV_TEXT_ALIGN_RIGHT, "--")
+                      : NULL;
 }
 
 static void a_bat_update(lv_obj_t *seg[8], lv_obj_t *num, uint8_t level, bool valid) {
@@ -262,38 +266,56 @@ static void a_bat_update(lv_obj_t *seg[8], lv_obj_t *num, uint8_t level, bool va
 
 static lv_obj_t *create_style(lv_obj_t *parent) {
     lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, A_BODY, 0);
+    const int part = CONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART;
 
-    mk_box(root, 0, 0, 240, 50, A_GOLD, 0);
-    a_eye(root, 14);
-    a_eye(root, 46);
+    if (part != 1) {
+        mk_box(root, 0, 0, 240, 50, A_GOLD, 0);
+        a_eye(root, 14);
+        a_eye(root, 46);
 
-    const char *brand = portrait_brand_text();
-    if (brand != NULL) {
-        lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_SMALL, A_INK,
-                               LV_TEXT_ALIGN_CENTER, brand);
-        set_fit_font(b, brand, FONT_SMALL, FONT_TINY, 108);
+        a_badge = mk_box(root, 184, 11, 44, 27, A_GOLD, 4);
+        lv_obj_set_style_border_width(a_badge, 2, 0);
+        lv_obj_set_style_border_color(a_badge, lv_color_hex(A_INK), 0);
+
+        mk_box(root, 0, 45, 240, 6, A_INK, 0);
+        for (int i = 0; i < 9; i++) {
+            mk_box(root, 2 + i * 26, 45, 20, 6, A_GOLD, 0);
+        }
+
+        a_card(root, 0, 140, part != 2);
+        a_card(root, 1, 183, part != 2);
+
+        if (part == 2) {
+            for (int i = 0; i < 5; i++) {
+                mk_box(root, 12 + i * 44, 228, 40, 38, A_PANEL, 5);
+            }
+        } else {
+            mods_create(&a_mods, root, 12, 228, 216, 38, 4, 5, A_GOLD, A_INK, A_PANEL,
+                        A_MUTED, A_BORDER, 1, false);
+        }
+    } else {
+        a_badge = NULL;
     }
 
-    lv_obj_t *badge = mk_box(root, 184, 11, 44, 27, A_GOLD, 4);
-    lv_obj_set_style_border_width(badge, 2, 0);
-    lv_obj_set_style_border_color(badge, lv_color_hex(A_INK), 0);
-    a_out = mk_label(badge, 0, 4, 44, FONT_SMALL, A_INK, LV_TEXT_ALIGN_CENTER, "USB");
-
-    mk_box(root, 0, 45, 240, 6, A_INK, 0);
-    for (int i = 0; i < 9; i++) {
-        mk_box(root, 2 + i * 26, 45, 20, 6, A_GOLD, 0);
+    if (part != 2) {
+        const char *brand = portrait_brand_text();
+        if (brand != NULL) {
+            lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_SMALL, A_INK,
+                                   LV_TEXT_ALIGN_CENTER, brand);
+            set_fit_font(b, brand, FONT_SMALL, FONT_TINY, 108);
+        }
+        if (a_badge != NULL) {
+            a_out = mk_label(a_badge, 0, 4, 44, FONT_SMALL, A_INK, LV_TEXT_ALIGN_CENTER,
+                             "USB");
+        } else {
+            a_out = mk_label(root, 180, 14, 44, FONT_SMALL, A_INK, LV_TEXT_ALIGN_RIGHT,
+                             "USB");
+        }
+        a_layer = mk_label(root, 0, 60, 240, FONT_BIG, A_TEXT,
+                           LV_TEXT_ALIGN_CENTER, "BASE");
+        a_wpm = mk_label(root, 60, 96, 80, FONT_NUM, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
+        mk_label(root, 144, 106, 50, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
     }
-
-    a_layer = mk_label(root, 0, 60, 240, FONT_BIG, A_TEXT,
-                       LV_TEXT_ALIGN_CENTER, "BASE");
-    a_wpm = mk_label(root, 60, 96, 80, FONT_NUM, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
-    mk_label(root, 144, 106, 50, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
-
-    a_card(root, 0, 140);
-    a_card(root, 1, 183);
-
-    mods_create(&a_mods, root, 12, 228, 216, 38, 4, 5, A_GOLD, A_INK, A_PANEL, A_MUTED,
-                A_BORDER, 1, false);
     return root;
 }
 
