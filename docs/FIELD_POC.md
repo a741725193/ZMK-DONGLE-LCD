@@ -28,10 +28,13 @@ The PoC source is compiled into the app and defines a strong
 | `build.yaml` | Adds a `dongle-lcd-field-poc` CI target |
 
 The original `custom_status_screen.c` and its operator/field/classic/radii
-widgets still compile, but their `zmk_display_status_screen()` object is not
-pulled from the module's static library because the app already provides the
-symbol. This avoids relying on `--wrap`, which did not redirect the call in the
-CI Zephyr link.
+widgets still compile, and the shield links its screen object as well. The PoC
+links with `-Wl,--allow-multiple-definition`; because the app object is first,
+its `zmk_display_status_screen()` wins. This avoids relying on `--wrap`, which
+did not redirect the call in the CI Zephyr link.
+
+For a long-term merge, replace this link flag by patching/for a fork of the
+Prospector module's `custom_status_screen.c` so only one definition exists.
 
 ## Build
 
@@ -45,7 +48,8 @@ west build -b eyelash_nano \
      -DCONFIG_ZMK_STUDIO=y \
      -DCONFIG_ZMK_STUDIO_LOCKING=n \
      -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y \
-     -DCONFIG_ZMK_WPM=y
+     -DCONFIG_ZMK_WPM=y \
+     -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
 ```
 
 The module must be in `west.yml` as usual, together with
