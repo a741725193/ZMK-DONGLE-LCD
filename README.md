@@ -404,6 +404,10 @@ WPM 64   S C A G CAPS
 | `CONFIG_ZMK_HUD_LINK_TIMEOUT_MS` | 5000 | 无数据超时 |
 | `CONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE` | 0 | 设为 6 使用 PC Monitor |
 
+### 注意
+
+`hud_uart` 节点目前写在 `dongle-lcd.overlay` 里，所以其他 dongle 构建也会多枚举一个 CDC 口，只是不发 HELLO、不会被上位机连接。如果希望非 HUD 构建完全不出现这个口，可以把该节点拆到单独的 HUD overlay/snippet 中。
+
 ### 资源
 
 - 解析在 UART ISR 内完成，不新增线程；

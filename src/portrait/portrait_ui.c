@@ -221,7 +221,7 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 #define A_PAPER 0xD6CFB4
 #define A_GREEN 0x6FBF5A
 #define A_AMBER 0xE8A23A
-#define A_PANEL 0x3B4030
+#define A_PANEL 0x262A1F
 #define A_MUTED 0x9AA08B
 #define A_TEXT 0xEDE8D6
 #define A_BORDER 0x5A6048
@@ -274,7 +274,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         a_eye(root, 14);
         a_eye(root, 46);
 
-        a_badge = mk_box(root, 184, 11, 44, 27, A_GOLD, 4);
+        a_badge = mk_box(root, 182, 10, 46, 28, A_GOLD, 4);
         lv_obj_set_style_border_width(a_badge, 2, 0);
         lv_obj_set_style_border_color(a_badge, lv_color_hex(A_INK), 0);
 
@@ -286,13 +286,17 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         a_card(root, 0, 140, part != 2);
         a_card(root, 1, 183, part != 2);
 
+        lv_obj_t *fpanel = mk_box(root, 10, 224, 220, 48, A_PANEL, 10);
+        lv_obj_set_style_border_width(fpanel, 1, 0);
+        lv_obj_set_style_border_color(fpanel, lv_color_hex(A_BORDER), 0);
+
         if (part == 2) {
             for (int i = 0; i < 5; i++) {
-                mk_box(root, 12 + i * 44, 228, 40, 38, A_PANEL, 5);
+                mk_box(root, 14 + i * 43, 229, 39, 38, A_GOLD, 6);
             }
         } else {
-            mods_create(&a_mods, root, 12, 228, 216, 38, 4, 5, A_GOLD, A_INK, A_PANEL,
-                        A_MUTED, A_BORDER, 1, false);
+            mods_create(&a_mods, root, 14, 229, 212, 38, 4, 6, A_INK, A_GOLD, A_GOLD,
+                        A_INK, 0xD9A80F, 1, false);
         }
     } else {
         a_badge = NULL;
@@ -306,7 +310,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
             set_fit_font(b, brand, FONT_SMALL, FONT_TINY, 108);
         }
         if (a_badge != NULL) {
-            a_out = mk_label(a_badge, 0, 7, 44, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER,
+            a_out = mk_label(a_badge, 0, 7, 46, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER,
                              "USB");
         } else {
             a_out = mk_label(root, 180, 17, 44, FONT_TINY, A_INK, LV_TEXT_ALIGN_RIGHT,
@@ -680,6 +684,25 @@ static lv_obj_t *g_gpu_val, *g_gpu_temp, *g_gpu_fill;
 static lv_obj_t *g_ram_val, *g_ram_sub, *g_ram_fill;
 static lv_obj_t *g_tok_val, *g_tok_cost, *g_tok_sub;
 static struct mod_widgets g_mods;
+static struct zmk_hud_pc_state g_last_view;
+static bool g_has_last_view;
+
+static bool g_same_view(const struct zmk_hud_pc_state *a,
+                        const struct zmk_hud_pc_state *b) {
+    return a->linked == b->linked
+           && a->flags == b->flags
+           && a->cpu_pct == b->cpu_pct
+           && a->cpu_temp_c == b->cpu_temp_c
+           && a->gpu_pct == b->gpu_pct
+           && a->gpu_temp_c == b->gpu_temp_c
+           && a->mem_pct == b->mem_pct
+           && a->mem_used_mb == b->mem_used_mb
+           && a->mem_total_mb == b->mem_total_mb
+           && a->token_total == b->token_total
+           && a->token_cache == b->token_cache
+           && a->token_cost_cent == b->token_cost_cent
+           && a->token_mode == b->token_mode;
+}
 
 static uint32_t g_level_color(uint8_t pct) {
     return pct >= 85 ? G_BAD : (pct >= 60 ? G_WARN : G_OK);
@@ -767,8 +790,8 @@ static lv_obj_t *g_card(lv_obj_t *root, int y, const char *title, uint32_t color
     lv_obj_t *card = mk_box(root, 12, y, 216, 46, G_PANEL, 8);
     mk_label(card, 10, 3, 90, FONT_TINY, G_MUTED, LV_TEXT_ALIGN_LEFT, title);
     *sub = mk_label(card, 100, 3, 104, FONT_TINY, G_TEXT, LV_TEXT_ALIGN_RIGHT, "--");
-    *value = mk_label(card, 10, 14, 130, G_VALUE_FONT, G_TEXT, LV_TEXT_ALIGN_LEFT, "--");
-    lv_obj_t *track = mk_box(card, 10, 38, 196, 4, G_TRACK, 2);
+    *value = mk_label(card, 10, 15, 130, G_VALUE_FONT, G_TEXT, LV_TEXT_ALIGN_LEFT, "--");
+    lv_obj_t *track = mk_box(card, 10, 41, 196, 4, G_TRACK, 2);
     *fill = mk_box(track, 0, 0, 0, 4, color, 2);
     return card;
 }
@@ -778,6 +801,12 @@ static void g_timer_cb(lv_timer_t *timer) {
 
     struct zmk_hud_pc_state s;
     zmk_hud_link_get(&s);
+
+    if (g_has_last_view && g_same_view(&s, &g_last_view)) {
+        return;
+    }
+    g_last_view = s;
+    g_has_last_view = true;
 
     lv_obj_set_style_bg_color(g_link_chip, lv_color_hex(s.linked ? G_OK : G_TRACK), 0);
     lv_obj_set_style_text_color(g_link_label, lv_color_hex(s.linked ? G_BG : G_MUTED), 0);
@@ -827,7 +856,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, G_BG, 0);
 
     const char *brand = portrait_brand_text();
-    lv_obj_t *brand_label = mk_label(root, 14, 5, 152, FONT_BIG, G_TEXT,
+    lv_obj_t *brand_label = mk_label(root, 14, 2, 152, FONT_BIG, G_TEXT,
                                      LV_TEXT_ALIGN_LEFT, brand != NULL ? brand : "PC HUD");
     if (brand != NULL) {
         set_fit_font(brand_label, brand, FONT_BIG, FONT_TINY, 152);
@@ -848,19 +877,19 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     g_card(root, 98, "GPU", G_GPU, &g_gpu_val, &g_gpu_temp, &g_gpu_fill);
     g_card(root, 148, "RAM", G_RAM, &g_ram_val, &g_ram_sub, &g_ram_fill);
 
-    lv_obj_t *token_card = mk_box(root, 12, 198, 216, 52, G_PANEL, 8);
+    lv_obj_t *token_card = mk_box(root, 12, 198, 216, 54, G_PANEL, 8);
     mk_label(token_card, 10, 3, 100, FONT_TINY, G_MUTED, LV_TEXT_ALIGN_LEFT,
              "TOKENS TODAY");
     g_tok_cost = mk_label(token_card, 120, 3, 86, FONT_TINY, G_TEXT,
                           LV_TEXT_ALIGN_RIGHT, "--");
     g_tok_val = mk_label(token_card, 10, 14, 130, G_VALUE_FONT, G_TEXT,
                          LV_TEXT_ALIGN_LEFT, "--");
-    g_tok_sub = mk_label(token_card, 10, 34, 196, FONT_TINY, G_MUTED,
+    g_tok_sub = mk_label(token_card, 10, 39, 196, FONT_TINY, G_MUTED,
                          LV_TEXT_ALIGN_LEFT, "NO DATA");
 
-    g_wpm_label = mk_label(root, 12, 256, 58, FONT_TINY, G_MUTED,
+    g_wpm_label = mk_label(root, 12, 258, 58, FONT_TINY, G_MUTED,
                            LV_TEXT_ALIGN_LEFT, "WPM 0");
-    mods_create(&g_mods, root, 76, 253, 152, 18, 2, 3, G_CPU, G_BG, G_PANEL,
+    mods_create(&g_mods, root, 76, 256, 152, 18, 2, 3, G_CPU, G_BG, G_PANEL,
                 G_MUTED, G_BORDER, 1, false);
 
     lv_timer_create(g_timer_cb, 250, NULL);

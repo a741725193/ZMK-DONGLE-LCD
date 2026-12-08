@@ -10,6 +10,7 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/uart.h>
 #include <zephyr/kernel.h>
+#include <zephyr/sys/util.h>
 
 #if IS_ENABLED(CONFIG_ZMK_USB)
 #include <zmk/usb.h>
