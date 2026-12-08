@@ -13,6 +13,11 @@ LV_FONT_DECLARE(FR_Regular_36);
 LV_FONT_DECLARE(FR_Regular_30);
 LV_FONT_DECLARE(FG_Medium_26);
 
+/* INDUSTRIAL-lite */
+LV_FONT_DECLARE(FR_Regular_48);
+LV_FONT_DECLARE(FR_Medium_32);
+LV_FONT_DECLARE(FG_Medium_20);
+
 /* FIELD / INDUSTRIAL modifier icons */
 LV_FONT_DECLARE(Symbols_Semibold_32);
 

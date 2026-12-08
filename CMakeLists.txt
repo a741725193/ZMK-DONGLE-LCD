@@ -25,17 +25,7 @@ if(CONFIG_ZMK_DONGLE_LCD_FIELD_POC)
   )
 
   if(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
-    target_sources(app PRIVATE
-      src/themes/industrial/industrial_layout.c
-      src/themes/industrial/connection_icon.c
-      src/themes/industrial/connection_icons_20.c
-      src/themes/industrial/fonts/industrial_display_56.c
-      src/themes/industrial/fonts/industrial_brand_28.c
-      src/themes/industrial/fonts/industrial_numeric_32.c
-      src/themes/industrial/fonts/industrial_battery_32.c
-      src/themes/industrial/fonts/impact_16.c
-      src/themes/industrial/fonts/impact_20.c
-    )
+    target_sources(app PRIVATE src/themes/industrial/industrial_lite.c)
   elseif(CONFIG_ZMK_DONGLE_LCD_POC_FIELD)
     target_sources(app PRIVATE src/themes/field/field_layout.c)
   endif()

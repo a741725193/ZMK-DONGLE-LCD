@@ -35,7 +35,7 @@
 
 #include "field_layout.h"
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
-#include "industrial_layout.h"
+#include "industrial_lite.h"
 #endif
 
 #if !IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL)
@@ -130,19 +130,11 @@ static void field_poc_update(struct field_poc_state state) {
     }
 
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
-    struct prospector_keyboard_data data = {0};
-    data.active_layer = state.layer;
-    data.wpm_value = state.wpm;
-    data.battery_level = state.battery_valid[0] ? state.battery_level[0] : 0;
-    data.peripheral_battery[0] =
-        state.battery_valid[1] ? state.battery_level[1] : 0;
-    data.modifier_flags = state.modifiers;
-    data.usb_connected = state.usb_connected;
-    data.ble_connected = state.ble_connected;
-    data.ble_bonded = state.ble_bonded;
-    data.profile_slot = state.profile;
-    data.has_dynamic_data = true;
-    industrial_layout_update(&data, layer_name);
+    industrial_lite_update(state.layer, layer_name, state.battery_level[0],
+                           state.battery_valid[0], state.battery_level[1],
+                           state.battery_valid[1], state.wpm, state.modifiers,
+                           state.usb_connected, state.profile,
+                           state.ble_connected);
 #else
     field_layout_update(state.layer, layer_name, state.battery_level[0],
                         state.battery_valid[0], state.battery_level[1],
@@ -192,7 +184,7 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_text_color(line2, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
     lv_obj_align(line2, LV_ALIGN_CENTER, 0, 12);
 #elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
-    industrial_layout_create(screen);
+    industrial_lite_create(screen);
     field_ready = true;
     /* Do not run the state listener during display initialization. The
      * renderer's own create path already shows BASE/0/--; the first ZMK event
