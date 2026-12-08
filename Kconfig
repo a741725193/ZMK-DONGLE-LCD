@@ -109,6 +109,14 @@ config ZMK_DONGLE_LCD_PORTRAIT_180
       Use DISPLAY_ORIENTATION_ROTATED_180 instead of NORMAL. Enable this if the
       portrait image appears upside down in the enclosure.
 
+config ZMK_DONGLE_LCD_PORTRAIT_DIAG_BOTTOM
+    bool "Portrait bottom-strip diagnostic screen"
+    default n
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Draw a green 240x240 area plus a red 240x40 strip at y=240 and a BOTTOM
+      label. Confirms whether the lower 40px of the 280px-tall panel is usable.
+
 config ZMK_DONGLE_LCD_PORTRAIT_DIAG
     bool "Minimal portrait diagnostic screen"
     default n

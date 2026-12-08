@@ -120,7 +120,8 @@ static void theme_update(struct theme_state state) {
     if (!theme_ready) {
         return;
     }
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG) || \
+    IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG_BOTTOM)
     return;
 #endif
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC)
@@ -186,7 +187,8 @@ static void first_refresh_cb(lv_timer_t *timer) {
     theme_listener_init();
 }
 
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG) || \
+    IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG_BOTTOM)
 LV_FONT_DECLARE(lv_font_montserrat_20);
 LV_FONT_DECLARE(lv_font_montserrat_12);
 
@@ -203,6 +205,37 @@ static void portrait_diag_screen(lv_obj_t *screen) {
     lv_obj_set_style_text_color(sub, lv_color_hex(0x0C3A2C), 0);
     lv_label_set_text(sub, "240 x 280");
     lv_obj_align(sub, LV_ALIGN_CENTER, 0, 22);
+}
+
+static void portrait_diag_bottom(lv_obj_t *screen) {
+    lv_obj_set_style_bg_color(screen, lv_color_hex(0x8FE3C8), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
+
+    lv_obj_t *top = lv_obj_create(screen);
+    lv_obj_remove_style_all(top);
+    lv_obj_set_pos(top, 0, 0);
+    lv_obj_set_size(top, 240, 240);
+    lv_obj_set_style_bg_color(top, lv_color_hex(0x2E7D32), 0);
+    lv_obj_set_style_bg_opa(top, LV_OPA_COVER, 0);
+
+    lv_obj_t *bot = lv_obj_create(screen);
+    lv_obj_remove_style_all(bot);
+    lv_obj_set_pos(bot, 0, 240);
+    lv_obj_set_size(bot, 240, 40);
+    lv_obj_set_style_bg_color(bot, lv_color_hex(0xD32F2F), 0);
+    lv_obj_set_style_bg_opa(bot, LV_OPA_COVER, 0);
+
+    lv_obj_t *t = lv_label_create(screen);
+    lv_obj_set_style_text_font(t, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_color(t, lv_color_white(), 0);
+    lv_label_set_text(t, "TOP 240");
+    lv_obj_set_pos(t, 76, 108);
+
+    lv_obj_t *b = lv_label_create(screen);
+    lv_obj_set_style_text_font(b, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(b, lv_color_white(), 0);
+    lv_label_set_text(b, "BOTTOM 40");
+    lv_obj_set_pos(b, 82, 248);
 }
 #endif
 
@@ -230,7 +263,9 @@ lv_obj_t *zmk_display_status_screen(void) {
     }
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG_BOTTOM)
+    portrait_diag_bottom(screen);
+#elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
     portrait_diag_screen(screen);
 #elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
     portrait_ui_create(screen);
