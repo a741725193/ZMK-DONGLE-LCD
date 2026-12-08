@@ -70,38 +70,3 @@ config ZMK_DONGLE_LCD_INDUSTRIAL_THEME
       The header brand follows CONFIG_ZMK_KEYBOARD_NAME; if that is empty the
       renderer falls back to "CORNE". Long names are ellipsized inside the
       available header width.
-
-config ZMK_DONGLE_LCD_LEFT_MASK_PX
-    int "Left black mask (px)"
-    default 24
-    range 0 40
-    depends on ZMK_DONGLE_LCD_INDUSTRIAL_THEME
-    help
-      Width of the pure-black strip added at the left edge of the 280x240
-      canvas. The physical frame is 41.13 mm wide with a 32.63 mm active area;
-      the drawing puts the active area left of centre. Masking 24 px
-      (about 2.8 mm) balances the visible left/right bezels. The remaining
-      content width is 280 - this value, with the height unchanged at 240.
-
-config ZMK_DONGLE_LCD_LEFT_CORNER_R
-    int "Left visible corner radius (px)"
-    default 60
-    range 43 80
-    depends on ZMK_DONGLE_LCD_INDUSTRIAL_THEME
-    help
-      Radius of the black corner masks added over the left top/bottom of the
-      display. The physical glass is R5 mm (~43 px); a larger value makes the
-      visible left corner rounder by covering more glass with black. The
-      masks are drawn as two small A8 canvases and do not allocate a full
-      framebuffer.
-
-config ZMK_DONGLE_LCD_CALIBRATION_GRID
-    bool "Color calibration grid screen"
-    default n
-    depends on ZMK_DONGLE_LCD_INDUSTRIAL_THEME
-    help
-      Replace the theme with a full 280x240 calibration grid. The grid is
-      centred at the physical display centre (140,120), uses 10 px spacing
-      and a different hue for each mirror pair, so a photo can be used to
-      check symmetry and coordinates. The left mask and corner masks are not
-      applied in this diagnostic build.

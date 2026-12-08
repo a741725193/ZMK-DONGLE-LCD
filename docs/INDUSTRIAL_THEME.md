@@ -25,26 +25,12 @@ Prospector hardware layer intact.
 | `Kconfig` | New theme option |
 | `build.yaml` | Adds the `dongle-lcd-industrial` CI target |
 
-## Bezel symmetry
+## Display area
 
-The physical frame is 41.13 mm wide with a 32.63 mm active area; the panel is
-left of centre. To make the visible bezels symmetric the theme reserves
-`CONFIG_ZMK_DONGLE_LCD_LEFT_MASK_PX` (default **24 px**, about 2.8 mm) of pure
-black at the left edge. The content is re-laid out to the remaining width:
-
-```
-active width = 280 - 24 = 256 px
-height = 240 px unchanged
-```
-
-The right edge stays fixed. Changing the mask value shifts/resizes the content
-area; re-check the header, battery cards, WPM and footer if you change it.
-
-`CONFIG_ZMK_DONGLE_LCD_LEFT_CORNER_R` (default **60 px**) adds black corner
-masks over the left top/bottom of the glass. The physical glass is R5 mm
-(about 43 px); 60 px makes the left visible corner rounder while staying below
-the simulated outer-frame left radius. The masks are two small A8 canvases
-(no full framebuffer).
+The theme uses the panel's original full **280x240** active area. There is no
+left black mask, content crop or extra corner mask: the header, layer name,
+battery cards and footer span the whole panel, matching the stock orientation
+1:1.
 
 ## Display composition
 
@@ -60,22 +46,6 @@ The reference's ultra-heavy industrial font and slanted triangle stripes are
 approximated with the proven fonts and straight gold tabs. The generated
 industrial fonts and `lv_draw_triangle` artwork were removed after they crashed
 this target at first draw.
-
-## Calibration grid
-
-Enable `CONFIG_ZMK_DONGLE_LCD_CALIBRATION_GRID=y` (or build the
-`dongle-lcd-calibration` target) to replace the theme with a full 280x240
-diagnostic grid:
-
-- centre/origin at the physical active-area centre **(140,120)**;
-- 10 px spacing, 1 px lines, white centre cross and dot;
-- mirrored line pairs share a hue, so equal distances from the centre can be
-  checked by colour; every pair has a different colour;
-- the left mask and R60 corner masks are **not** applied, because this is a
-  whole-panel measurement screen.
-
-The firmware is static (no WPM/battery state), so it is suitable for a photo.
-After measuring, reflash the normal `dongle-lcd-industrial` artifact.
 
 ## State mapping
 
