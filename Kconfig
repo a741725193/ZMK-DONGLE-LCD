@@ -142,6 +142,14 @@ config ZMK_DONGLE_LCD_PORTRAIT_MONO_FONTS
       Replace the four generated fonts with LVGL's built-in Montserrat 20/28 to
       isolate a crash to the font files.
 
+config ZMK_DONGLE_LCD_PORTRAIT_FONT_24
+    bool "Use Montserrat 24 for the portrait text (diagnostic)"
+    default n
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Use Montserrat 24 for the big text instead of 20. M28 and the generated
+      36/32/26 fonts fault on this portrait build.
+
 config ZMK_DONGLE_LCD_PORTRAIT_PART
     int "Portrait diagnostic part (0=full, 1=labels, 2=boxes, 3=simple labels, 4=labels on screen)"
     range 0 4

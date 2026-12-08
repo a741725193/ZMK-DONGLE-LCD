@@ -26,15 +26,23 @@
 
 LV_FONT_DECLARE(lv_font_montserrat_12);
 LV_FONT_DECLARE(lv_font_montserrat_20);
+LV_FONT_DECLARE(lv_font_montserrat_24);
 LV_FONT_DECLARE(lv_font_montserrat_28);
 
 /* Large fonts (M28 and the generated 36/32/26 faces) fault on this portrait
- * build, while Montserrat 20/12 render reliably. Use the stock sizes for the
- * whole portrait UI. */
+ * build, while Montserrat 20/12 render reliably. Optional M24 keeps the text
+ * a little larger for a final visual pass. */
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_FONT_24)
+#define FONT_BIG (&lv_font_montserrat_24)
+#define FONT_MED (&lv_font_montserrat_24)
+#define FONT_NUM (&lv_font_montserrat_24)
+#define FONT_SMALL (&lv_font_montserrat_20)
+#else
 #define FONT_BIG (&lv_font_montserrat_20)
 #define FONT_MED (&lv_font_montserrat_20)
 #define FONT_NUM (&lv_font_montserrat_20)
 #define FONT_SMALL (&lv_font_montserrat_20)
+#endif
 #define FONT_TINY (&lv_font_montserrat_12)
 
 /* ------------------------------------------------------------------ */

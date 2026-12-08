@@ -108,3 +108,15 @@ include:
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=2 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART=4 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_MONO_FONTS=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
     artifact-name: dongle-lcd-diag-c-labels-screen-mono
+  # M24 label test (labels on screen).
+  - board: eyelash_nano
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=2 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART=4 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_FONT_24=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-diag-c-labels-screen-m24
+  # Full C layout with M24 text.
+  - board: eyelash_nano
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=2 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_FONT_24=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-portrait-c-m24
