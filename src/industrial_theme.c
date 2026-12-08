@@ -28,6 +28,13 @@
 #include <zmk/events/ble_active_profile_changed.h>
 #include <zmk/events/endpoint_changed.h>
 #include <zmk/events/wpm_state_changed.h>
+#include <zmk/events/hid_indicators_changed.h>
+#include <dt-bindings/zmk/hid_indicators.h>
+#include <zmk/hid_indicators.h>
+
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+#include "portrait/portrait_ui.h"
+#endif
 
 #include "industrial_lite.h"
 
@@ -42,6 +49,7 @@ struct theme_state {
     uint8_t profile;
     bool usb_connected;
     bool ble_connected;
+    bool caps_lock;
 };
 
 static uint8_t battery_level[2];
@@ -89,6 +97,10 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
         state.modifiers = (uint8_t)zmk_hid_get_explicit_mods();
         state.usb_connected = zmk_usb_is_powered();
         state.ble_connected = zmk_ble_profile_is_connected(active_profile);
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+        state.caps_lock =
+            (zmk_hid_indicators_get_current_profile() & HID_INDICATOR_CAPS_LOCK) != 0;
+#endif
 #if IS_ENABLED(CONFIG_ZMK_WPM)
         int wpm = zmk_wpm_get_state();
         state.wpm = (wpm > 0 && wpm < 256) ? (uint8_t)wpm : 0;
@@ -118,11 +130,27 @@ static void theme_update(struct theme_state state) {
         snprintf(layer_name, sizeof(layer_name), "L%u", state.layer);
     }
 
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+    struct portrait_state ps = {
+        .layer_name = layer_name,
+        .bat_l = state.battery_level[0],
+        .bat_r = state.battery_level[1],
+        .l_valid = state.battery_valid[0],
+        .r_valid = state.battery_valid[1],
+        .wpm = state.wpm,
+        .mods = state.modifiers,
+        .usb = state.usb_connected,
+        .ble = state.ble_connected,
+        .caps = state.caps_lock,
+    };
+    portrait_ui_update(&ps);
+#else
     industrial_lite_update(state.layer, layer_name, state.battery_level[0],
                            state.battery_valid[0], state.battery_level[1],
                            state.battery_valid[1], state.wpm, state.modifiers,
                            state.usb_connected, state.profile,
                            state.ble_connected);
+#endif
 }
 
 ZMK_DISPLAY_WIDGET_LISTENER(theme_listener, struct theme_state, theme_update,
@@ -133,6 +161,9 @@ ZMK_SUBSCRIPTION(theme_listener, zmk_peripheral_battery_state_changed);
 ZMK_SUBSCRIPTION(theme_listener, zmk_split_central_status_changed);
 ZMK_SUBSCRIPTION(theme_listener, zmk_ble_active_profile_changed);
 ZMK_SUBSCRIPTION(theme_listener, zmk_endpoint_changed);
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+ZMK_SUBSCRIPTION(theme_listener, zmk_hid_indicators_changed);
+#endif
 #if IS_ENABLED(CONFIG_ZMK_WPM)
 ZMK_SUBSCRIPTION(theme_listener, zmk_wpm_state_changed);
 #endif
@@ -162,7 +193,11 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+    portrait_ui_create(screen);
+#else
     industrial_lite_create(screen);
+#endif
     theme_ready = true;
 
     lv_timer_create(first_refresh_cb, FIRST_REFRESH_MS, NULL);

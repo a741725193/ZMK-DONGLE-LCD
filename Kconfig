@@ -67,6 +67,44 @@ config ZMK_DONGLE_LCD_INDUSTRIAL_THEME
       triangle artwork are intentionally not used because they crashed at
       first draw on this target.
 
-      The header brand follows CONFIG_ZMK_KEYBOARD_NAME; if that is empty the
-      renderer falls back to "CORNE". Long names are ellipsized inside the
-      available header width.
+      The header brand follows CONFIG_ZMK_KEYBOARD_NAME unless
+      CONFIG_ZMK_DONGLE_LCD_BRAND overrides it; if both are empty the brand is
+      hidden. Long names are ellipsized inside the available header width.
+
+config ZMK_DONGLE_LCD_BRAND
+    string "Custom brand text on the LCD header (empty = keyboard name)"
+    default ""
+    depends on ZMK_DONGLE_LCD_INDUSTRIAL_THEME || ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Text shown at the top of the LCD. Priority:
+        1. this value, if non-empty;
+        2. CONFIG_ZMK_KEYBOARD_NAME, if non-empty;
+        3. nothing (the brand label is not created).
+      This lets the display use a short name without changing the BLE name.
+
+config ZMK_DONGLE_LCD_PORTRAIT_THEME
+    bool "Portrait 240x280 LCD UI"
+    default n
+    depends on ZMK_DISPLAY
+    help
+      Render the dongle status screen in the panel's native 240x280 portrait
+      orientation. The external prospector module normally rotates the panel to
+      280x240; this option overrides that rotation at boot.
+
+config ZMK_DONGLE_LCD_PORTRAIT_STYLE
+    int "Portrait UI style"
+    range 0 5
+    default 0
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Select exactly one layout at build time to keep RAM/ROM small:
+        0 = A Industrial, 1 = B Solar, 2 = C Mint Gauge,
+        3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal.
+
+config ZMK_DONGLE_LCD_PORTRAIT_180
+    bool "Flip the portrait panel 180 degrees"
+    default n
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Use DISPLAY_ORIENTATION_ROTATED_180 instead of NORMAL. Enable this if the
+      portrait image appears upside down in the enclosure.

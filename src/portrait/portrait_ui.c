@@ -1,0 +1,630 @@
+/* SPDX-License-Identifier: MIT
+ *
+ * Six portrait 240x280 layouts for the dongle LCD.
+ *
+ * Only the style selected by CONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE is compiled,
+ * which keeps the binary small. The renderers intentionally use only the four
+ * fonts already proven on this target (plus the stock LVGL Montserrat 12 for
+ * the keycap labels) to avoid the generated-font crash hit during bring-up.
+ */
+#include "portrait_ui.h"
+#include "fonts_carrefinho.h"
+
+#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
+
+#ifndef CONFIG_ZMK_DONGLE_LCD_BRAND
+#define CONFIG_ZMK_DONGLE_LCD_BRAND ""
+#endif
+#ifndef CONFIG_ZMK_KEYBOARD_NAME
+#define CONFIG_ZMK_KEYBOARD_NAME ""
+#endif
+
+#define STYLE CONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE
+
+LV_FONT_DECLARE(lv_font_montserrat_12);
+
+/* ------------------------------------------------------------------ */
+/* common helpers                                                     */
+/* ------------------------------------------------------------------ */
+
+static lv_obj_t *mk_box(lv_obj_t *parent, int x, int y, int w, int h, uint32_t color,
+                        int radius) {
+    lv_obj_t *o = lv_obj_create(parent);
+    lv_obj_remove_style_all(o);
+    lv_obj_set_pos(o, x, y);
+    lv_obj_set_size(o, w, h);
+    lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
+    lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(o, radius, 0);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    return o;
+}
+
+static lv_obj_t *mk_box_grad(lv_obj_t *parent, int x, int y, int w, int h, uint32_t c1,
+                             uint32_t c2, int radius) {
+    lv_obj_t *o = mk_box(parent, x, y, w, h, c1, radius);
+    lv_obj_set_style_bg_grad_color(o, lv_color_hex(c2), 0);
+    lv_obj_set_style_bg_grad_dir(o, LV_GRAD_DIR_VER, 0);
+    return o;
+}
+
+static lv_obj_t *mk_label(lv_obj_t *parent, int x, int y, int w, const lv_font_t *font,
+                          uint32_t color, lv_text_align_t align, const char *txt) {
+    lv_obj_t *o = lv_label_create(parent);
+    lv_obj_set_pos(o, x, y);
+    lv_obj_set_width(o, w);
+    lv_obj_set_style_text_font(o, font, 0);
+    lv_obj_set_style_text_color(o, lv_color_hex(color), 0);
+    lv_obj_set_style_text_align(o, align, 0);
+    lv_label_set_long_mode(o, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(o, txt);
+    return o;
+}
+
+const char *portrait_brand_text(void) {
+    if (CONFIG_ZMK_DONGLE_LCD_BRAND[0] != '\0') {
+        return CONFIG_ZMK_DONGLE_LCD_BRAND;
+    }
+    if (CONFIG_ZMK_KEYBOARD_NAME[0] != '\0') {
+        return CONFIG_ZMK_KEYBOARD_NAME;
+    }
+    return NULL;
+}
+
+static void set_fit_font(lv_obj_t *lbl, const char *txt, const lv_font_t *big,
+                         const lv_font_t *small, int max_w) {
+    lv_point_t sz;
+    lv_text_get_size(&sz, txt, big, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    const lv_font_t *f = (sz.x <= max_w) ? big : small;
+    lv_obj_set_style_text_font(lbl, f, 0);
+    lv_obj_set_height(lbl, f->line_height);
+    lv_label_set_text(lbl, txt);
+}
+
+static void set_layer(lv_obj_t *lbl, const char *name, int max_w) {
+    char up[32];
+    size_t n = 0;
+    if (name == NULL || name[0] == '\0') {
+        name = "BASE";
+    }
+    for (; name[n] != '\0' && n < sizeof(up) - 1; n++) {
+        up[n] = (char)toupper((unsigned char)name[n]);
+    }
+    up[n] = '\0';
+    set_fit_font(lbl, up, &DINishExpanded_Light_36, &FG_Medium_26, max_w);
+}
+
+static const char *transport_text(const struct portrait_state *s) {
+    return s->usb ? "USB" : (s->ble ? "BLE" : "OFF");
+}
+
+static void battery_text(char *buf, size_t n, uint8_t level, bool valid) {
+    if (valid && level > 0 && level <= 100) {
+        snprintf(buf, n, "%u", (unsigned)level);
+    } else {
+        snprintf(buf, n, "--");
+    }
+}
+
+static void battery_pct(char *buf, size_t n, uint8_t level, bool valid) {
+    if (valid && level > 0 && level <= 100) {
+        snprintf(buf, n, "%u%%", (unsigned)level);
+    } else {
+        snprintf(buf, n, "--");
+    }
+}
+
+static void set_num_font(lv_obj_t *lbl, uint8_t level, bool valid) {
+    lv_obj_set_style_text_font(lbl, (valid && level >= 100) ? &FG_Medium_26 : &FR_Medium_32, 0);
+}
+
+/* ------------------------------------------------------------------ */
+/* shared modifier row (WIN ALT CTRL SHIFT CAPS)                      */
+/* ------------------------------------------------------------------ */
+
+struct mod_widgets {
+    lv_obj_t *key[5];
+    lv_obj_t *label[5];
+    uint32_t on_bg, on_fg, off_bg, off_fg, border;
+    int border_w;
+    bool off_transparent;
+};
+
+static const char *MOD_NAMES[5] = {"WIN", "ALT", "CTRL", "SHIFT", "CAPS"};
+
+static void mods_create(struct mod_widgets *m, lv_obj_t *parent, int x, int y, int total_w,
+                        int h, int gap, int radius, uint32_t on_bg, uint32_t on_fg,
+                        uint32_t off_bg, uint32_t off_fg, uint32_t border, int bw,
+                        bool off_transparent) {
+    int kw = (total_w - gap * 4) / 5;
+    for (int i = 0; i < 5; i++) {
+        lv_obj_t *k = mk_box(parent, x + i * (kw + gap), y, kw, h, off_bg, radius);
+        if (bw > 0) {
+            lv_obj_set_style_border_width(k, bw, 0);
+            lv_obj_set_style_border_color(k, lv_color_hex(border), 0);
+        }
+        if (off_transparent) {
+            lv_obj_set_style_bg_opa(k, LV_OPA_TRANSP, 0);
+        }
+        m->key[i] = k;
+        m->label[i] = mk_label(k, 0, (h - 14) / 2, kw, &lv_font_montserrat_12, off_fg,
+                               LV_TEXT_ALIGN_CENTER, MOD_NAMES[i]);
+    }
+    m->on_bg = on_bg;
+    m->on_fg = on_fg;
+    m->off_bg = off_bg;
+    m->off_fg = off_fg;
+    m->border = border;
+    m->border_w = bw;
+    m->off_transparent = off_transparent;
+}
+
+static void mods_update(const struct mod_widgets *m, const struct portrait_state *s) {
+    bool on[5] = {(s->mods & 0x88) != 0, (s->mods & 0x44) != 0, (s->mods & 0x11) != 0,
+                  (s->mods & 0x22) != 0, s->caps};
+    for (int i = 0; i < 5; i++) {
+        lv_obj_set_style_bg_color(m->key[i], lv_color_hex(on[i] ? m->on_bg : m->off_bg), 0);
+        lv_obj_set_style_bg_opa(m->key[i],
+                                on[i] ? LV_OPA_COVER
+                                      : (m->off_transparent ? LV_OPA_TRANSP : LV_OPA_COVER),
+                                0);
+        lv_obj_set_style_text_color(m->label[i], lv_color_hex(on[i] ? m->on_fg : m->off_fg), 0);
+        if (m->border_w > 0) {
+            lv_obj_set_style_border_color(m->key[i],
+                                          lv_color_hex(on[i] ? m->on_bg : m->border), 0);
+        }
+    }
+}
+
+/* ================================================================== */
+/* A. INDUSTRIAL PORTRAIT                                             */
+/* ================================================================== */
+#if STYLE == 0
+
+#define A_INK 0x0D1310
+#define A_GOLD 0xFFCA13
+#define A_PAPER 0xF3EFE3
+#define A_GREEN 0x43DF44
+#define A_AMBER 0xFFAE22
+#define A_PANEL 0x1B2420
+#define A_MUTED 0x777C76
+
+static lv_obj_t *a_out, *a_layer, *a_wpm;
+static lv_obj_t *a_num[2];
+static lv_obj_t *a_seg[2][8];
+static struct mod_widgets a_mods;
+
+static void a_eye(lv_obj_t *p, int x) {
+    lv_obj_t *rim = mk_box(p, x, 12, 26, 26, A_INK, 6);
+    lv_obj_t *iris = mk_box(rim, 4, 4, 18, 18, A_GOLD, LV_RADIUS_CIRCLE);
+    lv_obj_t *pupil = mk_box(iris, 5, 5, 8, 8, A_INK, LV_RADIUS_CIRCLE);
+    mk_box(pupil, 2, 0, 3, 3, A_GOLD, LV_RADIUS_CIRCLE);
+}
+
+static void a_card(lv_obj_t *root, int hand, int y) {
+    lv_obj_t *card = mk_box(root, 14, y, 212, 39, A_PAPER, 9);
+    mk_label(card, 8, 9, 14, &FG_Medium_20, A_INK, LV_TEXT_ALIGN_CENTER, hand ? "R" : "L");
+    lv_obj_t *track = mk_box(card, 26, 7, 140, 24, A_INK, 3);
+    for (int i = 0; i < 8; i++) {
+        a_seg[hand][i] = mk_box(track, 3 + i * 17, 3, 15, 18, 0xB1B4AC, 1);
+    }
+    a_num[hand] = mk_label(card, 172, 4, 32, &FR_Medium_32, A_INK, LV_TEXT_ALIGN_RIGHT, "--");
+}
+
+static void a_bat_update(lv_obj_t *seg[8], lv_obj_t *num, uint8_t level, bool valid) {
+    char buf[8];
+    battery_text(buf, sizeof(buf), level, valid);
+    lv_label_set_text(num, buf);
+    lv_obj_set_style_text_font(num, (valid && level >= 100) ? &FG_Medium_20 : &FR_Medium_32, 0);
+    uint32_t on = (level < 20) ? A_AMBER : A_GREEN;
+    for (int i = 0; i < 8; i++) {
+        bool lit = valid && (level * 8 > i * 100);
+        lv_obj_set_style_bg_color(seg[i], lv_color_hex(lit ? on : 0xB1B4AC), 0);
+    }
+}
+
+static lv_obj_t *create_style(lv_obj_t *parent) {
+    lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, A_INK, 0);
+
+    mk_box(root, 0, 0, 240, 50, A_GOLD, 0);
+    a_eye(root, 14);
+    a_eye(root, 46);
+
+    const char *brand = portrait_brand_text();
+    if (brand != NULL) {
+        lv_obj_t *b = mk_label(root, 70, 12, 108, &FG_Medium_26, A_INK,
+                               LV_TEXT_ALIGN_CENTER, brand);
+        set_fit_font(b, brand, &FG_Medium_26, &FG_Medium_20, 108);
+    }
+
+    lv_obj_t *badge = mk_box(root, 184, 11, 44, 27, A_GOLD, 4);
+    lv_obj_set_style_border_width(badge, 2, 0);
+    lv_obj_set_style_border_color(badge, lv_color_hex(A_INK), 0);
+    a_out = mk_label(badge, 0, 4, 44, &FG_Medium_20, A_INK, LV_TEXT_ALIGN_CENTER, "USB");
+
+    mk_box(root, 0, 45, 240, 6, A_INK, 0);
+    for (int i = 0; i < 9; i++) {
+        mk_box(root, 2 + i * 26, 45, 20, 6, A_GOLD, 0);
+    }
+
+    a_layer = mk_label(root, 0, 56, 240, &DINishExpanded_Light_36, A_PAPER,
+                       LV_TEXT_ALIGN_CENTER, "BASE");
+    a_wpm = mk_label(root, 60, 98, 80, &FR_Medium_32, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
+    mk_label(root, 144, 110, 50, &FG_Medium_20, A_PAPER, LV_TEXT_ALIGN_LEFT, "WPM");
+
+    a_card(root, 0, 140);
+    a_card(root, 1, 183);
+
+    mods_create(&a_mods, root, 12, 228, 216, 38, 4, 5, A_GOLD, A_INK, A_PANEL, A_MUTED,
+                0x3C4640, 0, false);
+    return root;
+}
+
+static void update_style(const struct portrait_state *s) {
+    set_layer(a_layer, s->layer_name, 212);
+    lv_label_set_text_fmt(a_wpm, "%u", s->wpm);
+    lv_obj_set_style_text_font(a_wpm, (s->wpm >= 100) ? &FG_Medium_26 : &FR_Medium_32, 0);
+    lv_label_set_text(a_out, transport_text(s));
+    a_bat_update(a_seg[0], a_num[0], s->bat_l, s->l_valid);
+    a_bat_update(a_seg[1], a_num[1], s->bat_r, s->r_valid);
+    mods_update(&a_mods, s);
+}
+
+/* ================================================================== */
+/* B. SOLAR                                                           */
+/* ================================================================== */
+#elif STYLE == 1
+
+#define B_INK 0x2A1600
+#define B_BG1 0xFFD86F
+#define B_BG2 0xF29A0E
+#define B_TRACK 0xE0A23A
+#define B_R 0x7A3B00
+#define B_SOFT 0xF7C35A
+#define B_LINE 0xB87412
+
+static lv_obj_t *b_out, *b_layer, *b_wpm, *b_num[2], *b_fill[2];
+static struct mod_widgets b_mods;
+
+static lv_obj_t *b_track(lv_obj_t *root, int y) {
+    return mk_box(root, 16, y, 208, 10, B_TRACK, 5);
+}
+
+static lv_obj_t *create_style(lv_obj_t *parent) {
+    lv_obj_t *root = mk_box_grad(parent, 0, 0, 240, 280, B_BG1, B_BG2, 0);
+
+    const char *brand = portrait_brand_text();
+    if (brand != NULL) {
+        lv_obj_t *b = mk_label(root, 16, 10, 120, &FG_Medium_26, B_INK, LV_TEXT_ALIGN_LEFT, brand);
+        set_fit_font(b, brand, &FG_Medium_26, &FG_Medium_20, 120);
+    }
+    lv_obj_t *chip = mk_box(root, 186, 12, 42, 22, B_INK, 4);
+    b_out = mk_label(chip, 0, 3, 42, &FG_Medium_20, B_BG1, LV_TEXT_ALIGN_CENTER, "USB");
+
+    mk_label(root, 16, 48, 208, &lv_font_montserrat_12, 0x8A5A00, LV_TEXT_ALIGN_LEFT,
+             "CURRENT LAYER");
+    b_layer = mk_label(root, 0, 62, 240, &DINishExpanded_Light_36, B_INK,
+                       LV_TEXT_ALIGN_CENTER, "BASE");
+
+    b_wpm = mk_label(root, 60, 112, 80, &FR_Medium_32, B_INK, LV_TEXT_ALIGN_RIGHT, "0");
+    mk_label(root, 144, 124, 50, &FG_Medium_20, B_INK, LV_TEXT_ALIGN_LEFT, "WPM");
+
+    mk_label(root, 16, 156, 70, &lv_font_montserrat_12, 0x8A5A00, LV_TEXT_ALIGN_LEFT, "LEFT");
+    b_num[0] = mk_label(root, 176, 152, 48, &FR_Medium_32, B_INK, LV_TEXT_ALIGN_RIGHT, "--");
+    lv_obj_t *t0 = b_track(root, 180);
+    b_fill[0] = mk_box(t0, 0, 0, 1, 10, B_INK, 5);
+
+    mk_label(root, 16, 196, 70, &lv_font_montserrat_12, 0x8A5A00, LV_TEXT_ALIGN_LEFT, "RIGHT");
+    b_num[1] = mk_label(root, 176, 192, 48, &FR_Medium_32, B_INK, LV_TEXT_ALIGN_RIGHT, "--");
+    lv_obj_t *t1 = b_track(root, 220);
+    b_fill[1] = mk_box(t1, 0, 0, 1, 10, B_R, 5);
+
+    mods_create(&b_mods, root, 16, 238, 208, 34, 4, 5, B_INK, B_BG1, B_SOFT, B_INK, B_LINE,
+                1, true);
+    return root;
+}
+
+static void update_style(const struct portrait_state *s) {
+    set_layer(b_layer, s->layer_name, 232);
+    lv_label_set_text_fmt(b_wpm, "%u", s->wpm);
+    lv_obj_set_style_text_font(b_wpm, (s->wpm >= 100) ? &FG_Medium_26 : &FR_Medium_32, 0);
+    lv_label_set_text(b_out, transport_text(s));
+
+    char buf[8];
+    battery_text(buf, sizeof(buf), s->bat_l, s->l_valid);
+    lv_label_set_text(b_num[0], buf);
+    set_num_font(b_num[0], s->bat_l, s->l_valid);
+    battery_text(buf, sizeof(buf), s->bat_r, s->r_valid);
+    lv_label_set_text(b_num[1], buf);
+    set_num_font(b_num[1], s->bat_r, s->r_valid);
+
+    int wl = s->l_valid ? (s->bat_l * 208 / 100) : 0;
+    int wr = s->r_valid ? (s->bat_r * 208 / 100) : 0;
+    if (wl < 0) wl = 0;
+    if (wl > 208) wl = 208;
+    if (wr < 0) wr = 0;
+    if (wr > 208) wr = 208;
+    lv_obj_set_width(b_fill[0], wl);
+    lv_obj_set_width(b_fill[1], wr);
+    mods_update(&b_mods, s);
+}
+
+/* ================================================================== */
+/* C. MINT GAUGE                                                      */
+/* ================================================================== */
+#elif STYLE == 2
+
+#define C_INK 0x0C3A2C
+#define C_BG 0x8FE3C8
+#define C_GREEN 0x12A46D
+#define C_ORANGE 0xFF8A4C
+#define C_TRACK 0x6FC9A8
+#define C_LIGHT 0xE8FFF7
+
+static lv_obj_t *c_out, *c_layer, *c_wpm, *c_pct[2], *c_fill[2];
+static struct mod_widgets c_mods;
+
+static lv_obj_t *create_style(lv_obj_t *parent) {
+    lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, C_BG, 0);
+
+    const char *brand = portrait_brand_text();
+    if (brand != NULL) {
+        lv_obj_t *b = mk_label(root, 15, 14, 120, &FG_Medium_26, C_INK, LV_TEXT_ALIGN_LEFT, brand);
+        set_fit_font(b, brand, &FG_Medium_26, &FG_Medium_20, 120);
+    }
+    c_out = mk_label(root, 180, 16, 44, &FG_Medium_20, C_INK, LV_TEXT_ALIGN_RIGHT, "USB");
+
+    lv_obj_t *tl = mk_box(root, 12, 62, 30, 152, C_TRACK, 8);
+    c_fill[0] = mk_box(tl, 0, 151, 30, 1, C_GREEN, 8);
+    lv_obj_t *tr = mk_box(root, 198, 62, 30, 152, C_TRACK, 8);
+    c_fill[1] = mk_box(tr, 0, 151, 30, 1, C_ORANGE, 8);
+
+    c_pct[0] = mk_label(root, 12, 218, 30, &lv_font_montserrat_12, C_INK,
+                        LV_TEXT_ALIGN_CENTER, "--");
+    c_pct[1] = mk_label(root, 198, 218, 30, &lv_font_montserrat_12, C_INK,
+                        LV_TEXT_ALIGN_CENTER, "--");
+
+    c_layer = mk_label(root, 50, 68, 140, &DINishExpanded_Light_36, C_INK,
+                       LV_TEXT_ALIGN_CENTER, "BASE");
+    c_wpm = mk_label(root, 52, 116, 100, &FR_Medium_32, C_INK, LV_TEXT_ALIGN_RIGHT, "0");
+    mk_label(root, 156, 128, 36, &FG_Medium_20, C_INK, LV_TEXT_ALIGN_LEFT, "WPM");
+
+    mods_create(&c_mods, root, 27, 236, 186, 30, 9, 15, C_INK, C_BG, C_LIGHT, C_INK, 0, 0,
+                false);
+    return root;
+}
+
+static void c_bar(lv_obj_t *fill, int level, bool valid) {
+    int h = valid ? (level * 152 / 100) : 0;
+    if (h < 0) h = 0;
+    if (h > 152) h = 152;
+    lv_obj_set_height(fill, h < 1 ? 1 : h);
+    lv_obj_set_y(fill, 152 - (h < 1 ? 1 : h));
+}
+
+static void update_style(const struct portrait_state *s) {
+    set_layer(c_layer, s->layer_name, 140);
+    lv_label_set_text_fmt(c_wpm, "%u", s->wpm);
+    lv_obj_set_style_text_font(c_wpm, (s->wpm >= 100) ? &FG_Medium_26 : &FR_Medium_32, 0);
+    lv_label_set_text(c_out, transport_text(s));
+
+    char buf[8];
+    battery_pct(buf, sizeof(buf), s->bat_l, s->l_valid);
+    lv_label_set_text(c_pct[0], buf);
+    battery_pct(buf, sizeof(buf), s->bat_r, s->r_valid);
+    lv_label_set_text(c_pct[1], buf);
+    c_bar(c_fill[0], s->bat_l, s->l_valid);
+    c_bar(c_fill[1], s->bat_r, s->r_valid);
+    mods_update(&c_mods, s);
+}
+
+/* ================================================================== */
+/* D. CORAL TILES                                                     */
+/* ================================================================== */
+#elif STYLE == 3
+
+#define D_INK 0x3A1410
+#define D_BG 0xFF8E72
+#define D_TILE 0xFFB7A5
+#define D_LINE 0xC05A44
+#define D_MUTED 0x8A4A3E
+
+static lv_obj_t *d_out, *d_layer, *d_wpm, *d_num[2];
+static struct mod_widgets d_mods;
+
+static lv_obj_t *create_style(lv_obj_t *parent) {
+    lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, D_BG, 0);
+
+    const char *brand = portrait_brand_text();
+    if (brand != NULL) {
+        lv_obj_t *b = mk_label(root, 16, 10, 120, &FG_Medium_26, D_INK, LV_TEXT_ALIGN_LEFT, brand);
+        set_fit_font(b, brand, &FG_Medium_26, &FG_Medium_20, 120);
+    }
+    lv_obj_t *chip = mk_box(root, 186, 12, 42, 22, D_INK, 4);
+    d_out = mk_label(chip, 0, 3, 42, &FG_Medium_20, D_BG, LV_TEXT_ALIGN_CENTER, "USB");
+
+    lv_obj_t *lt = mk_box(root, 14, 48, 212, 82, D_TILE, 12);
+    mk_label(lt, 12, 8, 180, &lv_font_montserrat_12, D_MUTED, LV_TEXT_ALIGN_LEFT, "LAYER");
+    d_layer = mk_label(lt, 12, 26, 188, &DINishExpanded_Light_36, D_INK, LV_TEXT_ALIGN_LEFT,
+                       "BASE");
+
+    d_wpm = mk_label(root, 0, 136, 190, &FR_Medium_32, D_INK, LV_TEXT_ALIGN_RIGHT, "0");
+    mk_label(root, 196, 148, 44, &FG_Medium_20, D_INK, LV_TEXT_ALIGN_LEFT, "WPM");
+
+    lv_obj_t *b0 = mk_box(root, 14, 186, 102, 58, D_TILE, 10);
+    mk_label(b0, 10, 8, 80, &lv_font_montserrat_12, D_MUTED, LV_TEXT_ALIGN_LEFT, "LEFT");
+    d_num[0] = mk_label(b0, 10, 22, 62, &FR_Medium_32, D_INK, LV_TEXT_ALIGN_LEFT, "--");
+    mk_label(b0, 70, 30, 20, &FG_Medium_20, D_INK, LV_TEXT_ALIGN_LEFT, "%");
+
+    lv_obj_t *b1 = mk_box(root, 124, 186, 102, 58, D_TILE, 10);
+    mk_label(b1, 10, 8, 80, &lv_font_montserrat_12, D_MUTED, LV_TEXT_ALIGN_LEFT, "RIGHT");
+    d_num[1] = mk_label(b1, 10, 22, 62, &FR_Medium_32, D_INK, LV_TEXT_ALIGN_LEFT, "--");
+    mk_label(b1, 70, 30, 20, &FG_Medium_20, D_INK, LV_TEXT_ALIGN_LEFT, "%");
+
+    mods_create(&d_mods, root, 14, 250, 212, 34, 4, 5, D_INK, D_BG, D_TILE, D_INK, D_LINE,
+                1, true);
+    return root;
+}
+
+static void update_style(const struct portrait_state *s) {
+    set_layer(d_layer, s->layer_name, 188);
+    lv_label_set_text_fmt(d_wpm, "%u", s->wpm);
+    lv_obj_set_style_text_font(d_wpm, (s->wpm >= 100) ? &FG_Medium_26 : &FR_Medium_32, 0);
+    lv_label_set_text(d_out, transport_text(s));
+    char buf[8];
+    battery_text(buf, sizeof(buf), s->bat_l, s->l_valid);
+    lv_label_set_text(d_num[0], buf);
+    set_num_font(d_num[0], s->bat_l, s->l_valid);
+    battery_text(buf, sizeof(buf), s->bat_r, s->r_valid);
+    lv_label_set_text(d_num[1], buf);
+    set_num_font(d_num[1], s->bat_r, s->r_valid);
+    mods_update(&d_mods, s);
+}
+
+/* ================================================================== */
+/* E. SKY STRIPS                                                      */
+/* ================================================================== */
+#elif STYLE == 4
+
+#define E_INK 0x0B2A44
+#define E_BG 0x8ED4F2
+#define E_STRIP 0xBFE9FA
+#define E_BLUE 0x0B6FA8
+#define E_ORANGE 0xE0642E
+#define E_MUTED 0x4A7A96
+#define E_TRACK 0xC7E6F6
+#define E_LINE 0x5FA8CC
+
+static lv_obj_t *e_out, *e_layer, *e_wpm, *e_num[2], *e_fill[2];
+static struct mod_widgets e_mods;
+
+static lv_obj_t *create_style(lv_obj_t *parent) {
+    lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, E_BG, 0);
+
+    const char *brand = portrait_brand_text();
+    if (brand != NULL) {
+        lv_obj_t *b = mk_label(root, 16, 10, 120, &FG_Medium_26, E_INK, LV_TEXT_ALIGN_LEFT, brand);
+        set_fit_font(b, brand, &FG_Medium_26, &FG_Medium_20, 120);
+    }
+    lv_obj_t *chip = mk_box(root, 186, 12, 42, 22, E_INK, 4);
+    e_out = mk_label(chip, 0, 3, 42, &FG_Medium_20, E_BG, LV_TEXT_ALIGN_CENTER, "USB");
+
+    lv_obj_t *ls = mk_box(root, 14, 48, 212, 84, E_STRIP, 12);
+    mk_label(ls, 12, 8, 180, &lv_font_montserrat_12, E_MUTED, LV_TEXT_ALIGN_LEFT,
+             "CURRENT LAYER");
+    e_layer = mk_label(ls, 12, 26, 188, &DINishExpanded_Light_36, E_INK, LV_TEXT_ALIGN_LEFT,
+                       "BASE");
+
+    lv_obj_t *ws = mk_box(root, 14, 140, 212, 48, E_STRIP, 12);
+    e_wpm = mk_label(ws, 0, 6, 150, &FR_Medium_32, E_INK, LV_TEXT_ALIGN_RIGHT, "0");
+    mk_label(ws, 156, 18, 44, &FG_Medium_20, E_MUTED, LV_TEXT_ALIGN_LEFT, "WPM");
+
+    lv_obj_t *b0 = mk_box(root, 14, 196, 102, 50, E_STRIP, 10);
+    mk_label(b0, 8, 6, 40, &lv_font_montserrat_12, E_MUTED, LV_TEXT_ALIGN_LEFT, "L");
+    e_num[0] = mk_label(b0, 40, 2, 52, &FR_Medium_32, E_INK, LV_TEXT_ALIGN_RIGHT, "--");
+    lv_obj_t *t0 = mk_box(b0, 8, 32, 86, 7, E_TRACK, 4);
+    e_fill[0] = mk_box(t0, 0, 0, 1, 7, E_BLUE, 4);
+
+    lv_obj_t *b1 = mk_box(root, 124, 196, 102, 50, E_STRIP, 10);
+    mk_label(b1, 8, 6, 40, &lv_font_montserrat_12, E_MUTED, LV_TEXT_ALIGN_LEFT, "R");
+    e_num[1] = mk_label(b1, 40, 2, 52, &FR_Medium_32, E_INK, LV_TEXT_ALIGN_RIGHT, "--");
+    lv_obj_t *t1 = mk_box(b1, 8, 32, 86, 7, E_TRACK, 4);
+    e_fill[1] = mk_box(t1, 0, 0, 1, 7, E_ORANGE, 4);
+
+    mods_create(&e_mods, root, 14, 252, 212, 34, 4, 5, E_INK, E_BG, E_STRIP, E_INK, E_LINE,
+                1, true);
+    return root;
+}
+
+static void update_style(const struct portrait_state *s) {
+    set_layer(e_layer, s->layer_name, 188);
+    lv_label_set_text_fmt(e_wpm, "%u", s->wpm);
+    lv_obj_set_style_text_font(e_wpm, (s->wpm >= 100) ? &FG_Medium_26 : &FR_Medium_32, 0);
+    lv_label_set_text(e_out, transport_text(s));
+    char buf[8];
+    battery_text(buf, sizeof(buf), s->bat_l, s->l_valid);
+    lv_label_set_text(e_num[0], buf);
+    set_num_font(e_num[0], s->bat_l, s->l_valid);
+    battery_text(buf, sizeof(buf), s->bat_r, s->r_valid);
+    lv_label_set_text(e_num[1], buf);
+    set_num_font(e_num[1], s->bat_r, s->r_valid);
+    int wl = s->l_valid ? (s->bat_l * 86 / 100) : 0;
+    int wr = s->r_valid ? (s->bat_r * 86 / 100) : 0;
+    lv_obj_set_width(e_fill[0], wl < 1 ? 1 : wl);
+    lv_obj_set_width(e_fill[1], wr < 1 ? 1 : wr);
+    mods_update(&e_mods, s);
+}
+
+/* ================================================================== */
+/* F. LIME SIGNAL                                                     */
+/* ================================================================== */
+#elif STYLE == 5
+
+#define F_INK 0x1B2408
+#define F_BG 0xD8F25A
+#define F_MAG 0xFF3D7F
+#define F_TRACK 0xB9D24A
+#define F_LINE 0x8FA82E
+
+static lv_obj_t *f_out, *f_layer, *f_wpm, *f_num[2], *f_fill[2];
+static struct mod_widgets f_mods;
+
+static lv_obj_t *create_style(lv_obj_t *parent) {
+    lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, F_BG, 0);
+
+    const char *brand = portrait_brand_text();
+    if (brand != NULL) {
+        lv_obj_t *b = mk_label(root, 16, 10, 120, &FG_Medium_26, F_INK, LV_TEXT_ALIGN_LEFT, brand);
+        set_fit_font(b, brand, &FG_Medium_26, &FG_Medium_20, 120);
+    }
+    lv_obj_t *chip = mk_box(root, 186, 12, 42, 22, F_INK, 4);
+    f_out = mk_label(chip, 0, 3, 42, &FG_Medium_20, F_BG, LV_TEXT_ALIGN_CENTER, "USB");
+
+    f_layer = mk_label(root, 0, 52, 240, &DINishExpanded_Light_36, F_INK,
+                       LV_TEXT_ALIGN_CENTER, "BASE");
+    f_wpm = mk_label(root, 0, 94, 240, &FR_Medium_32, F_INK, LV_TEXT_ALIGN_CENTER, "0");
+    mk_label(root, 0, 130, 240, &FG_Medium_20, F_INK, LV_TEXT_ALIGN_CENTER, "WPM");
+
+    mk_label(root, 14, 186, 80, &lv_font_montserrat_12, F_INK, LV_TEXT_ALIGN_LEFT, "L");
+    f_num[0] = mk_label(root, 40, 178, 74, &FR_Medium_32, F_INK, LV_TEXT_ALIGN_RIGHT, "--");
+    lv_obj_t *t0 = mk_box(root, 14, 212, 100, 8, F_TRACK, 4);
+    f_fill[0] = mk_box(t0, 0, 0, 1, 8, F_INK, 4);
+
+    mk_label(root, 126, 186, 80, &lv_font_montserrat_12, F_INK, LV_TEXT_ALIGN_LEFT, "R");
+    f_num[1] = mk_label(root, 152, 178, 74, &FR_Medium_32, F_INK, LV_TEXT_ALIGN_RIGHT, "--");
+    lv_obj_t *t1 = mk_box(root, 126, 212, 100, 8, F_TRACK, 4);
+    f_fill[1] = mk_box(t1, 0, 0, 1, 8, F_MAG, 4);
+
+    mods_create(&f_mods, root, 14, 248, 212, 34, 4, 5, F_INK, F_BG, F_TRACK, F_INK, F_LINE,
+                1, true);
+    return root;
+}
+
+static void update_style(const struct portrait_state *s) {
+    set_layer(f_layer, s->layer_name, 232);
+    lv_label_set_text_fmt(f_wpm, "%u", s->wpm);
+    lv_obj_set_style_text_font(f_wpm, (s->wpm >= 100) ? &FG_Medium_26 : &FR_Medium_32, 0);
+    lv_label_set_text(f_out, transport_text(s));
+    char buf[8];
+    battery_text(buf, sizeof(buf), s->bat_l, s->l_valid);
+    lv_label_set_text(f_num[0], buf);
+    set_num_font(f_num[0], s->bat_l, s->l_valid);
+    battery_text(buf, sizeof(buf), s->bat_r, s->r_valid);
+    lv_label_set_text(f_num[1], buf);
+    set_num_font(f_num[1], s->bat_r, s->r_valid);
+    int wl = s->l_valid ? (s->bat_l * 100 / 100) : 0;
+    int wr = s->r_valid ? (s->bat_r * 100 / 100) : 0;
+    lv_obj_set_width(f_fill[0], wl < 1 ? 1 : wl);
+    lv_obj_set_width(f_fill[1], wr < 1 ? 1 : wr);
+    mods_update(&f_mods, s);
+}
+
+#else
+#error "Unknown CONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE"
+#endif
+
+lv_obj_t *portrait_ui_create(lv_obj_t *parent) { return create_style(parent); }
+
+void portrait_ui_update(const struct portrait_state *s) { update_style(s); }
