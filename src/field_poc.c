@@ -194,11 +194,19 @@ lv_obj_t *zmk_display_status_screen(void) {
 #elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_INDUSTRIAL)
     industrial_layout_create(screen);
     field_ready = true;
-    field_poc_listener_init();
+    /* Do not run the state listener during display initialization. The
+     * renderer's own create path already shows BASE/0/--; the first ZMK event
+     * after boot performs the live update. Calling listener_init() here is
+     * the common factor between the two firmware builds that failed to boot. */
 #else
     field_layout_create(screen);
     field_ready = true;
-    field_poc_listener_init();
+    /* See the INDUSTRIAL branch above: defer the first state update to a real
+     * ZMK event instead of running it inside zmk_display_status_screen(). */
+#endif
+
+#if !IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL)
+    (void)field_poc_listener_init;
 #endif
 
     return screen;
