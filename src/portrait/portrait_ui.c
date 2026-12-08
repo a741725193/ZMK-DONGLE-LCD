@@ -313,7 +313,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         }
         a_layer = mk_label(root, 0, 60, 240, FONT_BIG, A_TEXT,
                            LV_TEXT_ALIGN_CENTER, "BASE");
-        a_wpm = mk_label(root, 60, 96, 80, FONT_NUM, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
+        a_wpm = mk_label(root, 60, 96, 80, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
         mk_label(root, 144, 106, 50, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
     }
     return root;
@@ -322,7 +322,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 static void update_style(const struct portrait_state *s) {
     set_layer(a_layer, s->layer_name, 212);
     lv_label_set_text_fmt(a_wpm, "%u", s->wpm);
-    lv_obj_set_style_text_font(a_wpm, (s->wpm >= 100) ? FONT_MED : FONT_NUM, 0);
+    lv_obj_set_style_text_font(a_wpm, FONT_SMALL, 0);
     lv_label_set_text(a_out, transport_text(s));
     a_bat_update(a_seg[0], a_num[0], s->bat_l, s->l_valid);
     a_bat_update(a_seg[1], a_num[1], s->bat_r, s->r_valid);

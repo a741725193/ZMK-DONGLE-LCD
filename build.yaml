@@ -1,15 +1,8 @@
 ---
-# Minimal compile matrix for the A full-layout M24 test.
+# Minimal compile matrix for the final A M24 attempt (layer only at 24px).
 include:
-  # A full layout, M24, 48KB pool / 12KB display stack (reduced object count).
   - board: eyelash_nano
     shield: prospector_adapter dongle-lcd
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=0 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_FONT_24=y -DCONFIG_ZMK_WPM=y -DCONFIG_LV_Z_MEM_POOL_SIZE=49152 -DCONFIG_ZMK_DISPLAY_DEDICATED_THREAD_STACK_SIZE=12288 -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
-    artifact-name: dongle-lcd-a-full-m24-48
-  # Same, 52KB pool / 8KB display stack.
-  - board: eyelash_nano
-    shield: prospector_adapter dongle-lcd
-    snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=0 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_FONT_24=y -DCONFIG_ZMK_WPM=y -DCONFIG_LV_Z_MEM_POOL_SIZE=53248 -DCONFIG_ZMK_DISPLAY_DEDICATED_THREAD_STACK_SIZE=8192 -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
-    artifact-name: dongle-lcd-a-full-m24-52
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=0 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_FONT_24=y -DCONFIG_ZMK_WPM=y -DCONFIG_LV_Z_MEM_POOL_SIZE=49152 -DCONFIG_ZMK_DISPLAY_DEDICATED_THREAD_STACK_SIZE=8192 -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-a-full-m24-layer
