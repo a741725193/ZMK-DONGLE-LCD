@@ -25,4 +25,7 @@ if(CONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME)
     src/themes
     src/themes/industrial
   )
+  if(CONFIG_ZMK_DONGLE_LCD_CALIBRATION_GRID)
+    target_sources(app PRIVATE src/calibration_grid.c)
+  endif()
 endif()

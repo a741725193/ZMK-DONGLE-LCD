@@ -17,3 +17,10 @@ include:
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
     artifact-name: dongle-lcd-industrial
+
+  # Colour calibration grid: full 280x240, centre at the physical panel centre.
+  - board: eyelash_nano
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME=y -DCONFIG_ZMK_DONGLE_LCD_CALIBRATION_GRID=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-calibration

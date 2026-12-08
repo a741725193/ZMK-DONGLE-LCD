@@ -94,3 +94,14 @@ config ZMK_DONGLE_LCD_LEFT_CORNER_R
       visible left corner rounder by covering more glass with black. The
       masks are drawn as two small A8 canvases and do not allocate a full
       framebuffer.
+
+config ZMK_DONGLE_LCD_CALIBRATION_GRID
+    bool "Color calibration grid screen"
+    default n
+    depends on ZMK_DONGLE_LCD_INDUSTRIAL_THEME
+    help
+      Replace the theme with a full 280x240 calibration grid. The grid is
+      centred at the physical display centre (140,120), uses 10 px spacing
+      and a different hue for each mirror pair, so a photo can be used to
+      check symmetry and coordinates. The left mask and corner masks are not
+      applied in this diagnostic build.

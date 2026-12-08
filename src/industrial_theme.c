@@ -30,6 +30,7 @@
 #include <zmk/events/endpoint_changed.h>
 #include <zmk/events/wpm_state_changed.h>
 
+#include "calibration_grid.h"
 #include "industrial_lite.h"
 
 #define FIRST_REFRESH_MS 300
@@ -202,6 +203,10 @@ static void create_left_corner_masks(lv_obj_t *screen) {
  * in its static library.
  */
 lv_obj_t *zmk_display_status_screen(void) {
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_CALIBRATION_GRID)
+    return calibration_grid_create();
+#endif
+
     lv_obj_t *screen = lv_obj_create(NULL);
     lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);

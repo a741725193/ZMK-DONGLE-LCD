@@ -61,6 +61,22 @@ approximated with the proven fonts and straight gold tabs. The generated
 industrial fonts and `lv_draw_triangle` artwork were removed after they crashed
 this target at first draw.
 
+## Calibration grid
+
+Enable `CONFIG_ZMK_DONGLE_LCD_CALIBRATION_GRID=y` (or build the
+`dongle-lcd-calibration` target) to replace the theme with a full 280x240
+diagnostic grid:
+
+- centre/origin at the physical active-area centre **(140,120)**;
+- 10 px spacing, 1 px lines, white centre cross and dot;
+- mirrored line pairs share a hue, so equal distances from the centre can be
+  checked by colour; every pair has a different colour;
+- the left mask and R60 corner masks are **not** applied, because this is a
+  whole-panel measurement screen.
+
+The firmware is static (no WPM/battery state), so it is suitable for a photo.
+After measuring, reflash the normal `dongle-lcd-industrial` artifact.
+
 ## State mapping
 
 | Display input | Source |
