@@ -132,3 +132,9 @@ include:
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=0 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_FONT_24=y -DCONFIG_ZMK_WPM=y -DCONFIG_LV_Z_MEM_POOL_SIZE=49152 -DCONFIG_ZMK_DISPLAY_DEDICATED_THREAD_STACK_SIZE=12288 -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
     artifact-name: dongle-lcd-portrait-a-m24-big
+  # A + M24, created but never updated (separates create from update).
+  - board: eyelash_nano
+    shield: prospector_adapter dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=0 -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_FONT_24=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STATIC=y -DCONFIG_ZMK_WPM=y -DCONFIG_LV_Z_MEM_POOL_SIZE=49152 -DCONFIG_ZMK_DISPLAY_DEDICATED_THREAD_STACK_SIZE=12288 -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-portrait-a-m24-static
