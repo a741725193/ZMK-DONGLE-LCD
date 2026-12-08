@@ -11,12 +11,10 @@ include:
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
     artifact-name: dongle-lcd-eyelash_nano
 
-  # FIELD theme PoC: same dongle, only the status screen is replaced.
-  # field_poc.c defines zmk_display_status_screen() in the app. The
-  # Prospector module's screen object is still linked by its shield, so allow
-  # the duplicate and let the first definition (app/libapp.a) win.
+  # Minimal screen diagnostic: proves whether replacing the status-screen
+  # component itself is safe, without the FIELD renderer or ZMK state.
   - board: eyelash_nano
     shield: prospector_adapter dongle-lcd
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
-    artifact-name: dongle-lcd-field-poc
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_FIELD_POC=y -DCONFIG_ZMK_DONGLE_LCD_POC_MINIMAL=y -DCONFIG_ZMK_WPM=y -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition
+    artifact-name: dongle-lcd-minimal-poc

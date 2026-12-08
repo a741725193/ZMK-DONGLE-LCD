@@ -17,9 +17,9 @@ endif()
 # zmk_display_status_screen() definition into the app means the Prospector
 # module's custom_status_screen.o is not pulled from its static library.
 if(CONFIG_ZMK_DONGLE_LCD_FIELD_POC)
-  target_sources(app PRIVATE
-    src/field_poc.c
-    src/themes/field/field_layout.c
-  )
+  target_sources(app PRIVATE src/field_poc.c)
+  if(NOT CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL)
+    target_sources(app PRIVATE src/themes/field/field_layout.c)
+  endif()
   target_include_directories(app PRIVATE src/themes/field)
 endif()

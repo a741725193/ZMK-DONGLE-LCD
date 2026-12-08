@@ -35,6 +35,7 @@
 
 #include "field_layout.h"
 
+#if !IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL)
 struct field_poc_state {
     uint8_t layer;
     uint8_t wpm;
@@ -141,6 +142,7 @@ ZMK_SUBSCRIPTION(field_poc_listener, zmk_endpoint_changed);
 #if IS_ENABLED(CONFIG_ZMK_WPM)
 ZMK_SUBSCRIPTION(field_poc_listener, zmk_wpm_state_changed);
 #endif
+#endif /* !CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL */
 
 /*
  * Replace the status-screen component directly.
@@ -157,9 +159,22 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_POC_MINIMAL)
+    /* Diagnostic: no FIELD renderer, no ZMK state, no event listeners. */
+    lv_obj_t *line1 = lv_label_create(screen);
+    lv_label_set_text(line1, "SCREEN REPLACEMENT OK");
+    lv_obj_set_style_text_color(line1, lv_color_hex(0xFFCA13), LV_PART_MAIN);
+    lv_obj_align(line1, LV_ALIGN_CENTER, 0, -12);
+
+    lv_obj_t *line2 = lv_label_create(screen);
+    lv_label_set_text(line2, "MINIMAL POC");
+    lv_obj_set_style_text_color(line2, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+    lv_obj_align(line2, LV_ALIGN_CENTER, 0, 12);
+#else
     field_layout_create(screen);
     field_ready = true;
     field_poc_listener_init();
+#endif
 
     return screen;
 }

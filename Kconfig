@@ -64,3 +64,13 @@ config ZMK_DONGLE_LCD_FIELD_POC
 
       This is a single-theme PoC for validating the port. It does not include
       runtime theme switching, palettes or the other twelve themes.
+
+config ZMK_DONGLE_LCD_POC_MINIMAL
+    bool "Minimal status-screen diagnostic"
+    default n
+    depends on ZMK_DONGLE_LCD_FIELD_POC
+    help
+      Replace the status screen with a black screen and two labels only.
+      Does not create the FIELD renderer, read ZMK state or register event
+      listeners. Use this to separate a screen-replacement failure from a
+      renderer/state-adapter failure.
