@@ -29,9 +29,9 @@ LV_FONT_DECLARE(lv_font_montserrat_20);
 LV_FONT_DECLARE(lv_font_montserrat_28);
 
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_MONO_FONTS)
-#define FONT_BIG (&lv_font_montserrat_28)
+#define FONT_BIG (&lv_font_montserrat_20)
 #define FONT_MED (&lv_font_montserrat_20)
-#define FONT_NUM (&lv_font_montserrat_28)
+#define FONT_NUM (&lv_font_montserrat_20)
 #define FONT_SMALL (&lv_font_montserrat_20)
 #else
 #define FONT_BIG (&DINishExpanded_Light_36)
