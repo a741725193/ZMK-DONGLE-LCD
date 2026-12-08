@@ -318,6 +318,99 @@ ZMK 官方硬件元数据 schema 的 `id` 只允许小写字母、数字、下�
 ZMK 官方硬件元数据集合，需要把目录、文件名和 `.zmk.yml` 的 `id` 改成
 `dongle_lcd`。
 
+## PC HUD（CPU / GPU / 内存 / Token）
+
+在原有 6 套竖屏 UI 之外新增 **style 6 · PC Monitor**，并增加第二个 USB CDC
+串口专门接收电脑端数据。ZMK Studio 的 CDC 继续保留，两路互不干扰。
+
+### 构建目标
+
+`build.yaml` 已包含：
+
+```yaml
+- board: eyelash_nano
+  shield: prospector_adapter dongle-lcd
+  snippet: studio-rpc-usb-uart
+  cmake-args: ... -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME=y -DCONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE=6 -DCONFIG_ZMK_HUD_LINK=y -DCONFIG_ZMK_WPM=y
+  artifact-name: dongle-lcd-pc-hud
+```
+
+产物：`dongle-lcd-pc-hud.uf2`。
+
+### 两个 CDC 口
+
+刷入后 Windows 设备管理器会出现两个串口：
+
+```text
+COMx  ZMK Studio
+COMy  ZMK HUD
+```
+
+电脑端程序不会写未知串口，而是扫描每个 COM 口，等待 `HELLO` 帧：
+
+```text
+接收器 → PC：A5 01 02 00 04 00 01 01 00 00 CRC_L CRC_H
+```
+
+只有 HUD 口会发 HELLO，所以不会破坏 Studio 的 RPC 流。COM 号变化、换 USB
+口、换电脑都能自动识别。
+
+### 数据流
+
+```text
+PC → 接收器  TYPE 0x01，37 字节状态帧，1-2 Hz
+接收器 → PC  TYPE 0x02，HELLO 心跳，每 2 秒
+```
+
+帧格式：
+
+```text
+A5 | VER=1 | TYPE | SEQ | LEN_L | LEN_H | PAYLOAD ... | CRC_L | CRC_H
+```
+
+CRC 为 CRC16-CCITT-FALSE，覆盖 `VER` 到 payload 结束。
+
+字段与 C# 上位机的 `Protocol/HudProtocol.cs` 一一对应，详见
+`keyboard-hud-host/README.md`。
+
+### 屏幕内容
+
+```text
+SOFLE                 [LIVE]
+BASE            L82 R79
+────────────────────────────
+CPU                 56 C
+42%  ████████░░░░░░░░
+GPU                 33 C
+32%  ██████░░░░░░░░░░
+RAM  20.0/30.9 GB
+65%  ██████████░░░░░░
+TOKENS 1.54M      ~$1.20
+CACHE 186M
+WPM 64   S C A G CAPS
+```
+
+- `LIVE`：5 秒内收到有效状态帧；
+- `WAIT`：串口已打开但还没有数据 / 超过 5 秒无数据；
+- CPU 温度无效时显示 `--`（非管理员运行上位机时）；
+- 费用模式：`$` 实际、`~$` 估算、`$*` 部分来源、`SUB` 订阅、`--` 未知。
+
+### 配置
+
+| 选项 | 默认 | 说明 |
+|---|---|---|
+| `CONFIG_ZMK_HUD_LINK` | n | 打开第二个 CDC HUD 链路 |
+| `CONFIG_ZMK_HUD_LINK_HELLO_INTERVAL_MS` | 2000 | HELLO 间隔 |
+| `CONFIG_ZMK_HUD_LINK_TIMEOUT_MS` | 5000 | 无数据超时 |
+| `CONFIG_ZMK_DONGLE_LCD_PORTRAIT_STYLE` | 0 | 设为 6 使用 PC Monitor |
+
+### 资源
+
+- 解析在 UART ISR 内完成，不新增线程；
+- 新增约 72 字节帧缓冲 + 40 字节状态；
+- style 6 约 30 个 LVGL 对象，沿用现有 24/12 字体；
+- 如果 LVGL 内存池不足，优先上调 `CONFIG_LV_Z_MEM_POOL_SIZE`。
+
 ## License
 
 MIT

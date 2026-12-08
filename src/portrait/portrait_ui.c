@@ -9,6 +9,7 @@
  */
 #include "portrait_ui.h"
 #include "fonts_carrefinho.h"
+#include "hud_link.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -305,16 +306,16 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
             set_fit_font(b, brand, FONT_SMALL, FONT_TINY, 108);
         }
         if (a_badge != NULL) {
-            a_out = mk_label(a_badge, 0, 4, 44, FONT_SMALL, A_INK, LV_TEXT_ALIGN_CENTER,
+            a_out = mk_label(a_badge, 0, 7, 44, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER,
                              "USB");
         } else {
-            a_out = mk_label(root, 180, 14, 44, FONT_SMALL, A_INK, LV_TEXT_ALIGN_RIGHT,
+            a_out = mk_label(root, 180, 17, 44, FONT_TINY, A_INK, LV_TEXT_ALIGN_RIGHT,
                              "USB");
         }
-        a_layer = mk_label(root, 0, 60, 240, FONT_BIG, A_TEXT,
+        a_layer = mk_label(root, 0, 66, 240, FONT_BIG, A_TEXT,
                            LV_TEXT_ALIGN_CENTER, "BASE");
-        a_wpm = mk_label(root, 60, 96, 80, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
-        mk_label(root, 144, 106, 50, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
+        a_wpm = mk_label(root, 60, 104, 80, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
+        mk_label(root, 144, 114, 50, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
     }
     return root;
 }
@@ -650,6 +651,247 @@ static void update_style(const struct portrait_state *s) {
     lv_obj_set_width(e_fill[0], wl < 1 ? 1 : wl);
     lv_obj_set_width(e_fill[1], wr < 1 ? 1 : wr);
     mods_update(&e_mods, s);
+}
+
+/* ================================================================== */
+/* G. PC MONITOR                                                      */
+/* ================================================================== */
+#elif STYLE == 6
+
+#define G_BG 0x0E1116
+#define G_PANEL 0x171C24
+#define G_TRACK 0x2A313C
+#define G_BORDER 0x30363D
+#define G_TEXT 0xE6EDF3
+#define G_MUTED 0x8B949E
+#define G_CPU 0x39C5BB
+#define G_GPU 0xA78BFA
+#define G_RAM 0xF0A35E
+#define G_TOKEN 0xF2D35B
+#define G_OK 0x3FB950
+#define G_WARN 0xE8A23A
+#define G_BAD 0xF85149
+#define G_VALUE_FONT (&lv_font_montserrat_24)
+
+static lv_obj_t *g_link_chip, *g_link_label;
+static lv_obj_t *g_layer_label, *g_bat_label, *g_wpm_label;
+static lv_obj_t *g_cpu_val, *g_cpu_temp, *g_cpu_fill;
+static lv_obj_t *g_gpu_val, *g_gpu_temp, *g_gpu_fill;
+static lv_obj_t *g_ram_val, *g_ram_sub, *g_ram_fill;
+static lv_obj_t *g_tok_val, *g_tok_cost, *g_tok_sub;
+static struct mod_widgets g_mods;
+
+static uint32_t g_level_color(uint8_t pct) {
+    return pct >= 85 ? G_BAD : (pct >= 60 ? G_WARN : G_OK);
+}
+
+static void g_set_value(lv_obj_t *label, bool valid, uint8_t pct) {
+    if (valid && pct != 255) {
+        lv_label_set_text_fmt(label, "%u%%", (unsigned)pct);
+    } else {
+        lv_label_set_text(label, "--");
+    }
+}
+
+static void g_set_temp(lv_obj_t *label, bool valid, int8_t temp) {
+    if (valid && temp > 0 && temp < 130) {
+        lv_label_set_text_fmt(label, "%d C", (int)temp);
+    } else {
+        lv_label_set_text(label, "--");
+    }
+}
+
+static void g_set_bar(lv_obj_t *fill, bool valid, uint8_t pct) {
+    int width = 0;
+    if (valid && pct != 255) {
+        width = (int)pct * 196 / 100;
+        if (width < 1) {
+            width = 1;
+        }
+        if (width > 196) {
+            width = 196;
+        }
+    }
+
+    lv_obj_set_width(fill, width);
+    lv_obj_set_style_bg_color(fill, lv_color_hex(valid ? g_level_color(pct) : G_TRACK), 0);
+}
+
+static void g_fmt_tokens(char *buf, size_t len, uint32_t value) {
+    if (value >= 1000000000u) {
+        snprintf(buf, len, "%u.%02uB", (unsigned)(value / 1000000000u),
+                 (unsigned)((value / 10000000u) % 100u));
+    } else if (value >= 1000000u) {
+        snprintf(buf, len, "%u.%02uM", (unsigned)(value / 1000000u),
+                 (unsigned)((value / 10000u) % 100u));
+    } else if (value >= 1000u) {
+        snprintf(buf, len, "%u.%uK", (unsigned)(value / 1000u),
+                 (unsigned)((value / 100u) % 10u));
+    } else {
+        snprintf(buf, len, "%u", (unsigned)value);
+    }
+}
+
+static void g_fmt_gb(char *buf, size_t len, uint32_t used_mb, uint32_t total_mb) {
+    snprintf(buf, len, "%u.%u/%u.%u GB", (unsigned)(used_mb / 1024u),
+             (unsigned)((used_mb % 1024u) * 10u / 1024u),
+             (unsigned)(total_mb / 1024u),
+             (unsigned)((total_mb % 1024u) * 10u / 1024u));
+}
+
+static void g_cost_text(char *buf, size_t len, const struct zmk_hud_pc_state *s) {
+    switch (s->token_mode) {
+    case ZMK_HUD_COST_ACTUAL:
+        snprintf(buf, len, "$%u.%02u", (unsigned)(s->token_cost_cent / 100u),
+                 (unsigned)(s->token_cost_cent % 100u));
+        break;
+    case ZMK_HUD_COST_ESTIMATED:
+        snprintf(buf, len, "~$%u.%02u", (unsigned)(s->token_cost_cent / 100u),
+                 (unsigned)(s->token_cost_cent % 100u));
+        break;
+    case ZMK_HUD_COST_PARTIAL:
+        snprintf(buf, len, "$%u.%02u*", (unsigned)(s->token_cost_cent / 100u),
+                 (unsigned)(s->token_cost_cent % 100u));
+        break;
+    case ZMK_HUD_COST_SUBSCRIPTION:
+        snprintf(buf, len, "SUB");
+        break;
+    default:
+        snprintf(buf, len, "--");
+        break;
+    }
+}
+
+static lv_obj_t *g_card(lv_obj_t *root, int y, const char *title, uint32_t color,
+                        lv_obj_t **value, lv_obj_t **sub, lv_obj_t **fill) {
+    lv_obj_t *card = mk_box(root, 12, y, 216, 46, G_PANEL, 8);
+    mk_label(card, 10, 3, 90, FONT_TINY, G_MUTED, LV_TEXT_ALIGN_LEFT, title);
+    *sub = mk_label(card, 100, 3, 104, FONT_TINY, G_TEXT, LV_TEXT_ALIGN_RIGHT, "--");
+    *value = mk_label(card, 10, 14, 130, G_VALUE_FONT, G_TEXT, LV_TEXT_ALIGN_LEFT, "--");
+    lv_obj_t *track = mk_box(card, 10, 38, 196, 4, G_TRACK, 2);
+    *fill = mk_box(track, 0, 0, 0, 4, color, 2);
+    return card;
+}
+
+static void g_timer_cb(lv_timer_t *timer) {
+    ARG_UNUSED(timer);
+
+    struct zmk_hud_pc_state s;
+    zmk_hud_link_get(&s);
+
+    lv_obj_set_style_bg_color(g_link_chip, lv_color_hex(s.linked ? G_OK : G_TRACK), 0);
+    lv_obj_set_style_text_color(g_link_label, lv_color_hex(s.linked ? G_BG : G_MUTED), 0);
+    lv_label_set_text(g_link_label, s.linked ? "LIVE" : "WAIT");
+
+    bool cpu_valid = (s.flags & ZMK_HUD_PC_CPU_VALID) != 0;
+    bool gpu_valid = (s.flags & ZMK_HUD_PC_GPU_VALID) != 0;
+    bool mem_valid = (s.flags & ZMK_HUD_PC_MEM_VALID) != 0;
+    bool tok_valid = (s.flags & ZMK_HUD_PC_TOKEN_VALID) != 0;
+
+    g_set_value(g_cpu_val, cpu_valid, s.cpu_pct);
+    g_set_temp(g_cpu_temp, (s.flags & ZMK_HUD_PC_CPU_TEMP_VALID) != 0, s.cpu_temp_c);
+    g_set_bar(g_cpu_fill, cpu_valid, s.cpu_pct);
+
+    g_set_value(g_gpu_val, gpu_valid, s.gpu_pct);
+    g_set_temp(g_gpu_temp, (s.flags & ZMK_HUD_PC_GPU_TEMP_VALID) != 0, s.gpu_temp_c);
+    g_set_bar(g_gpu_fill, gpu_valid, s.gpu_pct);
+
+    g_set_value(g_ram_val, mem_valid, s.mem_pct);
+    if (mem_valid) {
+        char mem[24];
+        g_fmt_gb(mem, sizeof(mem), s.mem_used_mb, s.mem_total_mb);
+        lv_label_set_text(g_ram_sub, mem);
+    } else {
+        lv_label_set_text(g_ram_sub, "--");
+    }
+    g_set_bar(g_ram_fill, mem_valid, s.mem_pct);
+
+    if (tok_valid) {
+        char total[16];
+        char cache[16];
+        g_fmt_tokens(total, sizeof(total), s.token_total);
+        g_fmt_tokens(cache, sizeof(cache), s.token_cache);
+        lv_label_set_text(g_tok_val, total);
+        lv_label_set_text_fmt(g_tok_sub, "CACHE %s", cache);
+        char cost[16];
+        g_cost_text(cost, sizeof(cost), &s);
+        lv_label_set_text(g_tok_cost, cost);
+    } else {
+        lv_label_set_text(g_tok_val, "--");
+        lv_label_set_text(g_tok_sub, "NO DATA");
+        lv_label_set_text(g_tok_cost, "--");
+    }
+}
+
+static lv_obj_t *create_style(lv_obj_t *parent) {
+    lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, G_BG, 0);
+
+    const char *brand = portrait_brand_text();
+    lv_obj_t *brand_label = mk_label(root, 14, 5, 152, FONT_BIG, G_TEXT,
+                                     LV_TEXT_ALIGN_LEFT, brand != NULL ? brand : "PC HUD");
+    if (brand != NULL) {
+        set_fit_font(brand_label, brand, FONT_BIG, FONT_TINY, 152);
+    }
+
+    g_link_chip = mk_box(root, 174, 8, 52, 24, G_TRACK, 6);
+    g_link_label = mk_label(g_link_chip, 0, 4, 52, FONT_TINY, G_MUTED,
+                            LV_TEXT_ALIGN_CENTER, "WAIT");
+
+    g_layer_label = mk_label(root, 14, 27, 120, FONT_TINY, G_MUTED,
+                             LV_TEXT_ALIGN_LEFT, "BASE");
+    g_bat_label = mk_label(root, 132, 27, 94, FONT_TINY, G_MUTED,
+                           LV_TEXT_ALIGN_RIGHT, "L-- R--");
+
+    mk_box(root, 0, 44, 240, 1, G_BORDER, 0);
+
+    g_card(root, 48, "CPU", G_CPU, &g_cpu_val, &g_cpu_temp, &g_cpu_fill);
+    g_card(root, 98, "GPU", G_GPU, &g_gpu_val, &g_gpu_temp, &g_gpu_fill);
+    g_card(root, 148, "RAM", G_RAM, &g_ram_val, &g_ram_sub, &g_ram_fill);
+
+    lv_obj_t *token_card = mk_box(root, 12, 198, 216, 52, G_PANEL, 8);
+    mk_label(token_card, 10, 3, 100, FONT_TINY, G_MUTED, LV_TEXT_ALIGN_LEFT,
+             "TOKENS TODAY");
+    g_tok_cost = mk_label(token_card, 120, 3, 86, FONT_TINY, G_TEXT,
+                          LV_TEXT_ALIGN_RIGHT, "--");
+    g_tok_val = mk_label(token_card, 10, 14, 130, G_VALUE_FONT, G_TEXT,
+                         LV_TEXT_ALIGN_LEFT, "--");
+    g_tok_sub = mk_label(token_card, 10, 34, 196, FONT_TINY, G_MUTED,
+                         LV_TEXT_ALIGN_LEFT, "NO DATA");
+
+    g_wpm_label = mk_label(root, 12, 256, 58, FONT_TINY, G_MUTED,
+                           LV_TEXT_ALIGN_LEFT, "WPM 0");
+    mods_create(&g_mods, root, 76, 253, 152, 18, 2, 3, G_CPU, G_BG, G_PANEL,
+                G_MUTED, G_BORDER, 1, false);
+
+    lv_timer_create(g_timer_cb, 250, NULL);
+    return root;
+}
+
+static void update_style(const struct portrait_state *s) {
+    char layer[24];
+    size_t n = 0;
+    if (s->layer_name != NULL) {
+        for (; s->layer_name[n] != '\0' && n < sizeof(layer) - 1; n++) {
+            layer[n] = (char)toupper((unsigned char)s->layer_name[n]);
+        }
+    }
+    layer[n] = '\0';
+    lv_label_set_text(g_layer_label, n > 0 ? layer : "BASE");
+
+    char bat[24];
+    if (s->l_valid && s->r_valid) {
+        snprintf(bat, sizeof(bat), "L%u R%u", (unsigned)s->bat_l, (unsigned)s->bat_r);
+    } else if (s->l_valid) {
+        snprintf(bat, sizeof(bat), "L%u R--", (unsigned)s->bat_l);
+    } else if (s->r_valid) {
+        snprintf(bat, sizeof(bat), "L-- R%u", (unsigned)s->bat_r);
+    } else {
+        snprintf(bat, sizeof(bat), "L-- R--");
+    }
+    lv_label_set_text(g_bat_label, bat);
+
+    lv_label_set_text_fmt(g_wpm_label, "WPM %u", (unsigned)s->wpm);
+    mods_update(&g_mods, s);
 }
 
 /* ================================================================== */
