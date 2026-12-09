@@ -264,8 +264,9 @@ static void display_takeover_cb(lv_timer_t *timer) {
     }
 
     const bool hide_module = (level >= 2);
-    const bool rotate = (level >= 3);
-    const bool full_ui = (level >= 4);
+    /* 5 = full UI without rotation, 12 = probe box without rotation. */
+    const bool rotate = (level == 3 || level == 4 || (level >= 6 && level != 12));
+    const bool full_ui = (level >= 4 && level <= 11);
 
     if (rotate) {
         lv_display_t *disp = lv_display_get_default();
@@ -282,6 +283,16 @@ static void display_takeover_cb(lv_timer_t *timer) {
         lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
         lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
         lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+    }
+
+    if (level == 12 || level == 13) {
+        /* Plain opaque box probe: 12 = full size, 13 = small. */
+        lv_obj_t *probe = lv_obj_create(screen);
+        lv_obj_set_pos(probe, 10, 10);
+        lv_obj_set_size(probe, level == 12 ? 240 : 40, level == 12 ? 280 : 40);
+        lv_obj_set_style_bg_color(probe, lv_color_hex(0x7A2A2A), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(probe, LV_OPA_COVER, LV_PART_MAIN);
+        return;
     }
 
     if (full_ui) {
