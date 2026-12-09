@@ -214,6 +214,9 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 /* ================================================================== */
 #if STYLE == 0
 
+/* Diagnostic switch: 1 = minimal A update path (bisecting a boot hang). */
+#define A_DIAG_MINIMAL 1
+
 #define A_BODY 0x2C2F24
 #define A_INK 0x24261C
 #define A_GOLD 0xFFCA13
@@ -430,6 +433,11 @@ static void update_style(const struct portrait_state *s) {
     set_layer(a_layer, s->layer_name, 110);
     lv_label_set_text_fmt(a_wpm, "%u", s->wpm);
     lv_obj_set_style_text_font(a_wpm, FONT_SMALL, 0);
+
+#if defined(A_DIAG_MINIMAL) && A_DIAG_MINIMAL
+    /* Diagnostic: skip badge / BLE row / battery / mods to bisect the hang. */
+    return;
+#endif
 
     bool ble_out = !s->usb && s->ble;
     if (a_out != NULL) {
