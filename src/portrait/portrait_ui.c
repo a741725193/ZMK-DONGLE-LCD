@@ -246,25 +246,29 @@ static void a_beat_cb(lv_timer_t *t) {
     if (a_beat == NULL) {
         return;
     }
-    if (lv_obj_has_flag(a_beat, LV_OBJ_FLAG_HIDDEN)) {
-        lv_obj_clear_flag(a_beat, LV_OBJ_FLAG_HIDDEN);
-    } else {
-        lv_obj_add_flag(a_beat, LV_OBJ_FLAG_HIDDEN);
-    }
+    static uint8_t n;
+    n = (uint8_t)((n + 1) % 10);
+    lv_label_set_text_fmt(a_beat, "%d", n);
 }
 
 static lv_point_precise_t a_rune_pts[] = {{7, 6}, {13, 14}, {10, 17}, {10, 3}, {13, 7}, {7, 14}};
 
 static void a_bt_icon_draw(lv_event_t *e) {
     lv_layer_t *layer = lv_event_get_layer(e);
+    if (layer == NULL) {
+        return;
+    }
+    lv_obj_t *self = lv_event_get_target(e);
     lv_area_t box;
-    lv_obj_get_coords(lv_event_get_target(e), &box);
+    lv_obj_get_coords(self, &box);
     const int cx = (box.x1 + box.x2) / 2;
     const int cy = (box.y1 + box.y2) / 2;
 
     lv_draw_line_dsc_t d;
     lv_draw_line_dsc_init(&d);
     d.base.layer = layer;
+    d.base.obj = self;
+    d.base.part = LV_PART_MAIN;
     d.color = lv_color_hex(A_TEXT);
     d.width = 2;
     d.opa = LV_OPA_COVER;
@@ -377,9 +381,9 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
                                      LV_TEXT_ALIGN_CENTER, "0");
         }
 
-        /* Diagnostic heartbeat: blinks once a second while the UI thread runs. */
-        a_beat = mk_box(root, 226, 53, 6, 6, A_GOLD, LV_RADIUS_CIRCLE);
-        lv_timer_create(a_beat_cb, 500, NULL);
+        /* Diagnostic heartbeat: a counter that advances while the UI runs. */
+        a_beat = mk_label(root, 220, 54, 16, FONT_TINY, A_GOLD, LV_TEXT_ALIGN_CENTER, "0");
+        lv_timer_create(a_beat_cb, 250, NULL);
 
         a_card(root, 0, 146, part != 2);
         a_card(root, 1, 184, part != 2);
