@@ -250,6 +250,8 @@ static struct mod_widgets a_mods;
 /* Diagnostic staging: build only the first N parts of the A layout. */
 #if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 20 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 25
 #define A_STAGE (CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL - 14)
+#elif CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 26 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 31
+#define A_STAGE CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL
 #else
 #define A_STAGE 99
 #endif
@@ -373,12 +375,17 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     if (part != 1) {
         if (A_STAGE >= 7) {
         mk_box(root, 0, 0, 240, 50, A_GOLD, 0);
+        }
+        if (A_STAGE >= 26) {
         a_eye(root, 14);
         a_eye(root, 46);
-
+        }
+        if (A_STAGE >= 27) {
         a_badge = mk_box(root, 182, 10, 46, 28, A_GOLD, 4);
         lv_obj_set_style_border_width(a_badge, 2, 0);
         lv_obj_set_style_border_color(a_badge, lv_color_hex(A_INK), 0);
+        }
+        if (A_STAGE >= 28) {
         a_rune = lv_line_create(a_badge);
         lv_obj_set_pos(a_rune, 13, 4);
         lv_obj_set_size(a_rune, 20, 20);
@@ -387,7 +394,8 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         lv_obj_set_style_line_rounded(a_rune, true, 0);
         lv_line_set_points(a_rune, a_rune_pts, 6);
         lv_obj_add_flag(a_rune, LV_OBJ_FLAG_HIDDEN);
-
+        }
+        if (A_STAGE >= 29) {
         mk_box(root, 0, 45, 240, 6, A_INK, 0);
         for (int i = 0; i < 9; i++) {
             mk_box(root, 2 + i * 26, 45, 20, 6, A_GOLD, 0);
@@ -436,13 +444,15 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     }
 
     if (part != 2) {
-        if (A_STAGE >= 7) {
+        if (A_STAGE >= 30) {
         const char *brand = portrait_brand_text();
         if (brand != NULL) {
             lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_SMALL, A_INK,
                                    LV_TEXT_ALIGN_CENTER, brand);
             set_fit_font(b, brand, FONT_SMALL, FONT_TINY, 108);
         }
+        }
+        if (A_STAGE >= 31) {
         if (a_badge != NULL) {
             a_out = mk_label(a_badge, 0, 7, 46, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER,
                              "USB");
