@@ -304,6 +304,11 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         } else {
             mods_create(&a_mods, root, 14, 229, 212, 38, 4, 6, A_ACTIVE_BG, A_ACTIVE_FG,
                         A_GOLD, A_INK, 0xD9A80F, 1, false);
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_A_WIN_DEMO)
+            struct portrait_state demo = {0};
+            demo.mods = 0x88;
+            mods_update(&a_mods, &demo);
+#endif
         }
     } else {
         a_badge = NULL;
@@ -338,7 +343,11 @@ static void update_style(const struct portrait_state *s) {
     lv_label_set_text(a_out, transport_text(s));
     a_bat_update(a_seg[0], a_num[0], s->bat_l, s->l_valid);
     a_bat_update(a_seg[1], a_num[1], s->bat_r, s->r_valid);
-    mods_update(&a_mods, s);
+    struct portrait_state demo = *s;
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_A_WIN_DEMO)
+    demo.mods |= 0x88;
+#endif
+    mods_update(&a_mods, &demo);
 }
 
 /* ================================================================== */
