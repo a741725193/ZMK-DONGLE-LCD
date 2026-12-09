@@ -332,6 +332,24 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
+    if (level == 43 || level == 44) {
+        /* Build the A UI on a brand new screen and load it, leaving the
+         * module's own screen untouched (it just becomes inactive). */
+        lv_obj_t *scr = lv_obj_create(NULL);
+        lv_obj_set_style_bg_color(scr, lv_color_black(), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_clear_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
+        if (level == 44) {
+            lv_display_t *disp = lv_display_get_default();
+            if (disp != NULL) {
+                lv_display_set_rotation(disp, LV_DISPLAY_ROTATION_90);
+            }
+        }
+        portrait_ui_create(scr);
+        lv_screen_load(scr);
+        return;
+    }
+
     if (level == 41 || level == 42) {
         /* mk_box replica: 41 = rim + iris, 42 = one full eye (4 levels). */
         lv_obj_t *root = diag_box(screen, 0, 0, 240, 280, 0x2C2F24, 0);
