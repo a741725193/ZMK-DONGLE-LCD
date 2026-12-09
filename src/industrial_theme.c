@@ -276,7 +276,7 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
-    const bool hide_module = (level >= 2);
+    const bool hide_module = (level >= 2 && level != 45 && level != 46);
     /* 5 = full UI without rotation, 12/13 = box probes, 20..25 = staged, no rotation. */
     const bool rotate = (level == 3 || level == 4 || (level >= 6 && level <= 11));
     const bool full_ui = (level >= 4 && level <= 11) || (level >= 20 && level <= 32);
@@ -329,6 +329,23 @@ static void display_takeover_cb(lv_timer_t *timer) {
         lv_obj_set_size(sq, 26, 26);
         lv_obj_set_style_bg_color(sq, lv_color_hex(0x24261C), LV_PART_MAIN);
         lv_obj_set_style_bg_opa(sq, LV_OPA_COVER, LV_PART_MAIN);
+        return;
+    }
+
+    if (level == 45 || level == 46) {
+        /* 45 = full A UI on the module screen WITHOUT hiding its children,
+         * 46 = same with rotation. The opaque root just covers them. */
+        lv_obj_t *scr = lv_screen_active();
+        if (scr == NULL) {
+            return;
+        }
+        if (level == 46) {
+            lv_display_t *disp = lv_display_get_default();
+            if (disp != NULL) {
+                lv_display_set_rotation(disp, LV_DISPLAY_ROTATION_90);
+            }
+        }
+        portrait_ui_create(scr);
         return;
     }
 
