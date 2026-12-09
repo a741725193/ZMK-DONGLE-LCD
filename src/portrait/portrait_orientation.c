@@ -12,12 +12,17 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/display.h>
 
+/* Diagnostic: 1 = keep the module's ROTATED_270 orientation. */
+#define DIAG_NO_ORIENTATION 1
+
 int disp_set_orientation(void) {
     const struct device *display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
     if (!device_is_ready(display)) {
         return -EIO;
     }
-#ifdef CONFIG_ZMK_DONGLE_LCD_PORTRAIT_180
+#if DIAG_NO_ORIENTATION
+    return display_set_orientation(display, DISPLAY_ORIENTATION_ROTATED_270);
+#elif defined(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_180)
     return display_set_orientation(display, DISPLAY_ORIENTATION_ROTATED_180);
 #else
     return display_set_orientation(display, DISPLAY_ORIENTATION_NORMAL);
