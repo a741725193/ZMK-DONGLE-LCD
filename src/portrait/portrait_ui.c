@@ -216,6 +216,8 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 
 /* Diagnostic switch: 1 = minimal A update path (bisecting a boot hang). */
 #define A_DIAG_MINIMAL 0
+/* Diagnostic switch: 1 = no heartbeat timer at all. */
+#define A_DIAG_NO_BEAT 1
 /* Diagnostic switch: 1 = skip the custom lv_draw_line icon. */
 #define A_DIAG_NO_ICON_DRAW 1
 
@@ -246,6 +248,7 @@ static lv_obj_t *a_seg[2][8];
 static struct mod_widgets a_mods;
 
 /* Diagnostic heartbeat: proves the UI is still being serviced. */
+#if !A_DIAG_NO_BEAT
 static void a_beat_cb(lv_timer_t *t) {
     ARG_UNUSED(t);
     if (a_beat == NULL) {
@@ -255,6 +258,7 @@ static void a_beat_cb(lv_timer_t *t) {
     n = (uint8_t)((n + 1) % 10);
     lv_label_set_text_fmt(a_beat, "%d", n);
 }
+#endif
 
 static lv_point_precise_t a_rune_pts[] = {{7, 6}, {13, 14}, {10, 17}, {10, 3}, {13, 7}, {7, 14}};
 
@@ -391,8 +395,10 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         }
 
         /* Diagnostic heartbeat: a counter that advances while the UI runs. */
+#if !A_DIAG_NO_BEAT
         a_beat = mk_label(root, 220, 54, 16, FONT_TINY, A_GOLD, LV_TEXT_ALIGN_CENTER, "0");
         lv_timer_create(a_beat_cb, 250, NULL);
+#endif
 
         a_card(root, 0, 146, part != 2);
         a_card(root, 1, 184, part != 2);
