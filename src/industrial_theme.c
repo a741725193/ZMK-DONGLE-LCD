@@ -264,9 +264,10 @@ static void display_takeover_cb(lv_timer_t *timer) {
     }
 
     const bool hide_module = (level >= 2);
-    /* 5 = full UI without rotation, 12 = probe box without rotation. */
-    const bool rotate = (level == 3 || level == 4 || (level >= 6 && level != 12));
-    const bool full_ui = (level >= 4 && level <= 11);
+    /* 5 = full UI without rotation, 12/13 = box probes, 20..25 = staged, no rotation. */
+    const bool rotate = (level == 3 || level == 4 || (level >= 6 && level <= 11));
+    const bool full_ui = (level >= 4 && level <= 11) || (level >= 20 && level <= 25);
+    const int stage = (level >= 20) ? (level - 14) : level;
 
     if (rotate) {
         lv_display_t *disp = lv_display_get_default();
@@ -296,8 +297,8 @@ static void display_takeover_cb(lv_timer_t *timer) {
     }
 
     if (full_ui) {
-        if (level >= 6) {
-            portrait_ui_set_stage(level);
+        if (stage >= 6) {
+            portrait_ui_set_stage(stage);
         }
         portrait_ui_create(screen);
     } else {
