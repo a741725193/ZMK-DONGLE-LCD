@@ -215,7 +215,9 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 #if STYLE == 0
 
 /* Diagnostic switch: 1 = minimal A update path (bisecting a boot hang). */
-#define A_DIAG_MINIMAL 2
+#define A_DIAG_MINIMAL 0
+/* Diagnostic switch: 1 = skip the custom lv_draw_line icon. */
+#define A_DIAG_NO_ICON_DRAW 1
 
 #define A_BODY 0x2C2F24
 #define A_INK 0x24261C
@@ -257,6 +259,10 @@ static void a_beat_cb(lv_timer_t *t) {
 static lv_point_precise_t a_rune_pts[] = {{7, 6}, {13, 14}, {10, 17}, {10, 3}, {13, 7}, {7, 14}};
 
 static void a_bt_icon_draw(lv_event_t *e) {
+#if defined(A_DIAG_NO_ICON_DRAW) && A_DIAG_NO_ICON_DRAW
+    ARG_UNUSED(e);
+    return;
+#endif
     lv_layer_t *layer = lv_event_get_layer(e);
     if (layer == NULL) {
         return;
