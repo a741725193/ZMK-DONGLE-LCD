@@ -181,14 +181,6 @@ config ZMK_DONGLE_LCD_A_RED_ACTIVE
       A-layout keycaps are yellow by default. When a modifier is active they
       turn dark red instead of dark ink.
 
-config ZMK_DONGLE_LCD_A_WIN_DEMO
-    bool "Force WIN active in the A keycap row (demo)"
-    default n
-    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
-    help
-      Force the WIN keycap into the triggered state so the effect can be seen
-      on a dongle that is not connected to a keyboard.
-
 config ZMK_DONGLE_LCD_PORTRAIT_FONT_24
     bool "Use Montserrat 24 for the portrait text (diagnostic)"
     default n

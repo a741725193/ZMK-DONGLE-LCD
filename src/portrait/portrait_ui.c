@@ -234,10 +234,67 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 #define A_ACTIVE_FG A_GOLD
 #endif
 
-static lv_obj_t *a_out, *a_layer, *a_wpm, *a_badge;
+static lv_obj_t *a_out, *a_layer, *a_wpm, *a_badge, *a_rune;
+static lv_obj_t *a_bt_icon, *a_bt_tile[5], *a_bt_label[5];
+static uint8_t a_bt_icon_state;
 static lv_obj_t *a_num[2];
 static lv_obj_t *a_seg[2][8];
 static struct mod_widgets a_mods;
+
+static lv_point_precise_t a_rune_pts[] = {{7, 6}, {13, 14}, {10, 17}, {10, 3}, {13, 7}, {7, 14}};
+
+static void a_bt_icon_draw(lv_event_t *e) {
+    lv_layer_t *layer = lv_event_get_layer(e);
+    lv_area_t box;
+    lv_obj_get_coords(lv_event_get_target(e), &box);
+    const int cx = (box.x1 + box.x2) / 2;
+    const int cy = (box.y1 + box.y2) / 2;
+
+    lv_draw_line_dsc_t d;
+    lv_draw_line_dsc_init(&d);
+    d.base.layer = layer;
+    d.color = lv_color_hex(A_TEXT);
+    d.width = 2;
+    d.opa = LV_OPA_COVER;
+
+    if (a_bt_icon_state == 1) {
+        d.p1 = (lv_point_precise_t){cx - 6, cy};
+        d.p2 = (lv_point_precise_t){cx - 1, cy + 5};
+        lv_draw_line(layer, &d);
+        d.p1 = (lv_point_precise_t){cx - 1, cy + 5};
+        d.p2 = (lv_point_precise_t){cx + 8, cy - 6};
+        lv_draw_line(layer, &d);
+    } else if (a_bt_icon_state == 2) {
+        d.p1 = (lv_point_precise_t){cx - 6, cy - 6};
+        d.p2 = (lv_point_precise_t){cx + 6, cy + 6};
+        lv_draw_line(layer, &d);
+        d.p1 = (lv_point_precise_t){cx + 6, cy - 6};
+        d.p2 = (lv_point_precise_t){cx - 6, cy + 6};
+        lv_draw_line(layer, &d);
+    } else {
+        /* Gear: a 16-sided ring plus eight teeth, all plain lines. */
+        static const int8_t ring[16][2] = {
+            {8, 0},   {7, 3},   {6, 6},   {3, 7},   {0, 8},   {-3, 7},  {-6, 6},  {-7, 3},
+            {-8, 0},  {-7, -3}, {-6, -6}, {-3, -7}, {0, -8},  {3, -7},  {6, -6},  {7, -3},
+        };
+        for (int i = 0; i < 16; i++) {
+            int j = (i + 1) % 16;
+            d.p1 = (lv_point_precise_t){cx + ring[i][0], cy + ring[i][1]};
+            d.p2 = (lv_point_precise_t){cx + ring[j][0], cy + ring[j][1]};
+            lv_draw_line(layer, &d);
+        }
+
+        static const int8_t teeth[8][4] = {
+            {0, -8, 0, -11},   {6, -6, 8, -8},   {8, 0, 11, 0},   {6, 6, 8, 8},
+            {0, 8, 0, 11},     {-6, 6, -8, 8},   {-8, 0, -11, 0}, {-6, -6, -8, -8},
+        };
+        for (int i = 0; i < 8; i++) {
+            d.p1 = (lv_point_precise_t){cx + teeth[i][0], cy + teeth[i][1]};
+            d.p2 = (lv_point_precise_t){cx + teeth[i][2], cy + teeth[i][3]};
+            lv_draw_line(layer, &d);
+        }
+    }
+}
 
 static void a_eye(lv_obj_t *p, int x) {
     lv_obj_t *rim = mk_box(p, x, 12, 26, 26, A_INK, 6);
@@ -247,16 +304,16 @@ static void a_eye(lv_obj_t *p, int x) {
 }
 
 static void a_card(lv_obj_t *root, int hand, int y, bool labels) {
-    lv_obj_t *card = mk_box(root, 14, y, 212, 39, A_PAPER, 9);
+    lv_obj_t *card = mk_box(root, 14, y, 212, 34, A_PAPER, 9);
     if (labels) {
-        mk_label(card, 8, 9, 14, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER, hand ? "R" : "L");
+        mk_label(card, 8, 7, 14, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER, hand ? "R" : "L");
     }
-    lv_obj_t *track = mk_box(card, 26, 7, 140, 24, A_INK, 3);
+    lv_obj_t *track = mk_box(card, 26, 6, 140, 20, A_INK, 3);
     for (int i = 0; i < 8; i++) {
-        a_seg[hand][i] = mk_box(track, 3 + i * 17, 3, 15, 18, A_OFF, 1);
+        a_seg[hand][i] = mk_box(track, 3 + i * 17, 3, 15, 14, A_OFF, 1);
     }
     a_num[hand] = labels
-                      ? mk_label(card, 170, 4, 36, FONT_SMALL, A_INK, LV_TEXT_ALIGN_RIGHT, "--")
+                      ? mk_label(card, 170, 3, 36, FONT_SMALL, A_INK, LV_TEXT_ALIGN_RIGHT, "--")
                       : NULL;
 }
 
@@ -284,14 +341,32 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         a_badge = mk_box(root, 182, 10, 46, 28, A_GOLD, 4);
         lv_obj_set_style_border_width(a_badge, 2, 0);
         lv_obj_set_style_border_color(a_badge, lv_color_hex(A_INK), 0);
+        a_rune = lv_line_create(a_badge);
+        lv_obj_set_pos(a_rune, 13, 4);
+        lv_obj_set_size(a_rune, 20, 20);
+        lv_obj_set_style_line_color(a_rune, lv_color_hex(A_INK), 0);
+        lv_obj_set_style_line_width(a_rune, 2, 0);
+        lv_obj_set_style_line_rounded(a_rune, true, 0);
+        lv_line_set_points(a_rune, a_rune_pts, 6);
+        lv_obj_add_flag(a_rune, LV_OBJ_FLAG_HIDDEN);
 
         mk_box(root, 0, 45, 240, 6, A_INK, 0);
         for (int i = 0; i < 9; i++) {
             mk_box(root, 2 + i * 26, 45, 20, 6, A_GOLD, 0);
         }
 
-        a_card(root, 0, 140, part != 2);
-        a_card(root, 1, 183, part != 2);
+        a_bt_icon = mk_box(root, 16, 114, 24, 24, A_BODY, 0);
+        lv_obj_set_style_bg_opa(a_bt_icon, LV_OPA_TRANSP, 0);
+        lv_obj_add_event_cb(a_bt_icon, a_bt_icon_draw, LV_EVENT_DRAW_MAIN, NULL);
+
+        for (int i = 0; i < 5; i++) {
+            a_bt_tile[i] = mk_box(root, 50 + i * 32, 114, 24, 24, A_BODY, 4);
+            a_bt_label[i] = mk_label(a_bt_tile[i], 0, 5, 24, FONT_TINY, A_TEXT,
+                                     LV_TEXT_ALIGN_CENTER, "0");
+        }
+
+        a_card(root, 0, 146, part != 2);
+        a_card(root, 1, 184, part != 2);
 
         lv_obj_t *fpanel = mk_box(root, 10, 224, 220, 48, A_PANEL, 10);
         lv_obj_set_style_border_width(fpanel, 1, 0);
@@ -304,11 +379,6 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         } else {
             mods_create(&a_mods, root, 14, 229, 212, 38, 4, 6, A_ACTIVE_BG, A_ACTIVE_FG,
                         A_GOLD, A_INK, 0xD9A80F, 1, false);
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_A_WIN_DEMO)
-            struct portrait_state demo = {0};
-            demo.mods = 0x88;
-            mods_update(&a_mods, &demo);
-#endif
         }
     } else {
         a_badge = NULL;
@@ -328,26 +398,56 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
             a_out = mk_label(root, 180, 17, 44, FONT_TINY, A_INK, LV_TEXT_ALIGN_RIGHT,
                              "USB");
         }
-        a_layer = mk_label(root, 0, 66, 240, FONT_BIG, A_TEXT,
-                           LV_TEXT_ALIGN_CENTER, "BASE");
-        a_wpm = mk_label(root, 20, 104, 90, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
-        mk_label(root, 114, 114, 50, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
+        a_layer = mk_label(root, 16, 74, 110, FONT_BIG, A_TEXT,
+                           LV_TEXT_ALIGN_LEFT, "BASE");
+        a_wpm = mk_label(root, 120, 74, 70, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
+        mk_label(root, 194, 84, 30, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
     }
     return root;
 }
 
 static void update_style(const struct portrait_state *s) {
-    set_layer(a_layer, s->layer_name, 212);
+    set_layer(a_layer, s->layer_name, 110);
     lv_label_set_text_fmt(a_wpm, "%u", s->wpm);
     lv_obj_set_style_text_font(a_wpm, FONT_SMALL, 0);
-    lv_label_set_text(a_out, transport_text(s));
+
+    bool ble_out = !s->usb && s->ble;
+    if (a_out != NULL) {
+        if (ble_out) {
+            lv_obj_add_flag(a_out, LV_OBJ_FLAG_HIDDEN);
+            if (a_rune != NULL) {
+                lv_obj_clear_flag(a_rune, LV_OBJ_FLAG_HIDDEN);
+            }
+        } else {
+            lv_obj_clear_flag(a_out, LV_OBJ_FLAG_HIDDEN);
+            if (a_rune != NULL) {
+                lv_obj_add_flag(a_rune, LV_OBJ_FLAG_HIDDEN);
+            }
+            lv_label_set_text_static(a_out, s->usb ? "USB" : "OFF");
+        }
+    }
+
+    if (a_bt_tile[0] != NULL) {
+        for (int i = 0; i < 5; i++) {
+            bool configured = ((s->ble_configured_mask >> i) & 1u) != 0;
+            bool current = (s->profile == i);
+            lv_label_set_text_fmt(a_bt_label[i], "%d", i);
+            lv_obj_set_style_bg_color(a_bt_tile[i],
+                                      lv_color_hex(current ? A_GOLD : A_BODY), 0);
+            lv_obj_set_style_bg_opa(a_bt_tile[i], LV_OPA_COVER, 0);
+            lv_obj_set_style_text_color(a_bt_label[i],
+                                        lv_color_hex(current ? A_INK : A_TEXT), 0);
+            lv_obj_set_style_border_width(a_bt_tile[i], configured ? 1 : 0, 0);
+            lv_obj_set_style_border_color(a_bt_tile[i], lv_color_hex(A_TEXT), 0);
+        }
+        bool current_configured = ((s->ble_configured_mask >> s->profile) & 1u) != 0;
+        a_bt_icon_state = !current_configured ? 0 : (s->ble ? 1 : 2);
+        lv_obj_invalidate(a_bt_icon);
+    }
+
     a_bat_update(a_seg[0], a_num[0], s->bat_l, s->l_valid);
     a_bat_update(a_seg[1], a_num[1], s->bat_r, s->r_valid);
-    struct portrait_state demo = *s;
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_A_WIN_DEMO)
-    demo.mods |= 0x88;
-#endif
-    mods_update(&a_mods, &demo);
+    mods_update(&a_mods, s);
 }
 
 /* ================================================================== */

@@ -22,6 +22,8 @@ struct portrait_state {
     bool usb;
     bool ble;
     bool caps; /* HID caps-lock indicator */
+    uint8_t profile;             /* active BLE host profile index */
+    uint8_t ble_configured_mask; /* bit i = profile i has a bond */
 };
 
 lv_obj_t *portrait_ui_create(lv_obj_t *parent);

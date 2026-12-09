@@ -49,6 +49,7 @@ struct theme_state {
     uint8_t profile;
     bool usb_connected;
     bool ble_connected;
+    uint8_t ble_configured_mask;
     bool caps_lock;
 };
 
@@ -97,6 +98,15 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
         state.modifiers = (uint8_t)zmk_hid_get_explicit_mods();
         state.usb_connected = zmk_usb_is_powered();
         state.ble_connected = zmk_ble_profile_is_connected(active_profile);
+#if IS_ENABLED(CONFIG_ZMK_BLE)
+        uint8_t mask = 0;
+        for (int i = 0; i < ZMK_BLE_PROFILE_COUNT && i < 8; i++) {
+            if (!zmk_ble_profile_is_open((uint8_t)i)) {
+                mask |= (uint8_t)(1u << i);
+            }
+        }
+        state.ble_configured_mask = mask;
+#endif
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
         state.caps_lock =
             (zmk_hid_indicators_get_current_profile() & HID_INDICATOR_CAPS_LOCK) != 0;
@@ -149,6 +159,8 @@ static void theme_update(struct theme_state state) {
         .usb = state.usb_connected,
         .ble = state.ble_connected,
         .caps = state.caps_lock,
+        .profile = state.profile,
+        .ble_configured_mask = state.ble_configured_mask,
     };
     portrait_ui_update(&ps);
 #else
