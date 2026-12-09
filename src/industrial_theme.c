@@ -319,6 +319,66 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
+    if (level >= 38 && level <= 40) {
+        /* 38 = 8 flat rounded boxes, 39 = one 4-level nested eye,
+         * 40 = two full eyes (exactly like a_eye). */
+        lv_obj_t *root = lv_obj_create(screen);
+        lv_obj_set_pos(root, 0, 0);
+        lv_obj_set_size(root, 240, 280);
+        lv_obj_set_style_bg_color(root, lv_color_hex(0x2C2F24), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(root, LV_OPA_COVER, LV_PART_MAIN);
+
+        lv_obj_t *bar = lv_obj_create(root);
+        lv_obj_set_pos(bar, 0, 0);
+        lv_obj_set_size(bar, 240, 50);
+        lv_obj_set_style_bg_color(bar, lv_color_hex(0xFFCA13), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, LV_PART_MAIN);
+
+        if (level == 38) {
+            for (int i = 0; i < 8; i++) {
+                lv_obj_t *o = lv_obj_create(root);
+                lv_obj_set_pos(o, 14 + i * 28, 12);
+                lv_obj_set_size(o, 24, 24);
+                lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0);
+                lv_obj_set_style_bg_color(o, lv_color_hex(0x24261C), LV_PART_MAIN);
+                lv_obj_set_style_bg_opa(o, LV_OPA_COVER, LV_PART_MAIN);
+            }
+        } else {
+            int eyes = (level == 40) ? 2 : 1;
+            for (int e = 0; e < eyes; e++) {
+                int x = 14 + e * 32;
+                lv_obj_t *rim = lv_obj_create(root);
+                lv_obj_set_pos(rim, x, 12);
+                lv_obj_set_size(rim, 26, 26);
+                lv_obj_set_style_radius(rim, 6, 0);
+                lv_obj_set_style_bg_color(rim, lv_color_hex(0x24261C), LV_PART_MAIN);
+                lv_obj_set_style_bg_opa(rim, LV_OPA_COVER, LV_PART_MAIN);
+
+                lv_obj_t *iris = lv_obj_create(rim);
+                lv_obj_set_pos(iris, 4, 4);
+                lv_obj_set_size(iris, 18, 18);
+                lv_obj_set_style_radius(iris, LV_RADIUS_CIRCLE, 0);
+                lv_obj_set_style_bg_color(iris, lv_color_hex(0xFFCA13), LV_PART_MAIN);
+                lv_obj_set_style_bg_opa(iris, LV_OPA_COVER, LV_PART_MAIN);
+
+                lv_obj_t *pupil = lv_obj_create(iris);
+                lv_obj_set_pos(pupil, 5, 5);
+                lv_obj_set_size(pupil, 8, 8);
+                lv_obj_set_style_radius(pupil, LV_RADIUS_CIRCLE, 0);
+                lv_obj_set_style_bg_color(pupil, lv_color_hex(0x24261C), LV_PART_MAIN);
+                lv_obj_set_style_bg_opa(pupil, LV_OPA_COVER, LV_PART_MAIN);
+
+                lv_obj_t *glint = lv_obj_create(pupil);
+                lv_obj_set_pos(glint, 2, 0);
+                lv_obj_set_size(glint, 3, 3);
+                lv_obj_set_style_radius(glint, LV_RADIUS_CIRCLE, 0);
+                lv_obj_set_style_bg_color(glint, lv_color_hex(0xFFCA13), LV_PART_MAIN);
+                lv_obj_set_style_bg_opa(glint, LV_OPA_COVER, LV_PART_MAIN);
+            }
+        }
+        return;
+    }
+
     if (level == 36 || level == 37) {
         /* 36 = plain object with LV_RADIUS_CIRCLE, 37 = same after
          * lv_obj_remove_style_all(). Isolates the radius + style reset combo. */
