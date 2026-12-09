@@ -264,7 +264,7 @@ static void display_takeover_cb(lv_timer_t *timer) {
     }
 
     const bool hide_module = (level >= 2);
-    const bool rotate = (level == 3 || level == 4);
+    const bool rotate = (level >= 3);
     const bool full_ui = (level >= 4);
 
     if (rotate) {
@@ -285,6 +285,9 @@ static void display_takeover_cb(lv_timer_t *timer) {
     }
 
     if (full_ui) {
+        if (level >= 6) {
+            portrait_ui_set_stage(level);
+        }
         portrait_ui_create(screen);
     } else {
         lv_obj_t *probe = lv_label_create(screen);

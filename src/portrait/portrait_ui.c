@@ -247,6 +247,10 @@ static lv_obj_t *a_num[2];
 static lv_obj_t *a_seg[2][8];
 static struct mod_widgets a_mods;
 
+/* Diagnostic staging: build only the first N parts of the A layout. */
+static int a_stage = 99;
+void portrait_ui_set_stage(int stage) { a_stage = stage; }
+
 /* Diagnostic heartbeat: proves the UI is still being serviced. */
 #if !A_DIAG_NO_BEAT
 static void a_beat_cb(lv_timer_t *t) {
@@ -363,6 +367,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     const int part = CONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART;
 
     if (part != 1) {
+        if (a_stage >= 7) {
         mk_box(root, 0, 0, 240, 50, A_GOLD, 0);
         a_eye(root, 14);
         a_eye(root, 46);
@@ -383,7 +388,9 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         for (int i = 0; i < 9; i++) {
             mk_box(root, 2 + i * 26, 45, 20, 6, A_GOLD, 0);
         }
+        }
 
+        if (a_stage >= 9) {
         a_bt_icon = mk_box(root, 16, 114, 24, 24, A_BODY, 0);
         lv_obj_set_style_bg_opa(a_bt_icon, LV_OPA_TRANSP, 0);
         lv_obj_add_event_cb(a_bt_icon, a_bt_icon_draw, LV_EVENT_DRAW_MAIN, NULL);
@@ -393,6 +400,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
             a_bt_label[i] = mk_label(a_bt_tile[i], 0, 5, 24, FONT_TINY, A_TEXT,
                                      LV_TEXT_ALIGN_CENTER, "0");
         }
+        }
 
         /* Diagnostic heartbeat: a counter that advances while the UI runs. */
 #if !A_DIAG_NO_BEAT
@@ -400,9 +408,12 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         lv_timer_create(a_beat_cb, 250, NULL);
 #endif
 
+        if (a_stage >= 10) {
         a_card(root, 0, 146, part != 2);
         a_card(root, 1, 184, part != 2);
+        }
 
+        if (a_stage >= 11) {
         lv_obj_t *fpanel = mk_box(root, 10, 224, 220, 48, A_PANEL, 10);
         lv_obj_set_style_border_width(fpanel, 1, 0);
         lv_obj_set_style_border_color(fpanel, lv_color_hex(A_BORDER), 0);
@@ -415,11 +426,13 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
             mods_create(&a_mods, root, 14, 229, 212, 38, 4, 6, A_ACTIVE_BG, A_ACTIVE_FG,
                         A_GOLD, A_INK, 0xD9A80F, 1, false);
         }
+        }
     } else {
         a_badge = NULL;
     }
 
     if (part != 2) {
+        if (a_stage >= 7) {
         const char *brand = portrait_brand_text();
         if (brand != NULL) {
             lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_SMALL, A_INK,
@@ -433,10 +446,13 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
             a_out = mk_label(root, 180, 17, 44, FONT_TINY, A_INK, LV_TEXT_ALIGN_RIGHT,
                              "USB");
         }
+        }
+        if (a_stage >= 8) {
         a_layer = mk_label(root, 16, 74, 110, FONT_BIG, A_TEXT,
                            LV_TEXT_ALIGN_LEFT, "BASE");
         a_wpm = mk_label(root, 120, 74, 70, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
         mk_label(root, 194, 84, 30, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
+        }
     }
     return root;
 }
