@@ -55,6 +55,8 @@ struct theme_state {
 
 /* Diagnostic: 1 = skip lv_display_set_resolution (bisecting a boot hang). */
 #define DIAG_NO_SET_RESOLUTION 1
+/* Diagnostic: 1 = never register the ZMK display listener. */
+#define DIAG_NO_LISTENER 1
 
 static uint8_t battery_level[2];
 static bool battery_connected[2];
@@ -289,7 +291,9 @@ lv_obj_t *zmk_display_status_screen(void) {
 #endif
     theme_ready = true;
 
+#if !DIAG_NO_LISTENER
     lv_timer_create(first_refresh_cb, FIRST_REFRESH_MS, NULL);
+#endif
 
     return screen;
 }
