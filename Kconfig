@@ -93,14 +93,13 @@ config ZMK_DONGLE_LCD_PORTRAIT_THEME
 
 config ZMK_DONGLE_LCD_PORTRAIT_STYLE
     int "Portrait UI style"
-    range 0 6
+    range 0 5
     default 0
     depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
     help
       Select exactly one layout at build time to keep RAM/ROM small:
         0 = A Industrial, 1 = B Solar, 2 = C Mint Gauge,
-        3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal,
-        6 = G PC Monitor (CPU/GPU/RAM/tokens + keyboard status).
+        3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal.
 
 config ZMK_DONGLE_LCD_PORTRAIT_180
     bool "Flip the portrait panel 180 degrees"
@@ -142,36 +141,6 @@ config ZMK_DONGLE_LCD_PORTRAIT_MONO_FONTS
     help
       Replace the four generated fonts with LVGL's built-in Montserrat 20/28 to
       isolate a crash to the font files.
-
-config ZMK_HUD_LINK
-    bool "PC HUD USB CDC link"
-    default n
-    depends on ZMK_USB
-    depends on SERIAL
-    select USB_CDC_ACM
-    select UART_INTERRUPT_DRIVEN
-    help
-      Add a second CDC ACM UART for PC stats. The host sends 37-byte state
-      frames; the dongle sends a HELLO heartbeat every
-      ZMK_HUD_LINK_HELLO_INTERVAL_MS so the PC can identify this COM port
-      without touching the ZMK Studio port.
-
-      Requires chosen { zmk,hud-uart = &hud_uart; } and a
-      compatible = "zephyr,cdc-acm-uart" node under &zephyr_udc0.
-
-config ZMK_HUD_LINK_HELLO_INTERVAL_MS
-    int "HUD HELLO interval (ms)"
-    default 2000
-    range 200 10000
-    depends on ZMK_HUD_LINK
-
-config ZMK_HUD_LINK_TIMEOUT_MS
-    int "HUD host silence timeout (ms)"
-    default 5000
-    range 1000 60000
-    depends on ZMK_HUD_LINK
-    help
-      After this long without a valid state frame the screen shows WAIT.
 
 config ZMK_DONGLE_LCD_A_RED_ACTIVE
     bool "Use dark red for triggered A keycaps"

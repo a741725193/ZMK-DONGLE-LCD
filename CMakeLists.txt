@@ -5,11 +5,6 @@
 # would define CONFIG_ZMK_BATTERY_RGB.
 
 zephyr_library()
-target_include_directories(app PRIVATE src)
-
-# HUD link source is always compiled; when CONFIG_ZMK_HUD_LINK is off the file
-# provides a tiny no-op getter so style 6 still links.
-zephyr_library_sources(src/hud_link.c)
 
 if(CONFIG_ZMK_BATTERY_RGB)
   zephyr_library_sources(src/battery_rgb.c)
