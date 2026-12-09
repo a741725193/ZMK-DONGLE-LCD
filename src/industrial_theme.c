@@ -253,42 +253,45 @@ static void portrait_diag_bottom(lv_obj_t *screen) {
 static void display_takeover_cb(lv_timer_t *timer) {
     lv_timer_delete(timer);
 
+    const int level = CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL;
+    if (level == 0) {
+        return;
+    }
+
     lv_obj_t *screen = lv_screen_active();
     if (screen == NULL) {
         return;
     }
 
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
-    /* Keep the panel in the module's landscape orientation and let LVGL do the
-     * rotation for the portrait layout. */
-    lv_display_t *disp = lv_display_get_default();
-    if (disp != NULL) {
-        lv_display_set_rotation(disp, LV_DISPLAY_ROTATION_90);
-    }
-#endif
+    const bool hide_module = (level >= 2);
+    const bool rotate = (level == 3 || level == 4);
+    const bool full_ui = (level >= 4);
 
-    uint32_t children = lv_obj_get_child_count(screen);
-    for (uint32_t i = 0; i < children; i++) {
-        lv_obj_add_flag(lv_obj_get_child(screen, i), LV_OBJ_FLAG_HIDDEN);
+    if (rotate) {
+        lv_display_t *disp = lv_display_get_default();
+        if (disp != NULL) {
+            lv_display_set_rotation(disp, LV_DISPLAY_ROTATION_90);
+        }
     }
 
-    lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+    if (hide_module) {
+        uint32_t children = lv_obj_get_child_count(screen);
+        for (uint32_t i = 0; i < children; i++) {
+            lv_obj_add_flag(lv_obj_get_child(screen, i), LV_OBJ_FLAG_HIDDEN);
+        }
+        lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+    }
 
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG_BOTTOM)
-    portrait_diag_bottom(screen);
-#elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG)
-    portrait_diag_screen(screen);
-#elif IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
-    portrait_ui_create(screen);
-#else
-    industrial_lite_create(screen);
-#endif
-
-    theme_ready = true;
-    live_reads_allowed = true;
-    theme_listener_init();
+    if (full_ui) {
+        portrait_ui_create(screen);
+    } else {
+        lv_obj_t *probe = lv_label_create(screen);
+        lv_obj_set_style_text_color(probe, lv_color_hex(0xFFCA13), LV_PART_MAIN);
+        lv_label_set_text(probe, "TEST LCD");
+        lv_obj_set_pos(probe, 10, 10);
+    }
 }
 
 static int display_takeover_init(void) {

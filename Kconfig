@@ -101,6 +101,20 @@ config ZMK_DONGLE_LCD_PORTRAIT_STYLE
         0 = A Industrial, 1 = B Solar, 2 = C Mint Gauge,
         3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal.
 
+config ZMK_DONGLE_LCD_DIAG_LEVEL
+    int "Screen takeover diagnostic level"
+    range 0 9
+    default 0
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Step-by-step takeover of the module's status screen:
+        0 = leave the module screen alone (baseline)
+        1 = add one label on top
+        2 = 1 + hide module children + black background
+        3 = 2 + LVGL rotation 90 (portrait)
+        4 = 3 + full A portrait UI
+        5 = 2 + full A portrait UI without rotation
+
 config ZMK_DONGLE_LCD_PORTRAIT_180
     bool "Flip the portrait panel 180 degrees"
     default n
