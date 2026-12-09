@@ -53,6 +53,9 @@ struct theme_state {
     bool caps_lock;
 };
 
+/* Diagnostic: 1 = skip lv_display_set_resolution (bisecting a boot hang). */
+#define DIAG_NO_SET_RESOLUTION 1
+
 static uint8_t battery_level[2];
 static bool battery_connected[2];
 static uint8_t active_profile;
@@ -264,7 +267,7 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME) && !DIAG_NO_SET_RESOLUTION
     /* The display driver may have cached 280x240 capabilities before the
      * orientation was changed back to NORMAL. Force the LVGL display to the
      * native portrait resolution before any widget is created, otherwise
