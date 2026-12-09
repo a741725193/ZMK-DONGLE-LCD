@@ -250,6 +250,19 @@ static void portrait_diag_bottom(lv_obj_t *screen) {
  * Instead let the module build its screen, then take it over from the LVGL
  * thread: hide its children and build our UI on top of the same screen.
  */
+static lv_obj_t *diag_box(lv_obj_t *parent, int x, int y, int w, int h, uint32_t color,
+                          int radius) {
+    lv_obj_t *o = lv_obj_create(parent);
+    lv_obj_remove_style_all(o);
+    lv_obj_set_pos(o, x, y);
+    lv_obj_set_size(o, w, h);
+    lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
+    lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(o, radius, 0);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    return o;
+}
+
 static void display_takeover_cb(lv_timer_t *timer) {
     lv_timer_delete(timer);
 
@@ -316,6 +329,19 @@ static void display_takeover_cb(lv_timer_t *timer) {
         lv_obj_set_size(sq, 26, 26);
         lv_obj_set_style_bg_color(sq, lv_color_hex(0x24261C), LV_PART_MAIN);
         lv_obj_set_style_bg_opa(sq, LV_OPA_COVER, LV_PART_MAIN);
+        return;
+    }
+
+    if (level == 41 || level == 42) {
+        /* mk_box replica: 41 = rim + iris, 42 = one full eye (4 levels). */
+        lv_obj_t *root = diag_box(screen, 0, 0, 240, 280, 0x2C2F24, 0);
+        diag_box(root, 0, 0, 240, 50, 0xFFCA13, 0);
+        lv_obj_t *rim = diag_box(root, 14, 12, 26, 26, 0x24261C, 6);
+        lv_obj_t *iris = diag_box(rim, 4, 4, 18, 18, 0xFFCA13, LV_RADIUS_CIRCLE);
+        if (level == 42) {
+            lv_obj_t *pupil = diag_box(iris, 5, 5, 8, 8, 0x24261C, LV_RADIUS_CIRCLE);
+            diag_box(pupil, 2, 0, 3, 3, 0xFFCA13, LV_RADIUS_CIRCLE);
+        }
         return;
     }
 
