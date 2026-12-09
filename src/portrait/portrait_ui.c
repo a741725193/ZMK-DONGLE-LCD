@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT
+﻿/* SPDX-License-Identifier: MIT
  *
  * Six portrait 240x280 layouts for the dongle LCD.
  *
@@ -248,8 +248,12 @@ static lv_obj_t *a_seg[2][8];
 static struct mod_widgets a_mods;
 
 /* Diagnostic staging: build only the first N parts of the A layout. */
-static int a_stage = 99;
-void portrait_ui_set_stage(int stage) { a_stage = stage; }
+#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 20 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 25
+#define A_STAGE (CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL - 14)
+#else
+#define A_STAGE 99
+#endif
+void portrait_ui_set_stage(int stage) { (void)stage; }
 
 /* Diagnostic heartbeat: proves the UI is still being serviced. */
 #if !A_DIAG_NO_BEAT
@@ -367,7 +371,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     const int part = CONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART;
 
     if (part != 1) {
-        if (a_stage >= 7) {
+        if (A_STAGE >= 7) {
         mk_box(root, 0, 0, 240, 50, A_GOLD, 0);
         a_eye(root, 14);
         a_eye(root, 46);
@@ -390,7 +394,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         }
         }
 
-        if (a_stage >= 9) {
+        if (A_STAGE >= 9) {
         a_bt_icon = mk_box(root, 16, 114, 24, 24, A_BODY, 0);
         lv_obj_set_style_bg_opa(a_bt_icon, LV_OPA_TRANSP, 0);
         lv_obj_add_event_cb(a_bt_icon, a_bt_icon_draw, LV_EVENT_DRAW_MAIN, NULL);
@@ -408,12 +412,12 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         lv_timer_create(a_beat_cb, 250, NULL);
 #endif
 
-        if (a_stage >= 10) {
+        if (A_STAGE >= 10) {
         a_card(root, 0, 146, part != 2);
         a_card(root, 1, 184, part != 2);
         }
 
-        if (a_stage >= 11) {
+        if (A_STAGE >= 11) {
         lv_obj_t *fpanel = mk_box(root, 10, 224, 220, 48, A_PANEL, 10);
         lv_obj_set_style_border_width(fpanel, 1, 0);
         lv_obj_set_style_border_color(fpanel, lv_color_hex(A_BORDER), 0);
@@ -432,7 +436,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     }
 
     if (part != 2) {
-        if (a_stage >= 7) {
+        if (A_STAGE >= 7) {
         const char *brand = portrait_brand_text();
         if (brand != NULL) {
             lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_SMALL, A_INK,
@@ -447,7 +451,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
                              "USB");
         }
         }
-        if (a_stage >= 8) {
+        if (A_STAGE >= 8) {
         a_layer = mk_label(root, 16, 74, 110, FONT_BIG, A_TEXT,
                            LV_TEXT_ALIGN_LEFT, "BASE");
         a_wpm = mk_label(root, 120, 74, 70, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
