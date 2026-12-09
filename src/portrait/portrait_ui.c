@@ -53,15 +53,11 @@ LV_FONT_DECLARE(lv_font_montserrat_28);
 static lv_obj_t *mk_box(lv_obj_t *parent, int x, int y, int w, int h, uint32_t color,
                         int radius) {
     lv_obj_t *o = lv_obj_create(parent);
-    /* Keep the theme style and neutralise it explicitly instead of calling
-     * lv_obj_remove_style_all(): with ~40 objects the all-reset path created a
-     * huge number of local style properties and the UI never stayed alive. */
+    /* Lean creation: lv_obj_create's theme style already has no padding,
+     * border, outline or shadow. Only set what we actually need, so each
+     * object carries three local style properties instead of eight. */
     lv_obj_set_pos(o, x, y);
     lv_obj_set_size(o, w, h);
-    lv_obj_set_style_pad_all(o, 0, 0);
-    lv_obj_set_style_border_width(o, 0, 0);
-    lv_obj_set_style_outline_width(o, 0, 0);
-    lv_obj_set_style_shadow_width(o, 0, 0);
     lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
     lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(o, radius, 0);
