@@ -269,14 +269,13 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME) && !DIAG_NO_SET_RESOLUTION
-    /* The display driver may have cached 280x240 capabilities before the
-     * orientation was changed back to NORMAL. Force the LVGL display to the
-     * native portrait resolution before any widget is created, otherwise
-     * flushes of the 280px-tall layout can overrun the panel window. */
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+    /* Keep the panel in the module's landscape orientation and let LVGL do the
+     * 90 degree rotation. Overriding the module's disp_set_orientation() was
+     * fighting the driver and is gone. */
     lv_display_t *disp = lv_display_get_default();
     if (disp != NULL) {
-        lv_display_set_resolution(disp, 240, 280);
+        lv_display_set_rotation(disp, LV_DISPLAY_ROTATION_90);
     }
 #endif
 
