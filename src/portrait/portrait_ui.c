@@ -233,12 +233,25 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 #define A_ACTIVE_FG A_GOLD
 #endif
 
-static lv_obj_t *a_out, *a_layer, *a_wpm, *a_badge, *a_rune;
+static lv_obj_t *a_out, *a_layer, *a_wpm, *a_badge, *a_rune, *a_beat;
 static lv_obj_t *a_bt_icon, *a_bt_tile[5], *a_bt_label[5];
 static uint8_t a_bt_icon_state;
 static lv_obj_t *a_num[2];
 static lv_obj_t *a_seg[2][8];
 static struct mod_widgets a_mods;
+
+/* Diagnostic heartbeat: proves the UI is still being serviced. */
+static void a_beat_cb(lv_timer_t *t) {
+    ARG_UNUSED(t);
+    if (a_beat == NULL) {
+        return;
+    }
+    if (lv_obj_has_flag(a_beat, LV_OBJ_FLAG_HIDDEN)) {
+        lv_obj_clear_flag(a_beat, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_add_flag(a_beat, LV_OBJ_FLAG_HIDDEN);
+    }
+}
 
 static lv_point_precise_t a_rune_pts[] = {{7, 6}, {13, 14}, {10, 17}, {10, 3}, {13, 7}, {7, 14}};
 
@@ -363,6 +376,10 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
             a_bt_label[i] = mk_label(a_bt_tile[i], 0, 5, 24, FONT_TINY, A_TEXT,
                                      LV_TEXT_ALIGN_CENTER, "0");
         }
+
+        /* Diagnostic heartbeat: blinks once a second while the UI thread runs. */
+        a_beat = mk_box(root, 226, 53, 6, 6, A_GOLD, LV_RADIUS_CIRCLE);
+        lv_timer_create(a_beat_cb, 500, NULL);
 
         a_card(root, 0, 146, part != 2);
         a_card(root, 1, 184, part != 2);
