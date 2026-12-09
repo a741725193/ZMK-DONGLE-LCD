@@ -22,8 +22,15 @@
     chosen {
         zephyr,led-strip = &battery_rgb;
         zmk,kscan = &mock_kscan;
-        /* Second CDC ACM port used only by the PC HUD host app. */
-        zmk,hud-uart = &hud_uart;
+        /*
+         * The PC HUD link used to add a second CDC ACM port here. It is not
+         * needed for ZMK Studio, and an unused second COM port makes the
+         * Studio port impossible to tell apart in Chrome's port picker.
+         * The HUD workstream should add its own overlay/snippet with
+         *     chosen { zmk,hud-uart = &hud_uart; };
+         *     &zephyr_udc0 { hud_uart: hud_uart { compatible = "zephyr,cdc-acm-uart"; }; };
+         * together with -DCONFIG_ZMK_HUD_LINK=y.
+         */
     };
 
     /*
@@ -66,13 +73,7 @@
 };
 
 /*
- * PC HUD link. The Studio snippet already adds one CDC ACM instance; Zephyr's
- * CDC ACM driver supports multiple instances and allocates endpoints
- * automatically. This port carries HELLO/state frames only.
+ * The PC HUD CDC ACM port is intentionally not instantiated here: the dongle
+ * build only needs the Studio port from the studio-rpc-usb-uart snippet. See
+ * the note in the /chosen block above for how the HUD line re-adds it.
  */
-&zephyr_udc0 {
-    hud_uart: hud_uart {
-        compatible = "zephyr,cdc-acm-uart";
-        label = "ZMK HUD";
-    };
-};
