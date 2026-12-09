@@ -296,6 +296,22 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
+    if (level == 14 || level == 15) {
+        /* 14 = mk_box()'s exact sequence, 15 = the same without
+         * lv_obj_remove_style_all(). Isolates that one call. */
+        lv_obj_t *probe = lv_obj_create(screen);
+        lv_obj_set_pos(probe, 0, 0);
+        lv_obj_set_size(probe, 240, 280);
+        if (level == 14) {
+            lv_obj_remove_style_all(probe);
+            lv_obj_set_style_radius(probe, 0, 0);
+            lv_obj_remove_flag(probe, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+        }
+        lv_obj_set_style_bg_color(probe, lv_color_hex(0x2C2F24), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(probe, LV_OPA_COVER, LV_PART_MAIN);
+        return;
+    }
+
     if (full_ui) {
         if (stage >= 6) {
             portrait_ui_set_stage(stage);
