@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <zephyr/kernel.h>
+#include <zephyr/init.h>
 #include <zephyr/sys/util.h>
 
 #include <zmk/display.h>
@@ -52,11 +53,6 @@ struct theme_state {
     uint8_t ble_configured_mask;
     bool caps_lock;
 };
-
-/* Diagnostic: 1 = skip lv_display_set_resolution (bisecting a boot hang). */
-#define DIAG_NO_SET_RESOLUTION 0
-/* Diagnostic: 1 = never register the ZMK display listener. */
-#define DIAG_NO_LISTENER 1
 
 static uint8_t battery_level[2];
 static bool battery_connected[2];
@@ -192,17 +188,7 @@ ZMK_SUBSCRIPTION(theme_listener, zmk_hid_indicators_changed);
 ZMK_SUBSCRIPTION(theme_listener, zmk_wpm_state_changed);
 #endif
 
-/*
- * Delay the first live read by a few display frames. Reading USB/BLE/HID
- * state from zmk_display_status_screen() was the common factor in the early
- * bring-up failures; doing it from the LVGL thread shortly after boot is safe
- * and still gives the user live layer/battery/WPM data without pressing a key.
- */
-static void first_refresh_cb(lv_timer_t *timer) {
-    lv_timer_delete(timer);
-    live_reads_allowed = true;
-    theme_listener_init();
-}
+/* The live state listener is started from display_takeover_cb(). */
 
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG) || \
     IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG_BOTTOM)
@@ -257,27 +243,38 @@ static void portrait_diag_bottom(lv_obj_t *screen) {
 #endif
 
 /*
- * ZMK asks the display layer for zmk_display_status_screen(). This strong
- * definition is linked from the app, ahead of the Prospector module's own
- * status screen object. The build target still passes
- * -Wl,--allow-multiple-definition because the shield's screen object remains
- * in its static library.
+ * Do NOT replace zmk_display_status_screen(): the Prospector module's screen
+ * function also initialises module state, and replacing it made the firmware
+ * fault about a second after boot (keys and Studio died with it).
+ *
+ * Instead let the module build its screen, then take it over from the LVGL
+ * thread: hide its children and build our UI on top of the same screen.
  */
-lv_obj_t *zmk_display_status_screen(void) {
-    lv_obj_t *screen = lv_obj_create(NULL);
-    lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+static void display_takeover_cb(lv_timer_t *timer) {
+    lv_timer_delete(timer);
+
+    lv_obj_t *screen = lv_screen_active();
+    if (screen == NULL) {
+        return;
+    }
 
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
     /* Keep the panel in the module's landscape orientation and let LVGL do the
-     * 90 degree rotation. Overriding the module's disp_set_orientation() was
-     * fighting the driver and is gone. */
+     * rotation for the portrait layout. */
     lv_display_t *disp = lv_display_get_default();
     if (disp != NULL) {
         lv_display_set_rotation(disp, LV_DISPLAY_ROTATION_90);
     }
 #endif
+
+    uint32_t children = lv_obj_get_child_count(screen);
+    for (uint32_t i = 0; i < children; i++) {
+        lv_obj_add_flag(lv_obj_get_child(screen, i), LV_OBJ_FLAG_HIDDEN);
+    }
+
+    lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_DIAG_BOTTOM)
     portrait_diag_bottom(screen);
@@ -288,11 +285,15 @@ lv_obj_t *zmk_display_status_screen(void) {
 #else
     industrial_lite_create(screen);
 #endif
+
     theme_ready = true;
-
-#if !DIAG_NO_LISTENER
-    lv_timer_create(first_refresh_cb, FIRST_REFRESH_MS, NULL);
-#endif
-
-    return screen;
+    live_reads_allowed = true;
+    theme_listener_init();
 }
+
+static int display_takeover_init(void) {
+    lv_timer_create(display_takeover_cb, FIRST_REFRESH_MS, NULL);
+    return 0;
+}
+
+SYS_INIT(display_takeover_init, APPLICATION, 90);
