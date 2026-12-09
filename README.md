@@ -406,7 +406,7 @@ WPM 64   S C A G CAPS
 
 ### 注意
 
-`hud_uart` 节点目前写在 `dongle-lcd.overlay` 里，所以其他 dongle 构建也会多枚举一个 CDC 口，只是不发 HELLO、不会被上位机连接。如果希望非 HUD 构建完全不出现这个口，可以把该节点拆到单独的 HUD overlay/snippet 中。
+`hud_uart` 节点已从 `dongle-lcd.overlay` 移除：非 HUD 构建只枚举 Studio 那一个 CDC 口，Chrome 里不会再选错。要用 PC Monitor 时，在你自己的 HUD overlay/snippet 里加回该节点，并把 `zmk,hud-uart` 写进 `chosen`，同时打开 `CONFIG_ZMK_HUD_LINK=y`（否则 `hud_link.c` 会编译报错提示缺少 chosen）。
 
 ### 资源
 
