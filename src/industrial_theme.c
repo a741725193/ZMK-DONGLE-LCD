@@ -296,6 +296,29 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
+    if (level == 34 || level == 35) {
+        /* 3 plain objects: root + bar + square.
+         * 34 = square nested in root, 35 = square as a sibling on the screen. */
+        lv_obj_t *root = lv_obj_create(screen);
+        lv_obj_set_pos(root, 0, 0);
+        lv_obj_set_size(root, 240, 280);
+        lv_obj_set_style_bg_color(root, lv_color_hex(0x2C2F24), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(root, LV_OPA_COVER, LV_PART_MAIN);
+
+        lv_obj_t *bar = lv_obj_create(root);
+        lv_obj_set_pos(bar, 0, 0);
+        lv_obj_set_size(bar, 240, 50);
+        lv_obj_set_style_bg_color(bar, lv_color_hex(0xFFCA13), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, LV_PART_MAIN);
+
+        lv_obj_t *sq = lv_obj_create(level == 34 ? root : screen);
+        lv_obj_set_pos(sq, 14, 12);
+        lv_obj_set_size(sq, 26, 26);
+        lv_obj_set_style_bg_color(sq, lv_color_hex(0x24261C), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(sq, LV_OPA_COVER, LV_PART_MAIN);
+        return;
+    }
+
     if (level == 14 || level == 15) {
         /* 14 = mk_box()'s exact sequence, 15 = the same without
          * lv_obj_remove_style_all(). Isolates that one call. */
