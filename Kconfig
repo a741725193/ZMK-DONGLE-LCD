@@ -103,7 +103,7 @@ config ZMK_DONGLE_LCD_PORTRAIT_STYLE
 
 config ZMK_DONGLE_LCD_DIAG_LEVEL
     int "Screen takeover diagnostic level"
-    range 0 20
+    range 0 40
     default 0
     depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
     help
