@@ -54,7 +54,7 @@ struct theme_state {
 };
 
 /* Diagnostic: 1 = skip lv_display_set_resolution (bisecting a boot hang). */
-#define DIAG_NO_SET_RESOLUTION 1
+#define DIAG_NO_SET_RESOLUTION 0
 /* Diagnostic: 1 = never register the ZMK display listener. */
 #define DIAG_NO_LISTENER 1
 

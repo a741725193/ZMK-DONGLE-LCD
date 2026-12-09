@@ -13,7 +13,7 @@
 #include <zephyr/drivers/display.h>
 
 /* Diagnostic: 1 = keep the module's ROTATED_270 orientation. */
-#define DIAG_NO_ORIENTATION 1
+#define DIAG_NO_ORIENTATION 0
 
 int disp_set_orientation(void) {
     const struct device *display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
