@@ -250,7 +250,7 @@ static struct mod_widgets a_mods;
 /* Diagnostic staging: build only the first N parts of the A layout. */
 #if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 20 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 25
 #define A_STAGE (CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL - 14)
-#elif CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 26 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 31
+#elif CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 26 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 32
 #define A_STAGE CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL
 #else
 #define A_STAGE 99
@@ -379,6 +379,9 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         if (A_STAGE >= 26) {
         a_eye(root, 14);
         a_eye(root, 46);
+        }
+        if (A_STAGE == 32) {
+        mk_box(root, 14, 12, 26, 26, A_INK, 0);
         }
         if (A_STAGE >= 27) {
         a_badge = mk_box(root, 182, 10, 46, 28, A_GOLD, 4);
