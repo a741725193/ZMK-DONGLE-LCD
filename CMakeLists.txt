@@ -16,22 +16,13 @@ endif()
 # replaces only the status-screen component. The renderer is compiled into the
 # app so its strong zmk_display_status_screen() can override the module's
 # screen object at link time.
-if(CONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME OR CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
-  target_sources(app PRIVATE src/industrial_theme.c)
+if(CONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME)
+  target_sources(app PRIVATE
+    src/industrial_theme.c
+    src/themes/industrial/industrial_lite.c
+  )
   target_include_directories(app PRIVATE
     src/themes
     src/themes/industrial
   )
-endif()
-
-if(CONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME)
-  target_sources(app PRIVATE src/themes/industrial/industrial_lite.c)
-endif()
-
-if(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
-  target_sources(app PRIVATE
-    src/portrait/portrait_ui.c
-    src/portrait/portrait_orientation.c
-  )
-  target_include_directories(app PRIVATE src/portrait)
 endif()
