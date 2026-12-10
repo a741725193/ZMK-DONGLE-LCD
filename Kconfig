@@ -103,13 +103,18 @@ config ZMK_DONGLE_LCD_PORTRAIT_STYLE
 
 
 config ZMK_DONGLE_LCD_STATE_MODE
-    int "State read bisect (0 = everything, 1 = nothing, 2 = endpoint only)"
-    range 0 2
+    int "State read bisect (0 all, 1 none, 2 endpoint, 3 +keymap, 4 +bonds, 5 +caps/wpm)"
+    range 0 5
     default 0
     depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
     help
-      1 stops theme_get_state() from calling any ZMK API at all; 2 keeps only
-      the USB/BLE endpoint reads and drops keymap, HID, WPM and bond scanning.
+      Diagnostic split of theme_get_state():
+        1 = call no ZMK API at all
+        2 = USB/BLE endpoint state only
+        3 = 2 + keymap layer and explicit modifiers
+        4 = 2 + BLE bond scan
+        5 = 2 + caps-lock indicator and WPM
+        0 = everything
 
 config ZMK_DONGLE_LCD_SELFTEST
     int "A layout self test (0 off, 1 = WPM label, 2 = layer label)"

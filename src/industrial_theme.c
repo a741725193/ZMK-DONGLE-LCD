@@ -111,13 +111,13 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
     state.profile = active_profile;
 
     if (!initializing) {
-#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE != 2
+#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 0 || CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 3
         state.layer = (uint8_t)zmk_keymap_highest_layer_active();
         state.modifiers = (uint8_t)zmk_hid_get_explicit_mods();
 #endif
         state.usb_connected = zmk_usb_is_powered();
         state.ble_connected = zmk_ble_profile_is_connected(active_profile);
-#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 0
+#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 0 || CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 4
 #if IS_ENABLED(CONFIG_ZMK_BLE)
         uint8_t mask = 0;
         for (int i = 0; i < ZMK_BLE_PROFILE_COUNT && i < 8; i++) {
@@ -127,6 +127,8 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
         }
         state.ble_configured_mask = mask;
 #endif
+#endif
+#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 0 || CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 5
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
         state.caps_lock =
             (zmk_hid_indicators_get_current_profile() & HID_INDICATOR_CAPS_LOCK) != 0;
