@@ -50,13 +50,7 @@ LV_FONT_DECLARE(lv_font_montserrat_28);
  * render time, and so does the module's DINishCondensed_SemiBold_20. The
  * module's FG faces are the only safe ones here. */
 LV_FONT_DECLARE(FG_Medium_20);
-LV_FONT_DECLARE(FG_Medium_26);
-#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 75
-#define MOD_FONT (&FG_Medium_26)
-#else
 #define MOD_FONT (&FG_Medium_20)
-#endif
-#define MOD_LABEL_CLIP 0
 
 /* ------------------------------------------------------------------ */
 /* common helpers                                                     */
@@ -104,19 +98,7 @@ static lv_obj_t *mod_label(lv_obj_t *parent, int w, int h, uint32_t fg, const ch
     if (ly < 0) {
         ly = 0;
     }
-#if MOD_LABEL_CLIP
-    lv_obj_t *o = lv_label_create(parent);
-    lv_obj_set_pos(o, 0, ly);
-    lv_obj_set_width(o, w);
-    lv_obj_set_style_text_font(o, MOD_FONT, 0);
-    lv_obj_set_style_text_color(o, lv_color_hex(fg), 0);
-    lv_obj_set_style_text_align(o, LV_TEXT_ALIGN_CENTER, 0);
-    lv_label_set_long_mode(o, LV_LABEL_LONG_CLIP);
-    lv_label_set_text(o, txt);
-    return o;
-#else
     return mk_label(parent, 0, ly, w, MOD_FONT, fg, LV_TEXT_ALIGN_CENTER, txt);
-#endif
 }
 
 static lv_obj_t *mk_label_simple(lv_obj_t *parent, int x, int y, const lv_font_t *font,
@@ -251,13 +233,6 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 /* ================================================================== */
 #if STYLE == 0
 
-/* Diagnostic switch: 1 = minimal A update path (bisecting a boot hang). */
-#define A_DIAG_MINIMAL 0
-/* Diagnostic switch: 1 = no heartbeat timer at all. */
-#define A_DIAG_NO_BEAT 1
-/* Diagnostic switch: 1 = skip the custom lv_draw_line icon. */
-#define A_DIAG_NO_ICON_DRAW 1
-
 #define A_BODY 0x2C2F24
 #define A_INK 0x24261C
 #define A_GOLD 0xFFCA13
@@ -280,69 +255,24 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 #define A_ACTIVE_FG A_GOLD
 #endif
 
-static lv_obj_t *a_out, *a_layer, *a_wpm, *a_badge, *a_rune, *a_beat;
+static lv_obj_t *a_out, *a_layer, *a_wpm, *a_badge, *a_rune;
 static lv_obj_t *a_bt_icon, *a_bt_tile[5], *a_bt_label[5];
 static uint8_t a_bt_icon_state;
 static lv_obj_t *a_num[2];
 static lv_obj_t *a_seg[2][8];
 static struct mod_widgets a_mods;
 
-#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 48
-#define A_SKIP_RUNE 1
-#else
-#define A_SKIP_RUNE 0
-#endif
-#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 49
-#define A_SKIP_CARDS 1
-#else
-#define A_SKIP_CARDS 0
-#endif
-#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 68
-#define A_SKIP_FOOTER 1
-#else
-#define A_SKIP_FOOTER 0
-#endif
-#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 69
-#define A_SKIP_BRAND 1
-#else
-#define A_SKIP_BRAND 0
-#endif
-/* Footer bisect: 70 = panel only, 71 = panel + key tiles, 72/99 = full. */
-#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 70
-#define A_FOOTER_STAGE 0
-#elif CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 71
-#define A_FOOTER_STAGE 1
-#else
-#define A_FOOTER_STAGE 2
-#endif
-
-/* Diagnostic staging: build only the first N parts of the A layout. */
-#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 20 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 25
-#define A_STAGE (CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL - 14)
-#elif CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 26 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 32
-#define A_STAGE CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL
-#else
 #define A_STAGE 99
-#endif
-void portrait_ui_set_stage(int stage) { (void)stage; }
-
-/* Diagnostic heartbeat: proves the UI is still being serviced. */
-#if !A_DIAG_NO_BEAT
-static void a_beat_cb(lv_timer_t *t) {
-    ARG_UNUSED(t);
-    if (a_beat == NULL) {
-        return;
-    }
-    static uint8_t n;
-    n = (uint8_t)((n + 1) % 10);
-    lv_label_set_text_fmt(a_beat, "%d", n);
-}
-#endif
 
 static lv_point_precise_t a_rune_pts[] = {{7, 6}, {13, 14}, {10, 17}, {10, 3}, {13, 7}, {7, 14}};
 
+/* The bluetooth rune is drawn with lv_draw_line and stays optional. */
+#ifndef A_BT_ICON
+#define A_BT_ICON IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_A_BT_ICON)
+#endif
+
 static void a_bt_icon_draw(lv_event_t *e) {
-#if defined(A_DIAG_NO_ICON_DRAW) && A_DIAG_NO_ICON_DRAW
+#if !A_BT_ICON
     ARG_UNUSED(e);
     return;
 #endif
@@ -457,7 +387,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         lv_obj_set_style_border_width(a_badge, 2, 0);
         lv_obj_set_style_border_color(a_badge, lv_color_hex(A_INK), 0);
         }
-        if (A_STAGE >= 28 && !A_SKIP_RUNE) {
+        if (A_STAGE >= 28) {
         a_rune = lv_line_create(a_badge);
         lv_obj_set_pos(a_rune, 13, 4);
         lv_obj_set_size(a_rune, 20, 20);
@@ -486,31 +416,23 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         }
         }
 
-        /* Diagnostic heartbeat: a counter that advances while the UI runs. */
-#if !A_DIAG_NO_BEAT
-        a_beat = mk_label(root, 220, 54, 16, A_TINY, A_GOLD, LV_TEXT_ALIGN_CENTER, "0");
-        lv_timer_create(a_beat_cb, 250, NULL);
-#endif
-
-        if (A_STAGE >= 10 && !A_SKIP_CARDS) {
+        if (A_STAGE >= 10) {
         a_card(root, 0, 146, part != 2);
         a_card(root, 1, 184, part != 2);
         }
 
-        if (A_STAGE >= 11 && !A_SKIP_FOOTER) {
+        if (A_STAGE >= 11) {
         lv_obj_t *fpanel = mk_box(root, 10, 224, 220, 48, A_PANEL, 10);
         lv_obj_set_style_border_width(fpanel, 1, 0);
         lv_obj_set_style_border_color(fpanel, lv_color_hex(A_BORDER), 0);
 
-        if (A_FOOTER_STAGE >= 1) {
-            if (part == 2) {
-                for (int i = 0; i < 5; i++) {
-                    mk_box(root, 14 + i * 43, 229, 39, 38, A_GOLD, 6);
-                }
-            } else {
-                mods_create(&a_mods, root, 14, 229, 212, 38, 2, 6, A_ACTIVE_BG, A_ACTIVE_FG,
-                            A_GOLD, A_INK, 0xD9A80F, 1, false, A_FOOTER_STAGE >= 2);
+        if (part == 2) {
+            for (int i = 0; i < 5; i++) {
+                mk_box(root, 14 + i * 43, 229, 39, 38, A_GOLD, 6);
             }
+        } else {
+            mods_create(&a_mods, root, 14, 229, 212, 38, 2, 6, A_ACTIVE_BG, A_ACTIVE_FG,
+                        A_GOLD, A_INK, 0xD9A80F, 1, false, true);
         }
         }
     } else {
@@ -518,7 +440,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     }
 
     if (part != 2) {
-        if (A_STAGE >= 30 && !A_SKIP_BRAND) {
+        if (A_STAGE >= 30) {
         const char *brand = portrait_brand_text();
         if (brand != NULL) {
             lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_SMALL, A_INK,
@@ -546,21 +468,9 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 }
 
 static void update_style(const struct portrait_state *s) {
-#if defined(A_DIAG_MINIMAL) && A_DIAG_MINIMAL
-    /* Diagnostic level 2: no LVGL access from the ZMK event thread at all. */
-    if (A_DIAG_MINIMAL >= 2) {
-        ARG_UNUSED(s);
-        return;
-    }
-#endif
     set_layer(a_layer, s->layer_name, 110);
     lv_label_set_text_fmt(a_wpm, "%u", s->wpm);
     lv_obj_set_style_text_font(a_wpm, FONT_SMALL, 0);
-
-#if defined(A_DIAG_MINIMAL) && A_DIAG_MINIMAL
-    /* Diagnostic: skip badge / BLE row / battery / mods to bisect the hang. */
-    return;
-#endif
 
     bool ble_out = !s->usb && s->ble;
     if (a_out != NULL) {

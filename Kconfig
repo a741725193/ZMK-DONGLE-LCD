@@ -1,4 +1,4 @@
-config ZMK_BATTERY_RGB
+﻿config ZMK_BATTERY_RGB
     bool "Battery / connection indicator on a WS2812 strip"
     select LED_STRIP
     select WS2812_STRIP
@@ -101,19 +101,14 @@ config ZMK_DONGLE_LCD_PORTRAIT_STYLE
         0 = A Industrial, 1 = B Solar, 2 = C Mint Gauge,
         3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal.
 
-config ZMK_DONGLE_LCD_DIAG_LEVEL
-    int "Screen takeover diagnostic level"
-    range 0 100
-    default 0
+config ZMK_DONGLE_LCD_A_BT_ICON
+    bool "Draw the bluetooth rune in the A header"
+    default n
     depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
     help
-      Step-by-step takeover of the module's status screen:
-        0 = leave the module screen alone (baseline)
-        1 = add one label on top
-        2 = 1 + hide module children + black background
-        3 = 2 + LVGL rotation 90 (portrait)
-        4 = 3 + full A portrait UI
-        5 = 2 + full A portrait UI without rotation
+      Draws the small rune next to the BLE profile tiles with lv_draw_line.
+      Kept optional because custom draw callbacks were suspected in an earlier
+      boot fault; the A layout works without it.
 
 config ZMK_DONGLE_LCD_PORTRAIT_180
     bool "Flip the portrait panel 180 degrees"

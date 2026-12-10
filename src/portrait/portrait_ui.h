@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT
+﻿/* SPDX-License-Identifier: MIT
  *
  * Portrait 240x280 UI for the dongle LCD.
  *
@@ -29,8 +29,6 @@ struct portrait_state {
 lv_obj_t *portrait_ui_create(lv_obj_t *parent);
 void portrait_ui_update(const struct portrait_state *s);
 
-/* Diagnostic: build only the first N parts of the A layout (99 = all). */
-void portrait_ui_set_stage(int stage);
 
 /* "custom brand > keyboard name > nothing" */
 const char *portrait_brand_text(void);
