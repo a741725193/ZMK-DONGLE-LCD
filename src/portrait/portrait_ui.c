@@ -121,6 +121,13 @@ const char *portrait_brand_text(void) {
     return NULL;
 }
 
+/* lv_label_set_text_fmt() runs LVGL's own vsnprintf, which faults on this
+ * build; format with libc and hand LVGL a plain string instead. */
+static void set_uint_label(lv_obj_t *lbl, unsigned v) {
+    char buf[8];
+    snprintf(buf, sizeof(buf), "%u", v);
+    lv_label_set_text(lbl, buf);
+}
 static void set_fit_font(lv_obj_t *lbl, const char *txt, const lv_font_t *big,
                          const lv_font_t *small, int max_w) {
     lv_point_t sz;
@@ -403,7 +410,7 @@ static void update_style(const struct portrait_state *s) {
     set_layer(a_layer, s->layer_name, 110);
 #endif
 #if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 2
-    lv_label_set_text_fmt(a_wpm, "%u", s->wpm);
+    set_uint_label(a_wpm, s->wpm);
     lv_obj_set_style_text_font(a_wpm, FONT_SMALL, 0);
 #endif
 
@@ -432,7 +439,9 @@ static void update_style(const struct portrait_state *s) {
             bool current = (s->profile == i);
             bool live = current && s->ble;
 
-            lv_label_set_text_fmt(a_bt_label[i], "%d", i + 1);
+            char ch_buf[4];
+            snprintf(ch_buf, sizeof(ch_buf), "%d", i + 1);
+            lv_label_set_text(a_bt_label[i], ch_buf);
             lv_obj_set_style_bg_color(a_bt_tile[i],
                                       lv_color_hex(current ? (live ? A_GOLD : A_BORDER) : A_BODY),
                                       0);
@@ -515,7 +524,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 
 static void update_style(const struct portrait_state *s) {
     set_layer(b_layer, s->layer_name, 232);
-    lv_label_set_text_fmt(b_wpm, "%u", s->wpm);
+    set_uint_label(b_wpm, s->wpm);
     lv_obj_set_style_text_font(b_wpm, (s->wpm >= 100) ? FONT_MED : FONT_NUM, 0);
     lv_label_set_text(b_out, transport_text(s));
 
@@ -631,7 +640,7 @@ static void c_bar(lv_obj_t *fill, int level, bool valid) {
 
 static void update_style(const struct portrait_state *s) {
     set_layer(c_layer, s->layer_name, 140);
-    lv_label_set_text_fmt(c_wpm, "%u", s->wpm);
+    set_uint_label(c_wpm, s->wpm);
     lv_obj_set_style_text_font(c_wpm, (s->wpm >= 100) ? FONT_MED : FONT_NUM, 0);
     lv_label_set_text(c_out, transport_text(s));
 
@@ -695,7 +704,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 
 static void update_style(const struct portrait_state *s) {
     set_layer(d_layer, s->layer_name, 188);
-    lv_label_set_text_fmt(d_wpm, "%u", s->wpm);
+    set_uint_label(d_wpm, s->wpm);
     lv_obj_set_style_text_font(d_wpm, (s->wpm >= 100) ? FONT_MED : FONT_NUM, 0);
     lv_label_set_text(d_out, transport_text(s));
     char buf[8];
@@ -765,7 +774,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 
 static void update_style(const struct portrait_state *s) {
     set_layer(e_layer, s->layer_name, 188);
-    lv_label_set_text_fmt(e_wpm, "%u", s->wpm);
+    set_uint_label(e_wpm, s->wpm);
     lv_obj_set_style_text_font(e_wpm, (s->wpm >= 100) ? FONT_MED : FONT_NUM, 0);
     lv_label_set_text(e_out, transport_text(s));
     char buf[8];
@@ -829,7 +838,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 
 static void update_style(const struct portrait_state *s) {
     set_layer(f_layer, s->layer_name, 232);
-    lv_label_set_text_fmt(f_wpm, "%u", s->wpm);
+    set_uint_label(f_wpm, s->wpm);
     lv_obj_set_style_text_font(f_wpm, (s->wpm >= 100) ? FONT_MED : FONT_NUM, 0);
     lv_label_set_text(f_out, transport_text(s));
     char buf[8];
