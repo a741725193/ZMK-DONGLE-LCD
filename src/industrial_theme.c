@@ -8,7 +8,8 @@
  * artwork were removed after they crashed this target at first draw.
  */
 #include <lvgl.h>
-#include <fonts.h>
+LV_FONT_DECLARE(FG_Medium_20);
+LV_FONT_DECLARE(DINish_Medium_24);
 #include <stdio.h>
 #include <string.h>
 #include <zephyr/kernel.h>
