@@ -344,10 +344,28 @@ static void a_bat_update(lv_obj_t *seg[8], lv_obj_t *num, uint8_t level, bool va
     }
 }
 
+#if CONFIG_ZMK_DONGLE_LCD_SELFTEST > 0
+/* Pure LVGL self test: rotates a digit on a label every 500 ms with no ZMK
+ * state involved, to tell a broken LVGL text update from a broken state
+ * reader. 1 = WPM label, 2 = layer label. */
+static void a_selftest_cb(lv_timer_t *t) {
+    ARG_UNUSED(t);
+    static uint8_t n;
+    n = (uint8_t)((n + 1) % 10);
+    char buf[2];
+    buf[0] = (char)('0' + n);
+    buf[1] = '\0';
+#if CONFIG_ZMK_DONGLE_LCD_SELFTEST == 1
+    lv_label_set_text(a_wpm, buf);
+#else
+    lv_label_set_text(a_layer, buf);
+#endif
+}
+#endif
+
 static lv_obj_t *create_style(lv_obj_t *parent) {
     lv_obj_t *root = mk_box(parent, 0, 0, 240, 280, A_BODY, 0);
     const int part = CONFIG_ZMK_DONGLE_LCD_PORTRAIT_PART;
-
     if (part != 1) {
         if (A_STAGE >= 7) {
         mk_box(root, 0, 0, 240, 50, A_GOLD, 0);
@@ -439,6 +457,9 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         mk_label(root, 188, 84, 50, A_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
         }
     }
+#if CONFIG_ZMK_DONGLE_LCD_SELFTEST > 0
+    lv_timer_create(a_selftest_cb, 500, NULL);
+#endif
     return root;
 }
 

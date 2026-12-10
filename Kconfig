@@ -102,6 +102,16 @@ config ZMK_DONGLE_LCD_PORTRAIT_STYLE
         3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal.
 
 
+config ZMK_DONGLE_LCD_SELFTEST
+    int "A layout self test (0 off, 1 = WPM label, 2 = layer label)"
+    range 0 2
+    default 0
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Rotates a digit on one label every 500 ms from an LVGL timer, with no
+      ZMK state involved, to separate a broken text update from a broken
+      state reader.
+
 config ZMK_DONGLE_LCD_UPDATE_STAGE
     int "A layout update bisect stage (7 = everything)"
     range 0 7
