@@ -28,6 +28,7 @@
 #include <zmk/events/split_central_status_changed.h>
 #include <zmk/events/ble_active_profile_changed.h>
 #include <zmk/events/endpoint_changed.h>
+#include <zmk/endpoints.h>
 #include <zmk/events/wpm_state_changed.h>
 #include <zmk/events/hid_indicators_changed.h>
 #include <dt-bindings/zmk/hid_indicators.h>
@@ -56,15 +57,19 @@ struct theme_state {
 
 static uint8_t battery_level[2];
 static bool battery_connected[2];
-static uint8_t active_profile;
 static bool theme_ready;
-static bool live_reads_allowed;
 
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
-/* State published by the ZMK event thread, rendered by the LVGL timer. */
-static struct portrait_state pending_state;
-static char pending_layer_name[32];
-static volatile bool pending_valid;
+/* Everything below is refreshed from event payloads only, the same way the
+ * Prospector module's own widgets work. No ZMK state API is polled: polling
+ * them (zmk_ble_profile_is_open, zmk_wpm_get_state, ...) on every event is what
+ * made this screen fault. */
+static uint8_t cached_profile;
+static uint8_t cached_wpm;
+static uint8_t cached_caps;
+static bool cached_usb;
+static bool cached_ble;
+static uint32_t cached_layer_mask;
 #endif
 
 static uint8_t clamp_profile(int index) {
@@ -74,18 +79,18 @@ static uint8_t clamp_profile(int index) {
     return (uint8_t)index;
 }
 
-static struct theme_state theme_get_state(const zmk_event_t *eh) {
-#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 1
-    /* Diagnostic: never touch a ZMK API. */
-    ARG_UNUSED(eh);
-    struct theme_state blank = {0};
-    return blank;
-#else
-    bool initializing = (eh == NULL) && !live_reads_allowed;
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+/* Called once, after the layout exists. Mirrors what the module's widgets do
+ * in their init functions. */
+static void theme_prime_cache(void) {
+    struct zmk_endpoint_instance selected = zmk_endpoint_get_selected();
+    cached_usb = (selected.transport == ZMK_TRANSPORT_USB);
+    cached_ble = (selected.transport == ZMK_TRANSPORT_BLE);
+    cached_profile = clamp_profile(zmk_ble_active_profile_index());
+}
+#endif
 
-    /* ZMK's as_<event>() helpers dereference the event pointer without a NULL
-     * check, so only parse events when we actually have one. The first update
-     * after the screen takeover passes NULL and used to hard-fault here. */
+static struct theme_state theme_get_state(const zmk_event_t *eh) {
     if (eh != NULL) {
         const struct zmk_peripheral_battery_state_changed *battery =
             as_zmk_peripheral_battery_state_changed(eh);
@@ -100,45 +105,51 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
             battery_connected[split->slot] = split->connected;
         }
 
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
         const struct zmk_ble_active_profile_changed *profile =
             as_zmk_ble_active_profile_changed(eh);
         if (profile != NULL) {
-            active_profile = clamp_profile(profile->index);
+            cached_profile = clamp_profile(profile->index);
         }
+
+        const struct zmk_endpoint_changed *endpoint = as_zmk_endpoint_changed(eh);
+        if (endpoint != NULL) {
+            cached_usb = (endpoint->endpoint.transport == ZMK_TRANSPORT_USB);
+            cached_ble = (endpoint->endpoint.transport == ZMK_TRANSPORT_BLE);
+        }
+
+        const struct zmk_wpm_state_changed *wpm = as_zmk_wpm_state_changed(eh);
+        if (wpm != NULL) {
+            cached_wpm = (wpm->state > 0 && wpm->state < 256) ? (uint8_t)wpm->state : 0;
+        }
+
+        const struct zmk_hid_indicators_changed *ind = as_zmk_hid_indicators_changed(eh);
+        if (ind != NULL) {
+            cached_caps = (ind->indicators & HID_INDICATOR_CAPS_LOCK) ? 1 : 0;
+        }
+
+        const struct zmk_layer_state_changed *layer = as_zmk_layer_state_changed(eh);
+        if (layer != NULL && layer->layer < 32) {
+            if (layer->state) {
+                cached_layer_mask |= (uint32_t)1u << layer->layer;
+            } else {
+                cached_layer_mask &= ~((uint32_t)1u << layer->layer);
+            }
+        }
+#endif
     }
 
     struct theme_state state = {0};
-    state.profile = active_profile;
+    state.layer = (uint8_t)zmk_keymap_highest_layer_active();
+    state.modifiers = (uint8_t)zmk_hid_get_explicit_mods();
 
-    if (!initializing) {
-#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 0 || CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 3
-        state.layer = (uint8_t)zmk_keymap_highest_layer_active();
-        state.modifiers = (uint8_t)zmk_hid_get_explicit_mods();
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+    state.profile = cached_profile;
+    state.wpm = cached_wpm;
+    state.caps_lock = cached_caps != 0;
+    state.usb_connected = cached_usb;
+    state.ble_connected = cached_ble;
 #endif
-        state.usb_connected = zmk_usb_is_powered();
-        state.ble_connected = zmk_ble_profile_is_connected(active_profile);
-#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 0 || CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 4
-#if IS_ENABLED(CONFIG_ZMK_BLE)
-        uint8_t mask = 0;
-        for (int i = 0; i < ZMK_BLE_PROFILE_COUNT && i < 8; i++) {
-            if (!zmk_ble_profile_is_open((uint8_t)i)) {
-                mask |= (uint8_t)(1u << i);
-            }
-        }
-        state.ble_configured_mask = mask;
-#endif
-#endif
-#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 0 || CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 5
-#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
-        state.caps_lock =
-            (zmk_hid_indicators_get_current_profile() & HID_INDICATOR_CAPS_LOCK) != 0;
-#endif
-#if IS_ENABLED(CONFIG_ZMK_WPM)
-        int wpm = zmk_wpm_get_state();
-        state.wpm = (wpm > 0 && wpm < 256) ? (uint8_t)wpm : 0;
-#endif
-#endif
-    }
 
     for (int i = 0; i < (int)ARRAY_SIZE(battery_level); i++) {
         state.battery_level[i] = battery_level[i];
@@ -147,7 +158,6 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
     }
 
     return state;
-#endif /* CONFIG_ZMK_DONGLE_LCD_STATE_MODE != 1 */
 }
 
 static void theme_update(struct theme_state state) {
@@ -201,28 +211,23 @@ static void theme_update(struct theme_state state) {
     }
 
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
-    /* This runs on the ZMK event thread. LVGL is built with LV_USE_OS=0 here,
-     * so touching the widget tree from this thread races the display thread
-     * and hard-faults. Publish the state and let the LVGL timer render it. */
-    size_t i = 0;
-    for (; layer_name[i] != '\0' && i + 1 < sizeof(pending_layer_name); i++) {
-        pending_layer_name[i] = layer_name[i];
-    }
-    pending_layer_name[i] = '\0';
-
-    pending_state.layer_name = pending_layer_name;
-    pending_state.bat_l = state.battery_level[0];
-    pending_state.bat_r = state.battery_level[1];
-    pending_state.l_valid = state.battery_valid[0];
-    pending_state.r_valid = state.battery_valid[1];
-    pending_state.wpm = state.wpm;
-    pending_state.mods = state.modifiers;
-    pending_state.usb = state.usb_connected;
-    pending_state.ble = state.ble_connected;
-    pending_state.caps = state.caps_lock;
-    pending_state.profile = state.profile;
-    pending_state.ble_configured_mask = state.ble_configured_mask;
-    pending_valid = true;
+    /* The Prospector module updates its widgets straight from the event
+     * thread, so do the same here; the layout only touches changed widgets. */
+    struct portrait_state ps = {
+        .layer_name = layer_name,
+        .bat_l = state.battery_level[0],
+        .bat_r = state.battery_level[1],
+        .l_valid = state.battery_valid[0],
+        .r_valid = state.battery_valid[1],
+        .wpm = state.wpm,
+        .mods = state.modifiers,
+        .usb = state.usb_connected,
+        .ble = state.ble_connected,
+        .caps = state.caps_lock,
+        .profile = state.profile,
+        .ble_configured_mask = state.ble_configured_mask,
+    };
+    portrait_ui_update(&ps);
 #else
     industrial_lite_update(state.layer, layer_name, state.battery_level[0],
                            state.battery_valid[0], state.battery_level[1],
@@ -262,18 +267,6 @@ ZMK_SUBSCRIPTION(theme_listener, zmk_wpm_state_changed);
  * draw. Only Montserrat 20 and the module's FG faces are safe, so the A
  * layout only ever selects those.
  */
-#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
-/* Renders the published state from the LVGL thread. */
-static void theme_apply_cb(lv_timer_t *timer) {
-    ARG_UNUSED(timer);
-    if (!pending_valid) {
-        return;
-    }
-    pending_valid = false;
-    portrait_ui_update(&pending_state);
-}
-#endif
-
 static void display_takeover_cb(lv_timer_t *timer) {
     lv_timer_delete(timer);
 
@@ -294,14 +287,13 @@ static void display_takeover_cb(lv_timer_t *timer) {
 
     /* Start feeding the widget tree. theme_update() ignores everything until
      * theme_ready is set, which used to leave the whole UI frozen on its
-     * placeholder values (layer "BASE", batteries "--", BLE row static).
-     * Updates are rendered by a timer on the LVGL thread, never from the ZMK
-     * event thread. */
+     * placeholder values (layer "BASE", batteries "--", BLE row static). */
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_LIVE_UPDATE)
-    live_reads_allowed = true;
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+    theme_prime_cache();
+#endif
     theme_ready = true;
     theme_update(theme_get_state(NULL));
-    lv_timer_create(theme_apply_cb, 60, NULL);
 #endif
 }
 
