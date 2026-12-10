@@ -19,9 +19,5 @@ int disp_set_orientation(void) {
     if (!device_is_ready(display)) {
         return -EIO;
     }
-#if defined(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_180)
-    return display_set_orientation(display, DISPLAY_ORIENTATION_ROTATED_180);
-#else
     return display_set_orientation(display, DISPLAY_ORIENTATION_NORMAL);
-#endif
 }

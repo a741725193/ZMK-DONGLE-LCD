@@ -343,7 +343,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         for (int i = 0; i < 5; i++) {
             a_bt_tile[i] = mk_box(root, 50 + i * 32, 114, 24, 24, A_BODY, 4);
             a_bt_label[i] = mk_label(a_bt_tile[i], 0, 5, 24, A_TINY, A_TEXT,
-                                     LV_TEXT_ALIGN_CENTER, "0");
+                                     LV_TEXT_ALIGN_CENTER, "1");
         }
         }
 
@@ -421,21 +421,25 @@ static void update_style(const struct portrait_state *s) {
 
     if (a_bt_tile[0] != NULL) {
         for (int i = 0; i < 5; i++) {
-            bool configured = ((s->ble_configured_mask >> i) & 1u) != 0;
+            bool bonded = ((s->ble_configured_mask >> i) & 1u) != 0;
             bool current = (s->profile == i);
-            lv_label_set_text_fmt(a_bt_label[i], "%d", i);
+            bool live = current && s->ble;
+
+            lv_label_set_text_fmt(a_bt_label[i], "%d", i + 1);
             lv_obj_set_style_bg_color(a_bt_tile[i],
-                                      lv_color_hex(current ? A_GOLD : A_BODY), 0);
+                                      lv_color_hex(current ? (live ? A_GOLD : A_BORDER) : A_BODY),
+                                      0);
             lv_obj_set_style_bg_opa(a_bt_tile[i], LV_OPA_COVER, 0);
-            lv_obj_set_style_text_color(a_bt_label[i],
-                                        lv_color_hex(current ? A_INK : A_TEXT), 0);
-            lv_obj_set_style_border_width(a_bt_tile[i], configured ? 1 : 0, 0);
-            lv_obj_set_style_border_color(a_bt_tile[i], lv_color_hex(A_TEXT), 0);
+            lv_obj_set_style_text_color(
+                a_bt_label[i],
+                lv_color_hex(current ? (live ? A_INK : A_TEXT) : (bonded ? A_TEXT : A_MUTED)), 0);
+            lv_obj_set_style_border_width(a_bt_tile[i], bonded && !current ? 1 : 0, 0);
+            lv_obj_set_style_border_color(a_bt_tile[i], lv_color_hex(A_BORDER), 0);
         }
-        bool current_configured = ((s->ble_configured_mask >> s->profile) & 1u) != 0;
+        bool current_bonded = ((s->ble_configured_mask >> s->profile) & 1u) != 0;
         lv_obj_set_style_bg_color(
             a_bt_dot,
-            lv_color_hex(!current_configured ? A_BORDER : (s->ble ? A_GREEN : A_AMBER)), 0);
+            lv_color_hex(!current_bonded ? A_BORDER : (s->ble ? A_GREEN : A_AMBER)), 0);
     }
 
     a_bat_update(a_seg[0], a_num[0], s->bat_l, s->l_valid);

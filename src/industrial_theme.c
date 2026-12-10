@@ -220,6 +220,13 @@ static void display_takeover_cb(lv_timer_t *timer) {
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
     portrait_ui_create(screen);
+
+    /* Start feeding the widget tree. theme_update() ignores everything until
+     * theme_ready is set, which used to leave the whole UI frozen on its
+     * placeholder values (layer "BASE", batteries "--", BLE row static). */
+    live_reads_allowed = true;
+    theme_ready = true;
+    theme_update(theme_get_state(NULL));
 }
 
 static int display_takeover_init(void) {

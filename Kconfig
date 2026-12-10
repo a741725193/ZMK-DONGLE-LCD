@@ -102,14 +102,6 @@ config ZMK_DONGLE_LCD_PORTRAIT_STYLE
         3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal.
 
 
-config ZMK_DONGLE_LCD_PORTRAIT_180
-    bool "Flip the portrait panel 180 degrees"
-    default n
-    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
-    help
-      Use DISPLAY_ORIENTATION_ROTATED_180 instead of NORMAL. Enable this if the
-      portrait image appears upside down in the enclosure.
-
 config ZMK_DONGLE_LCD_PORTRAIT_DIAG_BOTTOM
     bool "Portrait bottom-strip diagnostic screen"
     default n
