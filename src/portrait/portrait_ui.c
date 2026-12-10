@@ -263,6 +263,10 @@ static struct mod_widgets a_mods;
 
 #define A_STAGE 99
 
+/* Six-point rune drawn in the header badge with lv_line (plain line objects
+ * are safe; only lv_draw_line callbacks faulted). */
+static lv_point_precise_t a_rune_pts[] = {{7, 6}, {13, 14}, {10, 17}, {10, 3}, {13, 7}, {7, 14}};
+
 static void a_eye(lv_obj_t *p, int x) {
     lv_obj_t *rim = mk_box(p, x, 12, 26, 26, A_INK, 6);
     lv_obj_t *iris = mk_box(rim, 4, 4, 18, 18, A_GOLD, LV_RADIUS_CIRCLE);
