@@ -224,9 +224,11 @@ static void display_takeover_cb(lv_timer_t *timer) {
     /* Start feeding the widget tree. theme_update() ignores everything until
      * theme_ready is set, which used to leave the whole UI frozen on its
      * placeholder values (layer "BASE", batteries "--", BLE row static). */
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_LIVE_UPDATE)
     live_reads_allowed = true;
     theme_ready = true;
     theme_update(theme_get_state(NULL));
+#endif
 }
 
 static int display_takeover_init(void) {

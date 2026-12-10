@@ -102,6 +102,14 @@ config ZMK_DONGLE_LCD_PORTRAIT_STYLE
         3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal.
 
 
+config ZMK_DONGLE_LCD_LIVE_UPDATE
+    bool "Feed the A layout from live ZMK state"
+    default y
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Turns on the widget updates (layer name, WPM, battery cards, BLE
+      channel row). Off leaves the layout on its placeholder values.
+
 config ZMK_DONGLE_LCD_PORTRAIT_DIAG_BOTTOM
     bool "Portrait bottom-strip diagnostic screen"
     default n
