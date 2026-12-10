@@ -46,14 +46,16 @@ LV_FONT_DECLARE(lv_font_montserrat_28);
 #endif
 #define FONT_TINY (&lv_font_montserrat_12)
 
-/* The LVGL built-in faces below 20px (and generated fonts) fault on this
- * build; the module's own condensed face is safe and narrow enough for the
- * 39px modifier keys. */
+/* The LVGL built-in faces below 20px (and the generated fonts) fault at
+ * render time, and so does the module's DINishCondensed_SemiBold_20. The
+ * module's FG faces are the only safe ones here. */
 LV_FONT_DECLARE(FG_Medium_20);
-/* DINishCondensed_SemiBold_20 also faults at render time (as do all the
- * built-in faces below 20px), so the module's FG_Medium_20 is the only face
- * that is safe here. It is wide, hence the three-letter key names below. */
+LV_FONT_DECLARE(FG_Medium_26);
+#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 75
+#define MOD_FONT (&FG_Medium_26)
+#else
 #define MOD_FONT (&FG_Medium_20)
+#endif
 #define MOD_LABEL_CLIP 0
 
 /* ------------------------------------------------------------------ */
@@ -96,11 +98,15 @@ static lv_obj_t *mk_label(lv_obj_t *parent, int x, int y, int w, const lv_font_t
     return o;
 }
 
-/* Modifier-row label; the LONG_DOT variant is bisected out at level 73. */
+/* Modifier-row label; vertically centred on the face's own line height. */
 static lv_obj_t *mod_label(lv_obj_t *parent, int w, int h, uint32_t fg, const char *txt) {
+    int ly = (h - MOD_FONT->line_height) / 2;
+    if (ly < 0) {
+        ly = 0;
+    }
 #if MOD_LABEL_CLIP
     lv_obj_t *o = lv_label_create(parent);
-    lv_obj_set_pos(o, 0, (h - 20) / 2);
+    lv_obj_set_pos(o, 0, ly);
     lv_obj_set_width(o, w);
     lv_obj_set_style_text_font(o, MOD_FONT, 0);
     lv_obj_set_style_text_color(o, lv_color_hex(fg), 0);
@@ -109,7 +115,7 @@ static lv_obj_t *mod_label(lv_obj_t *parent, int w, int h, uint32_t fg, const ch
     lv_label_set_text(o, txt);
     return o;
 #else
-    return mk_label(parent, 0, (h - 20) / 2, w, MOD_FONT, fg, LV_TEXT_ALIGN_CENTER, txt);
+    return mk_label(parent, 0, ly, w, MOD_FONT, fg, LV_TEXT_ALIGN_CENTER, txt);
 #endif
 }
 
@@ -192,7 +198,7 @@ struct mod_widgets {
     bool off_transparent;
 };
 
-static const char *MOD_NAMES[5] = {"WIN", "ALT", "CTL", "SFT", "CAP"};
+static const char *MOD_NAMES[5] = {"W", "A", "C", "S", "L"};
 
 static void mods_create(struct mod_widgets *m, lv_obj_t *parent, int x, int y, int total_w,
                         int h, int gap, int radius, uint32_t on_bg, uint32_t on_fg,
