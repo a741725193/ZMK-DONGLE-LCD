@@ -177,7 +177,7 @@ static const char *MOD_NAMES[5] = {"WIN", "ALT", "CTRL", "SHIFT", "CAPS"};
 static void mods_create(struct mod_widgets *m, lv_obj_t *parent, int x, int y, int total_w,
                         int h, int gap, int radius, uint32_t on_bg, uint32_t on_fg,
                         uint32_t off_bg, uint32_t off_fg, uint32_t border, int bw,
-                        bool off_transparent) {
+                        bool off_transparent, bool with_labels) {
     int kw = (total_w - gap * 4) / 5;
     for (int i = 0; i < 5; i++) {
         lv_obj_t *k = mk_box(parent, x + i * (kw + gap), y, kw, h, off_bg, radius);
@@ -189,8 +189,10 @@ static void mods_create(struct mod_widgets *m, lv_obj_t *parent, int x, int y, i
             lv_obj_set_style_bg_opa(k, LV_OPA_TRANSP, 0);
         }
         m->key[i] = k;
-        m->label[i] = mk_label(k, 0, (h - 20) / 2, kw, MOD_FONT, off_fg,
-                               LV_TEXT_ALIGN_CENTER, MOD_NAMES[i]);
+        m->label[i] = with_labels
+                          ? mk_label(k, 0, (h - 20) / 2, kw, MOD_FONT, off_fg,
+                                     LV_TEXT_ALIGN_CENTER, MOD_NAMES[i])
+                          : NULL;
     }
     m->on_bg = on_bg;
     m->on_fg = on_fg;
@@ -210,7 +212,10 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
                                 on[i] ? LV_OPA_COVER
                                       : (m->off_transparent ? LV_OPA_TRANSP : LV_OPA_COVER),
                                 0);
-        lv_obj_set_style_text_color(m->label[i], lv_color_hex(on[i] ? m->on_fg : m->off_fg), 0);
+        if (m->label[i] != NULL) {
+            lv_obj_set_style_text_color(m->label[i], lv_color_hex(on[i] ? m->on_fg : m->off_fg),
+                                        0);
+        }
         if (m->border_w > 0) {
             lv_obj_set_style_border_color(m->key[i],
                                           lv_color_hex(on[i] ? m->on_bg : m->border), 0);
@@ -278,6 +283,14 @@ static struct mod_widgets a_mods;
 #define A_SKIP_BRAND 1
 #else
 #define A_SKIP_BRAND 0
+#endif
+/* Footer bisect: 70 = panel only, 71 = panel + key tiles, 72/99 = full. */
+#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 70
+#define A_FOOTER_STAGE 0
+#elif CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 71
+#define A_FOOTER_STAGE 1
+#else
+#define A_FOOTER_STAGE 2
 #endif
 
 /* Diagnostic staging: build only the first N parts of the A layout. */
@@ -466,13 +479,15 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         lv_obj_set_style_border_width(fpanel, 1, 0);
         lv_obj_set_style_border_color(fpanel, lv_color_hex(A_BORDER), 0);
 
-        if (part == 2) {
-            for (int i = 0; i < 5; i++) {
-                mk_box(root, 14 + i * 43, 229, 39, 38, A_GOLD, 6);
+        if (A_FOOTER_STAGE >= 1) {
+            if (part == 2) {
+                for (int i = 0; i < 5; i++) {
+                    mk_box(root, 14 + i * 43, 229, 39, 38, A_GOLD, 6);
+                }
+            } else {
+                mods_create(&a_mods, root, 14, 229, 212, 38, 4, 6, A_ACTIVE_BG, A_ACTIVE_FG,
+                            A_GOLD, A_INK, 0xD9A80F, 1, false, A_FOOTER_STAGE >= 2);
             }
-        } else {
-            mods_create(&a_mods, root, 14, 229, 212, 38, 4, 6, A_ACTIVE_BG, A_ACTIVE_FG,
-                        A_GOLD, A_INK, 0xD9A80F, 1, false);
         }
         }
     } else {
@@ -613,7 +628,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     b_fill[1] = mk_box(t1, 0, 0, 208, 10, B_R, 0);
 
     mods_create(&b_mods, root, 16, 238, 208, 34, 4, 5, B_INK, B_BG1, B_SOFT, B_INK, B_LINE,
-                1, true);
+                1, true, true);
     return root;
 }
 
@@ -719,7 +734,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
             }
         } else {
             mods_create(&c_mods, root, 27, 232, 186, 30, 9, 15, C_INK, C_BG, C_LIGHT, C_INK,
-                        0, 0, false);
+                        0, 0, false, true);
         }
     }
     return root;
@@ -793,7 +808,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     mk_label(b1, 70, 30, 20, FONT_SMALL, D_INK, LV_TEXT_ALIGN_LEFT, "%");
 
     mods_create(&d_mods, root, 14, 250, 212, 34, 4, 5, D_INK, D_BG, D_TILE, D_INK, D_LINE,
-                1, true);
+                1, true, true);
     return root;
 }
 
@@ -863,7 +878,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     e_fill[1] = mk_box(t1, 0, 0, 86, 7, E_ORANGE, 0);
 
     mods_create(&e_mods, root, 14, 252, 212, 34, 4, 5, E_INK, E_BG, E_STRIP, E_INK, E_LINE,
-                1, true);
+                1, true, true);
     return root;
 }
 
@@ -927,7 +942,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     f_fill[1] = mk_box(t1, 0, 0, 100, 8, F_MAG, 0);
 
     mods_create(&f_mods, root, 14, 248, 212, 34, 4, 5, F_INK, F_BG, F_TRACK, F_INK, F_LINE,
-                1, true);
+                1, true, true);
     return root;
 }
 
