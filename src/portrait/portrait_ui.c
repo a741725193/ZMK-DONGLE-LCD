@@ -46,6 +46,13 @@ LV_FONT_DECLARE(lv_font_montserrat_28);
 #endif
 #define FONT_TINY (&lv_font_montserrat_12)
 
+/* The LVGL built-in faces below 20px (and generated fonts) fault on this
+ * build; the module's own condensed face is safe and narrow enough for the
+ * 39px modifier keys. */
+LV_FONT_DECLARE(DINishCondensed_SemiBold_20);
+LV_FONT_DECLARE(FG_Medium_20);
+#define MOD_FONT (&DINishCondensed_SemiBold_20)
+
 /* ------------------------------------------------------------------ */
 /* common helpers                                                     */
 /* ------------------------------------------------------------------ */
@@ -182,7 +189,7 @@ static void mods_create(struct mod_widgets *m, lv_obj_t *parent, int x, int y, i
             lv_obj_set_style_bg_opa(k, LV_OPA_TRANSP, 0);
         }
         m->key[i] = k;
-        m->label[i] = mk_label(k, 0, (h - 12) / 2, kw, &lv_font_montserrat_10, off_fg,
+        m->label[i] = mk_label(k, 0, (h - 20) / 2, kw, MOD_FONT, off_fg,
                                LV_TEXT_ALIGN_CENTER, MOD_NAMES[i]);
     }
     m->on_bg = on_bg;
