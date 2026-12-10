@@ -332,6 +332,24 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
+    if (level == 47) {
+        /* Full A UI plus a diagnostic readout of the LVGL heap and object
+         * count, drawn once so it can be read on the frozen screen. */
+        lv_obj_t *scr = lv_screen_active();
+        if (scr == NULL) {
+            return;
+        }
+        portrait_ui_create(scr);
+        lv_mem_monitor_t mon;
+        lv_mem_monitor(&mon);
+        lv_obj_t *lbl = lv_label_create(scr);
+        lv_label_set_text_fmt(lbl, "MEM %uK OBJ %u", (unsigned)(mon.free_size / 1024u),
+                              (unsigned)lv_obj_get_child_count(scr));
+        lv_obj_set_style_text_color(lbl, lv_color_hex(0xFF66FF), 0);
+        lv_obj_set_pos(lbl, 2, 262);
+        return;
+    }
+
     if (level == 45 || level == 46) {
         /* 45 = full A UI on the module screen WITHOUT hiding its children,
          * 46 = same with rotation. The opaque root just covers them. */
