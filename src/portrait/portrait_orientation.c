@@ -27,4 +27,10 @@ static int dongle_portrait_orientation_init(void) {
 #endif
 }
 
-SYS_INIT(dongle_portrait_orientation_init, APPLICATION, 90);
+/* Priority must sit between the module's rotate (APPLICATION, 60) and ZMK's
+ * own display init (APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY = 90):
+ * ZMK reads display_get_capabilities() once when it creates the LVGL display,
+ * and the driver swaps width/height for 90/270. Turning the panel back to
+ * NORMAL after that point leaves LVGL drawing 280x240 into a 240x280 panel,
+ * which shows up as a garbled screen. */
+SYS_INIT(dongle_portrait_orientation_init, APPLICATION, 80);
