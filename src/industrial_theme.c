@@ -333,9 +333,10 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
-    if (level >= 50 && level <= 53) {
-        /* Font/label stress: 50 = 20 labels Montserrat, 51 = 20 labels default,
-         * 52 = 5 labels Montserrat, 53 = 10 labels Montserrat. */
+    if (level >= 50 && level <= 55) {
+        /* Font/label stress: 50 = 20 labels Montserrat, 51 = 20 default,
+         * 52 = 5 Montserrat, 53 = 10 Montserrat, 54 = 20 Montserrat (big
+         * stacks), 55 = 20 default with white text so it is visible. */
         LV_FONT_DECLARE(lv_font_montserrat_20);
         LV_FONT_DECLARE(lv_font_montserrat_12);
         lv_obj_t *scr = lv_screen_active();
@@ -343,13 +344,16 @@ static void display_takeover_cb(lv_timer_t *timer) {
             return;
         }
         int count = (level == 52) ? 5 : (level == 53) ? 10 : 20;
-        bool use_font = (level != 51);
+        bool use_font = (level != 51 && level != 55);
         for (int i = 0; i < count; i++) {
             lv_obj_t *l = lv_label_create(scr);
             lv_label_set_text(l, "AB12");
             if (use_font) {
                 lv_obj_set_style_text_font(l, (i & 1) ? &lv_font_montserrat_12
                                                       : &lv_font_montserrat_20, 0);
+            }
+            if (level == 55) {
+                lv_obj_set_style_text_color(l, lv_color_hex(0xFFFFFF), 0);
             }
             lv_obj_set_pos(l, (i % 4) * 60, 10 + (i / 4) * 28);
         }
