@@ -404,8 +404,10 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 
         for (int i = 0; i < 5; i++) {
             a_bt_tile[i] = mk_box(root, 50 + i * 32, 114, 24, 24, A_BODY, 4);
+            char ch_init[4];
+            u_to_str(ch_init, (unsigned)(i + 1));
             a_bt_label[i] = mk_label(a_bt_tile[i], 0, 5, 24, A_TINY, A_TEXT,
-                                     LV_TEXT_ALIGN_CENTER, "1");
+                                     LV_TEXT_ALIGN_CENTER, ch_init);
         }
         }
 
@@ -463,69 +465,90 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     return root;
 }
 
+/* Only touch the widgets that actually changed. Re-setting label text on every
+ * event churns the LVGL heap and is what the Prospector module never does. */
 static void update_style(const struct portrait_state *s) {
-#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 1
-    set_layer(a_layer, s->layer_name, 110);
-#endif
-#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 2
-    set_uint_label(a_wpm, s->wpm);
-#endif
-#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 3
-    lv_obj_set_style_text_font(a_wpm, FONT_SMALL, 0);
-#endif
+    static char last_layer[32] = "\x01";
+    static int last_wpm = -1;
+    static int last_usb = -1, last_ble = -1;
+    static int last_profile = -1;
+    static int last_bat[2] = {-1, -1};
+    static int last_valid[2] = {-1, -1};
+    static int last_mods = -1;
+    static int last_caps = -1;
 
-#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 4
-    bool ble_out = !s->usb && s->ble;
-    if (a_out != NULL) {
-        if (ble_out) {
-            lv_obj_add_flag(a_out, LV_OBJ_FLAG_HIDDEN);
-            if (a_rune != NULL) {
-                lv_obj_clear_flag(a_rune, LV_OBJ_FLAG_HIDDEN);
+    if (s->layer_name != NULL && strcmp(last_layer, s->layer_name) != 0) {
+        size_t i = 0;
+        for (; s->layer_name[i] != '\0' && i + 1 < sizeof(last_layer); i++) {
+            last_layer[i] = s->layer_name[i];
+        }
+        last_layer[i] = '\0';
+        set_layer(a_layer, s->layer_name, 110);
+    }
+
+    if (last_wpm != (int)s->wpm) {
+        last_wpm = (int)s->wpm;
+        set_uint_label(a_wpm, s->wpm);
+    }
+
+    if (last_usb != (int)s->usb || last_ble != (int)s->ble) {
+        last_usb = (int)s->usb;
+        last_ble = (int)s->ble;
+        bool ble_out = !s->usb && s->ble;
+        if (a_out != NULL) {
+            if (ble_out) {
+                lv_obj_add_flag(a_out, LV_OBJ_FLAG_HIDDEN);
+                if (a_rune != NULL) {
+                    lv_obj_clear_flag(a_rune, LV_OBJ_FLAG_HIDDEN);
+                }
+            } else {
+                lv_obj_clear_flag(a_out, LV_OBJ_FLAG_HIDDEN);
+                if (a_rune != NULL) {
+                    lv_obj_add_flag(a_rune, LV_OBJ_FLAG_HIDDEN);
+                }
+                lv_label_set_text_static(a_out, s->usb ? "USB" : "OFF");
             }
-        } else {
-            lv_obj_clear_flag(a_out, LV_OBJ_FLAG_HIDDEN);
-            if (a_rune != NULL) {
-                lv_obj_add_flag(a_rune, LV_OBJ_FLAG_HIDDEN);
-            }
-            lv_label_set_text_static(a_out, s->usb ? "USB" : "OFF");
+        }
+        if (a_bt_tile[0] != NULL) {
+            lv_obj_set_style_bg_color(
+                a_bt_dot, lv_color_hex(s->ble ? A_GREEN : A_AMBER), 0);
         }
     }
-#endif
 
-#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 5
-    if (a_bt_tile[0] != NULL) {
-        for (int i = 0; i < 5; i++) {
-            bool bonded = ((s->ble_configured_mask >> i) & 1u) != 0;
-            bool current = (s->profile == i);
-            bool live = current && s->ble;
-
-            char ch_buf[4];
-            u_to_str(ch_buf, (unsigned)(i + 1));
-            lv_label_set_text(a_bt_label[i], ch_buf);
-            lv_obj_set_style_bg_color(a_bt_tile[i],
-                                      lv_color_hex(current ? (live ? A_GOLD : A_BORDER) : A_BODY),
-                                      0);
-            lv_obj_set_style_bg_opa(a_bt_tile[i], LV_OPA_COVER, 0);
-            lv_obj_set_style_text_color(
-                a_bt_label[i],
-                lv_color_hex(current ? (live ? A_INK : A_TEXT) : (bonded ? A_TEXT : A_MUTED)), 0);
-            lv_obj_set_style_border_width(a_bt_tile[i], bonded && !current ? 1 : 0, 0);
-            lv_obj_set_style_border_color(a_bt_tile[i], lv_color_hex(A_BORDER), 0);
+    if (last_profile != (int)s->profile) {
+        last_profile = (int)s->profile;
+        if (a_bt_tile[0] != NULL) {
+            for (int i = 0; i < 5; i++) {
+                bool current = (s->profile == i);
+                bool live = current && s->ble;
+                lv_obj_set_style_bg_color(
+                    a_bt_tile[i],
+                    lv_color_hex(current ? (live ? A_GOLD : A_BORDER) : A_BODY), 0);
+                lv_obj_set_style_bg_opa(a_bt_tile[i], LV_OPA_COVER, 0);
+                lv_obj_set_style_text_color(
+                    a_bt_label[i],
+                    lv_color_hex(current ? (live ? A_INK : A_TEXT) : A_MUTED), 0);
+                lv_obj_set_style_border_width(a_bt_tile[i], 0, 0);
+            }
         }
-        bool current_bonded = ((s->ble_configured_mask >> s->profile) & 1u) != 0;
-        lv_obj_set_style_bg_color(
-            a_bt_dot,
-            lv_color_hex(!current_bonded ? A_BORDER : (s->ble ? A_GREEN : A_AMBER)), 0);
     }
-#endif
 
-#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 6
-    a_bat_update(a_seg[0], a_num[0], s->bat_l, s->l_valid);
-    a_bat_update(a_seg[1], a_num[1], s->bat_r, s->r_valid);
-#endif
-#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 7
-    mods_update(&a_mods, s);
-#endif
+    if (last_bat[0] != (int)s->bat_l || last_valid[0] != (int)s->l_valid) {
+        last_bat[0] = (int)s->bat_l;
+        last_valid[0] = (int)s->l_valid;
+        a_bat_update(a_seg[0], a_num[0], s->bat_l, s->l_valid);
+    }
+    if (last_bat[1] != (int)s->bat_r || last_valid[1] != (int)s->r_valid) {
+        last_bat[1] = (int)s->bat_r;
+        last_valid[1] = (int)s->r_valid;
+        a_bat_update(a_seg[1], a_num[1], s->bat_r, s->r_valid);
+    }
+
+    if (last_mods != (int)s->mods || last_caps != (int)s->caps) {
+        last_mods = (int)s->mods;
+        last_caps = (int)s->caps;
+        mods_update(&a_mods, s);
+    }
 }
 
 /* ================================================================== */
