@@ -60,6 +60,13 @@ static uint8_t active_profile;
 static bool theme_ready;
 static bool live_reads_allowed;
 
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+/* State published by the ZMK event thread, rendered by the LVGL timer. */
+static struct portrait_state pending_state;
+static char pending_layer_name[32];
+static volatile bool pending_valid;
+#endif
+
 static uint8_t clamp_profile(int index) {
     if (index < 0 || index >= ZMK_BLE_PROFILE_COUNT) {
         return 0;
@@ -181,21 +188,28 @@ static void theme_update(struct theme_state state) {
     }
 
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
-    struct portrait_state ps = {
-        .layer_name = layer_name,
-        .bat_l = state.battery_level[0],
-        .bat_r = state.battery_level[1],
-        .l_valid = state.battery_valid[0],
-        .r_valid = state.battery_valid[1],
-        .wpm = state.wpm,
-        .mods = state.modifiers,
-        .usb = state.usb_connected,
-        .ble = state.ble_connected,
-        .caps = state.caps_lock,
-        .profile = state.profile,
-        .ble_configured_mask = state.ble_configured_mask,
-    };
-    portrait_ui_update(&ps);
+    /* This runs on the ZMK event thread. LVGL is built with LV_USE_OS=0 here,
+     * so touching the widget tree from this thread races the display thread
+     * and hard-faults. Publish the state and let the LVGL timer render it. */
+    size_t i = 0;
+    for (; layer_name[i] != '\0' && i + 1 < sizeof(pending_layer_name); i++) {
+        pending_layer_name[i] = layer_name[i];
+    }
+    pending_layer_name[i] = '\0';
+
+    pending_state.layer_name = pending_layer_name;
+    pending_state.bat_l = state.battery_level[0];
+    pending_state.bat_r = state.battery_level[1];
+    pending_state.l_valid = state.battery_valid[0];
+    pending_state.r_valid = state.battery_valid[1];
+    pending_state.wpm = state.wpm;
+    pending_state.mods = state.modifiers;
+    pending_state.usb = state.usb_connected;
+    pending_state.ble = state.ble_connected;
+    pending_state.caps = state.caps_lock;
+    pending_state.profile = state.profile;
+    pending_state.ble_configured_mask = state.ble_configured_mask;
+    pending_valid = true;
 #else
     industrial_lite_update(state.layer, layer_name, state.battery_level[0],
                            state.battery_valid[0], state.battery_level[1],
@@ -235,6 +249,18 @@ ZMK_SUBSCRIPTION(theme_listener, zmk_wpm_state_changed);
  * draw. Only Montserrat 20 and the module's FG faces are safe, so the A
  * layout only ever selects those.
  */
+#if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
+/* Renders the published state from the LVGL thread. */
+static void theme_apply_cb(lv_timer_t *timer) {
+    ARG_UNUSED(timer);
+    if (!pending_valid) {
+        return;
+    }
+    pending_valid = false;
+    portrait_ui_update(&pending_state);
+}
+#endif
+
 static void display_takeover_cb(lv_timer_t *timer) {
     lv_timer_delete(timer);
 
@@ -255,11 +281,14 @@ static void display_takeover_cb(lv_timer_t *timer) {
 
     /* Start feeding the widget tree. theme_update() ignores everything until
      * theme_ready is set, which used to leave the whole UI frozen on its
-     * placeholder values (layer "BASE", batteries "--", BLE row static). */
+     * placeholder values (layer "BASE", batteries "--", BLE row static).
+     * Updates are rendered by a timer on the LVGL thread, never from the ZMK
+     * event thread. */
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_LIVE_UPDATE)
     live_reads_allowed = true;
     theme_ready = true;
     theme_update(theme_get_state(NULL));
+    lv_timer_create(theme_apply_cb, 60, NULL);
 #endif
 }
 
