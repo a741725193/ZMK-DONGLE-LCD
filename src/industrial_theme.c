@@ -333,6 +333,23 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
+    if (level == 65) {
+        /* 20 labels with the generated 12px font (font_a12). */
+        LV_FONT_DECLARE(font_a12);
+        lv_obj_t *scr = lv_screen_active();
+        if (scr == NULL) {
+            return;
+        }
+        for (int i = 0; i < 20; i++) {
+            lv_obj_t *l = lv_label_create(scr);
+            lv_label_set_text(l, "AB12");
+            lv_obj_set_style_text_font(l, &font_a12, 0);
+            lv_obj_set_style_text_color(l, lv_color_hex(0xFFFFFF), 0);
+            lv_obj_set_pos(l, (i % 4) * 60, 10 + (i / 4) * 26);
+        }
+        return;
+    }
+
     if (level >= 62 && level <= 64) {
         /* 62 = one Montserrat 14, 63 = one Montserrat 16,
          * 64 = one Montserrat 20 (control). */
