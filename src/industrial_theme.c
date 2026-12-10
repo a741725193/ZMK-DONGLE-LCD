@@ -75,6 +75,12 @@ static uint8_t clamp_profile(int index) {
 }
 
 static struct theme_state theme_get_state(const zmk_event_t *eh) {
+#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 1
+    /* Diagnostic: never touch a ZMK API. */
+    ARG_UNUSED(eh);
+    struct theme_state blank = {0};
+    return blank;
+#else
     bool initializing = (eh == NULL) && !live_reads_allowed;
 
     /* ZMK's as_<event>() helpers dereference the event pointer without a NULL
@@ -105,10 +111,13 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
     state.profile = active_profile;
 
     if (!initializing) {
+#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE != 2
         state.layer = (uint8_t)zmk_keymap_highest_layer_active();
         state.modifiers = (uint8_t)zmk_hid_get_explicit_mods();
+#endif
         state.usb_connected = zmk_usb_is_powered();
         state.ble_connected = zmk_ble_profile_is_connected(active_profile);
+#if CONFIG_ZMK_DONGLE_LCD_STATE_MODE == 0
 #if IS_ENABLED(CONFIG_ZMK_BLE)
         uint8_t mask = 0;
         for (int i = 0; i < ZMK_BLE_PROFILE_COUNT && i < 8; i++) {
@@ -126,6 +135,7 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
         int wpm = zmk_wpm_get_state();
         state.wpm = (wpm > 0 && wpm < 256) ? (uint8_t)wpm : 0;
 #endif
+#endif
     }
 
     for (int i = 0; i < (int)ARRAY_SIZE(battery_level); i++) {
@@ -135,6 +145,7 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
     }
 
     return state;
+#endif /* CONFIG_ZMK_DONGLE_LCD_STATE_MODE != 1 */
 }
 
 static void theme_update(struct theme_state state) {
