@@ -121,13 +121,38 @@ const char *portrait_brand_text(void) {
     return NULL;
 }
 
-/* lv_label_set_text_fmt() runs LVGL's own vsnprintf, which faults on this
- * build; format with libc and hand LVGL a plain string instead. */
+/* This build enables PICOLIBC_DOUBLE_PRINTF_SCANF, and snprintf() plus
+ * lv_label_set_text_fmt() (which uses LVGL's own vsnprintf) both fault when
+ * called from the display thread. All number formatting here is therefore
+ * done by hand. */
+static void u_to_str(char *buf, unsigned v) {
+    char tmp[4];
+    int n = 0;
+    if (v >= 1000) {
+        v = 999;
+    }
+    if (v == 0) {
+        buf[0] = '0';
+        buf[1] = '\0';
+        return;
+    }
+    while (v > 0 && n < (int)sizeof(tmp)) {
+        tmp[n++] = (char)('0' + (int)(v % 10u));
+        v /= 10u;
+    }
+    int i = 0;
+    while (n > 0) {
+        buf[i++] = tmp[--n];
+    }
+    buf[i] = '\0';
+}
+
 static void set_uint_label(lv_obj_t *lbl, unsigned v) {
     char buf[8];
-    snprintf(buf, sizeof(buf), "%u", v);
+    u_to_str(buf, v);
     lv_label_set_text(lbl, buf);
 }
+
 static void set_fit_font(lv_obj_t *lbl, const char *txt, const lv_font_t *big,
                          const lv_font_t *small, int max_w) {
     lv_point_t sz;
@@ -156,18 +181,30 @@ static const char *transport_text(const struct portrait_state *s) {
 }
 
 static void battery_text(char *buf, size_t n, uint8_t level, bool valid) {
-    if (valid && level > 0 && level <= 100) {
-        snprintf(buf, n, "%u", (unsigned)level);
-    } else {
-        snprintf(buf, n, "--");
+    if (valid && level > 0 && level <= 100 && n >= 5) {
+        u_to_str(buf, (unsigned)level);
+    } else if (n >= 3) {
+        buf[0] = '-';
+        buf[1] = '-';
+        buf[2] = '\0';
     }
 }
 
 static void battery_pct(char *buf, size_t n, uint8_t level, bool valid) {
-    if (valid && level > 0 && level <= 100) {
-        snprintf(buf, n, "%u%%", (unsigned)level);
-    } else {
-        snprintf(buf, n, "--");
+    if (valid && level > 0 && level <= 100 && n >= 6) {
+        char num[5];
+        u_to_str(num, (unsigned)level);
+        size_t i = 0;
+        while (num[i] != '\0' && i + 2 < n) {
+            buf[i] = num[i];
+            i++;
+        }
+        buf[i++] = '%';
+        buf[i] = '\0';
+    } else if (n >= 3) {
+        buf[0] = '-';
+        buf[1] = '-';
+        buf[2] = '\0';
     }
 }
 
@@ -442,7 +479,7 @@ static void update_style(const struct portrait_state *s) {
             bool live = current && s->ble;
 
             char ch_buf[4];
-            snprintf(ch_buf, sizeof(ch_buf), "%d", i + 1);
+            u_to_str(ch_buf, (unsigned)(i + 1));
             lv_label_set_text(a_bt_label[i], ch_buf);
             lv_obj_set_style_bg_color(a_bt_tile[i],
                                       lv_color_hex(current ? (live ? A_GOLD : A_BORDER) : A_BODY),

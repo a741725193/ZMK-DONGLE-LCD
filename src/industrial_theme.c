@@ -146,9 +146,38 @@ static void theme_update(struct theme_state state) {
     const char *live_name =
         zmk_keymap_layer_name(zmk_keymap_layer_index_to_id(state.layer));
     if (live_name != NULL && live_name[0] != '\0') {
-        snprintf(layer_name, sizeof(layer_name), "%s", live_name);
+        size_t i = 0;
+        for (; live_name[i] != '\0' && i < sizeof(layer_name) - 1; i++) {
+            layer_name[i] = live_name[i];
+        }
+        layer_name[i] = '\0';
     } else {
-        snprintf(layer_name, sizeof(layer_name), "L%u", state.layer);
+        /* No snprintf on this build: the double-precision printf variant
+         * overflows the display thread stack. */
+        char num[5];
+        unsigned v = state.layer;
+        int n = 0;
+        if (v == 0) {
+            num[n++] = '0';
+        } else {
+            char rev[4];
+            int r = 0;
+            while (v > 0 && r < (int)sizeof(rev)) {
+                rev[r++] = (char)('0' + (int)(v % 10u));
+                v /= 10u;
+            }
+            while (r > 0) {
+                num[n++] = rev[--r];
+            }
+        }
+        num[n] = '\0';
+        layer_name[0] = 'L';
+        size_t i = 0;
+        while (num[i] != '\0' && i + 1 < sizeof(layer_name)) {
+            layer_name[i + 1] = num[i];
+            i++;
+        }
+        layer_name[i + 1] = '\0';
     }
 
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
