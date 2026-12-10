@@ -262,6 +262,16 @@ static struct mod_widgets a_mods;
 #else
 #define A_SKIP_CARDS 0
 #endif
+#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 68
+#define A_SKIP_FOOTER 1
+#else
+#define A_SKIP_FOOTER 0
+#endif
+#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 69
+#define A_SKIP_BRAND 1
+#else
+#define A_SKIP_BRAND 0
+#endif
 
 /* Diagnostic staging: build only the first N parts of the A layout. */
 #if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 20 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 25
@@ -444,7 +454,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         a_card(root, 1, 184, part != 2);
         }
 
-        if (A_STAGE >= 11) {
+        if (A_STAGE >= 11 && !A_SKIP_FOOTER) {
         lv_obj_t *fpanel = mk_box(root, 10, 224, 220, 48, A_PANEL, 10);
         lv_obj_set_style_border_width(fpanel, 1, 0);
         lv_obj_set_style_border_color(fpanel, lv_color_hex(A_BORDER), 0);
@@ -463,7 +473,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
     }
 
     if (part != 2) {
-        if (A_STAGE >= 30) {
+        if (A_STAGE >= 30 && !A_SKIP_BRAND) {
         const char *brand = portrait_brand_text();
         if (brand != NULL) {
             lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_SMALL, A_INK,

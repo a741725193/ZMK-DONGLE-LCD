@@ -282,7 +282,7 @@ static void display_takeover_cb(lv_timer_t *timer) {
     /* 5 = full UI without rotation, 12/13 = box probes, 20..25 = staged, no rotation. */
     const bool rotate = (level == 3 || level == 4 || (level >= 6 && level <= 11));
     const bool full_ui = (level >= 4 && level <= 11) || (level >= 20 && level <= 32) ||
-                         level == 48 || level == 49;
+                         level == 48 || level == 49 || level == 68 || level == 69;
     const int stage = (level >= 20 && level <= 25) ? (level - 14) : level;
 
     if (rotate) {
