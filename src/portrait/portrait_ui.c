@@ -256,83 +256,12 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 #endif
 
 static lv_obj_t *a_out, *a_layer, *a_wpm, *a_badge, *a_rune;
-static lv_obj_t *a_bt_icon, *a_bt_tile[5], *a_bt_label[5];
-static uint8_t a_bt_icon_state;
+static lv_obj_t *a_bt_dot, *a_bt_tile[5], *a_bt_label[5];
 static lv_obj_t *a_num[2];
 static lv_obj_t *a_seg[2][8];
 static struct mod_widgets a_mods;
 
 #define A_STAGE 99
-
-static lv_point_precise_t a_rune_pts[] = {{7, 6}, {13, 14}, {10, 17}, {10, 3}, {13, 7}, {7, 14}};
-
-/* The bluetooth rune is drawn with lv_draw_line and stays optional. */
-#ifndef A_BT_ICON
-#define A_BT_ICON IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_A_BT_ICON)
-#endif
-
-static void a_bt_icon_draw(lv_event_t *e) {
-#if !A_BT_ICON
-    ARG_UNUSED(e);
-    return;
-#endif
-    lv_layer_t *layer = lv_event_get_layer(e);
-    if (layer == NULL) {
-        return;
-    }
-    lv_obj_t *self = lv_event_get_target(e);
-    lv_area_t box;
-    lv_obj_get_coords(self, &box);
-    const int cx = (box.x1 + box.x2) / 2;
-    const int cy = (box.y1 + box.y2) / 2;
-
-    lv_draw_line_dsc_t d;
-    lv_draw_line_dsc_init(&d);
-    d.base.layer = layer;
-    d.base.obj = self;
-    d.base.part = LV_PART_MAIN;
-    d.color = lv_color_hex(A_TEXT);
-    d.width = 2;
-    d.opa = LV_OPA_COVER;
-
-    if (a_bt_icon_state == 1) {
-        d.p1 = (lv_point_precise_t){cx - 6, cy};
-        d.p2 = (lv_point_precise_t){cx - 1, cy + 5};
-        lv_draw_line(layer, &d);
-        d.p1 = (lv_point_precise_t){cx - 1, cy + 5};
-        d.p2 = (lv_point_precise_t){cx + 8, cy - 6};
-        lv_draw_line(layer, &d);
-    } else if (a_bt_icon_state == 2) {
-        d.p1 = (lv_point_precise_t){cx - 6, cy - 6};
-        d.p2 = (lv_point_precise_t){cx + 6, cy + 6};
-        lv_draw_line(layer, &d);
-        d.p1 = (lv_point_precise_t){cx + 6, cy - 6};
-        d.p2 = (lv_point_precise_t){cx - 6, cy + 6};
-        lv_draw_line(layer, &d);
-    } else {
-        /* Gear: a 16-sided ring plus eight teeth, all plain lines. */
-        static const int8_t ring[16][2] = {
-            {8, 0},   {7, 3},   {6, 6},   {3, 7},   {0, 8},   {-3, 7},  {-6, 6},  {-7, 3},
-            {-8, 0},  {-7, -3}, {-6, -6}, {-3, -7}, {0, -8},  {3, -7},  {6, -6},  {7, -3},
-        };
-        for (int i = 0; i < 16; i++) {
-            int j = (i + 1) % 16;
-            d.p1 = (lv_point_precise_t){cx + ring[i][0], cy + ring[i][1]};
-            d.p2 = (lv_point_precise_t){cx + ring[j][0], cy + ring[j][1]};
-            lv_draw_line(layer, &d);
-        }
-
-        static const int8_t teeth[8][4] = {
-            {0, -8, 0, -11},   {6, -6, 8, -8},   {8, 0, 11, 0},   {6, 6, 8, 8},
-            {0, 8, 0, 11},     {-6, 6, -8, 8},   {-8, 0, -11, 0}, {-6, -6, -8, -8},
-        };
-        for (int i = 0; i < 8; i++) {
-            d.p1 = (lv_point_precise_t){cx + teeth[i][0], cy + teeth[i][1]};
-            d.p2 = (lv_point_precise_t){cx + teeth[i][2], cy + teeth[i][3]};
-            lv_draw_line(layer, &d);
-        }
-    }
-}
 
 static void a_eye(lv_obj_t *p, int x) {
     lv_obj_t *rim = mk_box(p, x, 12, 26, 26, A_INK, 6);
@@ -405,9 +334,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         }
 
         if (A_STAGE >= 9) {
-        a_bt_icon = mk_box(root, 16, 114, 24, 24, A_BODY, 0);
-        lv_obj_set_style_bg_opa(a_bt_icon, LV_OPA_TRANSP, 0);
-        lv_obj_add_event_cb(a_bt_icon, a_bt_icon_draw, LV_EVENT_DRAW_MAIN, NULL);
+        a_bt_dot = mk_box(root, 20, 118, 16, 16, A_OFF, LV_RADIUS_CIRCLE);
 
         for (int i = 0; i < 5; i++) {
             a_bt_tile[i] = mk_box(root, 50 + i * 32, 114, 24, 24, A_BODY, 4);
@@ -502,8 +429,9 @@ static void update_style(const struct portrait_state *s) {
             lv_obj_set_style_border_color(a_bt_tile[i], lv_color_hex(A_TEXT), 0);
         }
         bool current_configured = ((s->ble_configured_mask >> s->profile) & 1u) != 0;
-        a_bt_icon_state = !current_configured ? 0 : (s->ble ? 1 : 2);
-        lv_obj_invalidate(a_bt_icon);
+        lv_obj_set_style_bg_color(
+            a_bt_dot,
+            lv_color_hex(!current_configured ? A_BORDER : (s->ble ? A_GREEN : A_AMBER)), 0);
     }
 
     a_bat_update(a_seg[0], a_num[0], s->bat_l, s->l_valid);
