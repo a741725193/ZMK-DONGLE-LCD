@@ -8,6 +8,7 @@
  * artwork were removed after they crashed this target at first draw.
  */
 #include <lvgl.h>
+#include <fonts.h>
 #include <stdio.h>
 #include <string.h>
 #include <zephyr/kernel.h>
@@ -330,6 +331,23 @@ static void display_takeover_cb(lv_timer_t *timer) {
         lv_obj_set_size(sq, 26, 26);
         lv_obj_set_style_bg_color(sq, lv_color_hex(0x24261C), LV_PART_MAIN);
         lv_obj_set_style_bg_opa(sq, LV_OPA_COVER, LV_PART_MAIN);
+        return;
+    }
+
+    if (level == 66 || level == 67) {
+        /* Module's own fonts: 66 = FG_Medium_20, 67 = DINish_Medium_24. */
+        lv_obj_t *scr = lv_screen_active();
+        if (scr == NULL) {
+            return;
+        }
+        const lv_font_t *f = (level == 66) ? &FG_Medium_20 : &DINish_Medium_24;
+        for (int i = 0; i < 20; i++) {
+            lv_obj_t *l = lv_label_create(scr);
+            lv_label_set_text(l, "AB12");
+            lv_obj_set_style_text_font(l, f, 0);
+            lv_obj_set_style_text_color(l, lv_color_hex(0xFFFFFF), 0);
+            lv_obj_set_pos(l, (i % 4) * 60, 10 + (i / 4) * 26);
+        }
         return;
     }
 
