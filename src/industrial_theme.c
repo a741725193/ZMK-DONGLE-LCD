@@ -279,7 +279,8 @@ static void display_takeover_cb(lv_timer_t *timer) {
     const bool hide_module = (level >= 2 && level != 45 && level != 46);
     /* 5 = full UI without rotation, 12/13 = box probes, 20..25 = staged, no rotation. */
     const bool rotate = (level == 3 || level == 4 || (level >= 6 && level <= 11));
-    const bool full_ui = (level >= 4 && level <= 11) || (level >= 20 && level <= 32);
+    const bool full_ui = (level >= 4 && level <= 11) || (level >= 20 && level <= 32) ||
+                         level == 48 || level == 49;
     const int stage = (level >= 20 && level <= 25) ? (level - 14) : level;
 
     if (rotate) {
@@ -329,6 +330,26 @@ static void display_takeover_cb(lv_timer_t *timer) {
         lv_obj_set_size(sq, 26, 26);
         lv_obj_set_style_bg_color(sq, lv_color_hex(0x24261C), LV_PART_MAIN);
         lv_obj_set_style_bg_opa(sq, LV_OPA_COVER, LV_PART_MAIN);
+        return;
+    }
+
+    if (level == 50 || level == 51) {
+        /* Font stress: 20 labels. 50 uses Montserrat 20/12, 51 the default. */
+        LV_FONT_DECLARE(lv_font_montserrat_20);
+        LV_FONT_DECLARE(lv_font_montserrat_12);
+        lv_obj_t *scr = lv_screen_active();
+        if (scr == NULL) {
+            return;
+        }
+        for (int i = 0; i < 20; i++) {
+            lv_obj_t *l = lv_label_create(scr);
+            lv_label_set_text(l, "AB12");
+            if (level == 50) {
+                lv_obj_set_style_text_font(l, (i & 1) ? &lv_font_montserrat_12
+                                                      : &lv_font_montserrat_20, 0);
+            }
+            lv_obj_set_pos(l, (i % 4) * 60, 10 + (i / 4) * 28);
+        }
         return;
     }
 
