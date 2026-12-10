@@ -102,6 +102,15 @@ config ZMK_DONGLE_LCD_PORTRAIT_STYLE
         3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal.
 
 
+config ZMK_DONGLE_LCD_UPDATE_STAGE
+    int "A layout update bisect stage (6 = everything)"
+    range 0 6
+    default 6
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Diagnostic: 1 = layer name, 2 = + WPM, 3 = + USB/BLE badge,
+      4 = + BLE channel row, 5 = + battery cards, 6 = + modifier row.
+
 config ZMK_DONGLE_LCD_LIVE_UPDATE
     bool "Feed the A layout from live ZMK state"
     default y

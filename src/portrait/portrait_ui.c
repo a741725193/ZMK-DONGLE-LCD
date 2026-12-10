@@ -399,10 +399,15 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 }
 
 static void update_style(const struct portrait_state *s) {
+#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 1
     set_layer(a_layer, s->layer_name, 110);
+#endif
+#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 2
     lv_label_set_text_fmt(a_wpm, "%u", s->wpm);
     lv_obj_set_style_text_font(a_wpm, FONT_SMALL, 0);
+#endif
 
+#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 3
     bool ble_out = !s->usb && s->ble;
     if (a_out != NULL) {
         if (ble_out) {
@@ -418,7 +423,9 @@ static void update_style(const struct portrait_state *s) {
             lv_label_set_text_static(a_out, s->usb ? "USB" : "OFF");
         }
     }
+#endif
 
+#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 4
     if (a_bt_tile[0] != NULL) {
         for (int i = 0; i < 5; i++) {
             bool bonded = ((s->ble_configured_mask >> i) & 1u) != 0;
@@ -441,10 +448,15 @@ static void update_style(const struct portrait_state *s) {
             a_bt_dot,
             lv_color_hex(!current_bonded ? A_BORDER : (s->ble ? A_GREEN : A_AMBER)), 0);
     }
+#endif
 
+#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 5
     a_bat_update(a_seg[0], a_num[0], s->bat_l, s->l_valid);
     a_bat_update(a_seg[1], a_num[1], s->bat_r, s->r_valid);
+#endif
+#if CONFIG_ZMK_DONGLE_LCD_UPDATE_STAGE >= 6
     mods_update(&a_mods, s);
+#endif
 }
 
 /* ================================================================== */
