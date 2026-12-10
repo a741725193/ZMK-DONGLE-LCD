@@ -16,6 +16,9 @@
 #include <zephyr/init.h>
 
 static int dongle_portrait_orientation_init(void) {
+#if defined(CONFIG_ZMK_DONGLE_LCD_SKIP_ORIENTATION)
+    return 0;
+#else
     const struct device *display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
     if (!device_is_ready(display)) {
         return -EIO;
@@ -24,6 +27,7 @@ static int dongle_portrait_orientation_init(void) {
     return display_set_orientation(display, DISPLAY_ORIENTATION_ROTATED_180);
 #else
     return display_set_orientation(display, DISPLAY_ORIENTATION_NORMAL);
+#endif
 #endif
 }
 

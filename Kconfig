@@ -101,6 +101,22 @@ config ZMK_DONGLE_LCD_PORTRAIT_STYLE
         0 = A Industrial, 1 = B Solar, 2 = C Mint Gauge,
         3 = D Coral Tiles, 4 = E Sky Strips, 5 = F Lime Signal.
 
+config ZMK_DONGLE_LCD_SKIP_ORIENTATION
+    bool "Leave the module's 280x240 landscape rotation in place"
+    default n
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Diagnostic: skip the boot-time re-orientation to the panel's native
+      240x280 so the landscape path can be compared.
+
+config ZMK_DONGLE_LCD_GEO_TEST
+    bool "Temporary geometry test: four coloured quadrants"
+    default n
+    depends on ZMK_DONGLE_LCD_PORTRAIT_THEME
+    help
+      Replaces the A layout with four quadrants sized from the LVGL display
+      resolution so the panel/canvas geometry can be checked without text.
+
 config ZMK_DONGLE_LCD_A_BT_ICON
     bool "Draw the bluetooth rune in the A header"
     default n
