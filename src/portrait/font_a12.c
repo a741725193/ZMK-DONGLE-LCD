@@ -1,4 +1,4 @@
-/*******************************************************************************
+﻿/*******************************************************************************
  * Size: 12 px
  * Bpp: 4
  * Opts: --font C:\Windows\Fonts\tahoma.ttf --size 12 --bpp 4 --format lvgl --range 0x20-0x7E -o src\portrait\font_a12.c
@@ -7,7 +7,7 @@
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
 #include "lvgl.h"
 #else
-#include "lvgl/lvgl.h"
+#include "lvgl.h"
 #endif
 
 #ifndef FONT_A12
