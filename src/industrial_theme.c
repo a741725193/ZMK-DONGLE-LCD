@@ -70,7 +70,10 @@ static uint8_t clamp_profile(int index) {
 static struct theme_state theme_get_state(const zmk_event_t *eh) {
     bool initializing = (eh == NULL) && !live_reads_allowed;
 
-    if (!initializing) {
+    /* ZMK's as_<event>() helpers dereference the event pointer without a NULL
+     * check, so only parse events when we actually have one. The first update
+     * after the screen takeover passes NULL and used to hard-fault here. */
+    if (eh != NULL) {
         const struct zmk_peripheral_battery_state_changed *battery =
             as_zmk_peripheral_battery_state_changed(eh);
         if (battery != NULL && battery->source < ARRAY_SIZE(battery_level)) {
