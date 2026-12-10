@@ -49,19 +49,12 @@ LV_FONT_DECLARE(lv_font_montserrat_28);
 /* The LVGL built-in faces below 20px (and generated fonts) fault on this
  * build; the module's own condensed face is safe and narrow enough for the
  * 39px modifier keys. */
-LV_FONT_DECLARE(DINishCondensed_SemiBold_20);
 LV_FONT_DECLARE(FG_Medium_20);
-/* Bisect: 73 = condensed face + LONG_CLIP, 74 = FG_Medium_20 + LONG_DOT. */
-#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 73
-#define MOD_FONT (&DINishCondensed_SemiBold_20)
-#define MOD_LABEL_CLIP 1
-#elif CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 74
+/* DINishCondensed_SemiBold_20 also faults at render time (as do all the
+ * built-in faces below 20px), so the module's FG_Medium_20 is the only face
+ * that is safe here. It is wide, hence the three-letter key names below. */
 #define MOD_FONT (&FG_Medium_20)
 #define MOD_LABEL_CLIP 0
-#else
-#define MOD_FONT (&DINishCondensed_SemiBold_20)
-#define MOD_LABEL_CLIP 0
-#endif
 
 /* ------------------------------------------------------------------ */
 /* common helpers                                                     */
@@ -199,7 +192,7 @@ struct mod_widgets {
     bool off_transparent;
 };
 
-static const char *MOD_NAMES[5] = {"WIN", "ALT", "CTRL", "SHIFT", "CAPS"};
+static const char *MOD_NAMES[5] = {"WIN", "ALT", "CTL", "SFT", "CAP"};
 
 static void mods_create(struct mod_widgets *m, lv_obj_t *parent, int x, int y, int total_w,
                         int h, int gap, int radius, uint32_t on_bg, uint32_t on_fg,
@@ -509,7 +502,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
                     mk_box(root, 14 + i * 43, 229, 39, 38, A_GOLD, 6);
                 }
             } else {
-                mods_create(&a_mods, root, 14, 229, 212, 38, 4, 6, A_ACTIVE_BG, A_ACTIVE_FG,
+                mods_create(&a_mods, root, 14, 229, 212, 38, 2, 6, A_ACTIVE_BG, A_ACTIVE_FG,
                             A_GOLD, A_INK, 0xD9A80F, 1, false, A_FOOTER_STAGE >= 2);
             }
         }
