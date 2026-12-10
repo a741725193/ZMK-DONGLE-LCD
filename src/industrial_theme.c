@@ -333,19 +333,23 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
-    if (level == 56 || level == 57) {
-        /* 56 = 20 labels all Montserrat 20, 57 = 20 labels all Montserrat 12. */
+    if (level == 56 || level == 57 || level == 58) {
+        /* 56 = 20 labels all Montserrat 20, 57 = all Montserrat 12,
+         * 58 = all Montserrat 10. */
         LV_FONT_DECLARE(lv_font_montserrat_20);
         LV_FONT_DECLARE(lv_font_montserrat_12);
+        LV_FONT_DECLARE(lv_font_montserrat_10);
         lv_obj_t *scr = lv_screen_active();
         if (scr == NULL) {
             return;
         }
+        const lv_font_t *f = (level == 56)   ? &lv_font_montserrat_20
+                             : (level == 57) ? &lv_font_montserrat_12
+                                             : &lv_font_montserrat_10;
         for (int i = 0; i < 20; i++) {
             lv_obj_t *l = lv_label_create(scr);
             lv_label_set_text(l, "AB12");
-            lv_obj_set_style_text_font(l, (level == 56) ? &lv_font_montserrat_20
-                                                        : &lv_font_montserrat_12, 0);
+            lv_obj_set_style_text_font(l, f, 0);
             lv_obj_set_style_text_color(l, lv_color_hex(0xFFFFFF), 0);
             lv_obj_set_pos(l, (i % 4) * 60, 10 + (i / 4) * 28);
         }
