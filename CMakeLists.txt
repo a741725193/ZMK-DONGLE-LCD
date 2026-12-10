@@ -31,7 +31,7 @@ endif()
 if(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_THEME)
   target_sources(app PRIVATE
     src/portrait/portrait_ui.c
-    src/portrait/font_a12.c
+    src/portrait/portrait_orientation.c
   )
   target_include_directories(app PRIVATE src/portrait)
 endif()
