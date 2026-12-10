@@ -333,6 +333,25 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
+    if (level == 56 || level == 57) {
+        /* 56 = 20 labels all Montserrat 20, 57 = 20 labels all Montserrat 12. */
+        LV_FONT_DECLARE(lv_font_montserrat_20);
+        LV_FONT_DECLARE(lv_font_montserrat_12);
+        lv_obj_t *scr = lv_screen_active();
+        if (scr == NULL) {
+            return;
+        }
+        for (int i = 0; i < 20; i++) {
+            lv_obj_t *l = lv_label_create(scr);
+            lv_label_set_text(l, "AB12");
+            lv_obj_set_style_text_font(l, (level == 56) ? &lv_font_montserrat_20
+                                                        : &lv_font_montserrat_12, 0);
+            lv_obj_set_style_text_color(l, lv_color_hex(0xFFFFFF), 0);
+            lv_obj_set_pos(l, (i % 4) * 60, 10 + (i / 4) * 28);
+        }
+        return;
+    }
+
     if (level >= 50 && level <= 55) {
         /* Font/label stress: 50 = 20 labels Montserrat, 51 = 20 default,
          * 52 = 5 Montserrat, 53 = 10 Montserrat, 54 = 20 Montserrat (big
