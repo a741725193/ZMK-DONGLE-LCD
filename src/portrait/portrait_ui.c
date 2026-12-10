@@ -234,6 +234,9 @@ static void mods_update(const struct mod_widgets *m, const struct portrait_state
 #define A_TEXT 0xEDE8D6
 #define A_BORDER 0x5A6048
 #define A_OFF 0xB7B09A
+/* LVGL's built-in small fonts fault on this build; the module's own font is
+ * safe and is used for everything that was 12px in the design. */
+#define A_TINY (&FG_Medium_20)
 #if IS_ENABLED(CONFIG_ZMK_DONGLE_LCD_A_RED_ACTIVE)
 #define A_ACTIVE_BG 0x7A2A2A
 #define A_ACTIVE_FG 0xF3E4D4
@@ -358,7 +361,7 @@ static void a_eye(lv_obj_t *p, int x) {
 static void a_card(lv_obj_t *root, int hand, int y, bool labels) {
     lv_obj_t *card = mk_box(root, 14, y, 212, 34, A_PAPER, 9);
     if (labels) {
-        mk_label(card, 8, 7, 14, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER, hand ? "R" : "L");
+        mk_label(card, 8, 7, 14, A_TINY, A_INK, LV_TEXT_ALIGN_CENTER, hand ? "R" : "L");
     }
     lv_obj_t *track = mk_box(card, 26, 6, 140, 20, A_INK, 3);
     for (int i = 0; i < 8; i++) {
@@ -425,14 +428,14 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
 
         for (int i = 0; i < 5; i++) {
             a_bt_tile[i] = mk_box(root, 50 + i * 32, 114, 24, 24, A_BODY, 4);
-            a_bt_label[i] = mk_label(a_bt_tile[i], 0, 5, 24, FONT_TINY, A_TEXT,
+            a_bt_label[i] = mk_label(a_bt_tile[i], 0, 5, 24, A_TINY, A_TEXT,
                                      LV_TEXT_ALIGN_CENTER, "0");
         }
         }
 
         /* Diagnostic heartbeat: a counter that advances while the UI runs. */
 #if !A_DIAG_NO_BEAT
-        a_beat = mk_label(root, 220, 54, 16, FONT_TINY, A_GOLD, LV_TEXT_ALIGN_CENTER, "0");
+        a_beat = mk_label(root, 220, 54, 16, A_TINY, A_GOLD, LV_TEXT_ALIGN_CENTER, "0");
         lv_timer_create(a_beat_cb, 250, NULL);
 #endif
 
@@ -465,15 +468,15 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         if (brand != NULL) {
             lv_obj_t *b = mk_label(root, 70, 12, 108, FONT_SMALL, A_INK,
                                    LV_TEXT_ALIGN_CENTER, brand);
-            set_fit_font(b, brand, FONT_SMALL, FONT_TINY, 108);
+            set_fit_font(b, brand, FONT_SMALL, A_TINY, 108);
         }
         }
         if (A_STAGE >= 31) {
         if (a_badge != NULL) {
-            a_out = mk_label(a_badge, 0, 7, 46, FONT_TINY, A_INK, LV_TEXT_ALIGN_CENTER,
+            a_out = mk_label(a_badge, 0, 7, 46, A_TINY, A_INK, LV_TEXT_ALIGN_CENTER,
                              "USB");
         } else {
-            a_out = mk_label(root, 180, 17, 44, FONT_TINY, A_INK, LV_TEXT_ALIGN_RIGHT,
+            a_out = mk_label(root, 180, 17, 44, A_TINY, A_INK, LV_TEXT_ALIGN_RIGHT,
                              "USB");
         }
         }
@@ -481,7 +484,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         a_layer = mk_label(root, 16, 74, 110, FONT_BIG, A_TEXT,
                            LV_TEXT_ALIGN_LEFT, "BASE");
         a_wpm = mk_label(root, 120, 74, 70, FONT_SMALL, A_GOLD, LV_TEXT_ALIGN_RIGHT, "0");
-        mk_label(root, 194, 84, 30, FONT_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
+        mk_label(root, 188, 84, 50, A_TINY, A_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
         }
     }
     return root;
