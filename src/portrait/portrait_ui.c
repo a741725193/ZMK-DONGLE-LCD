@@ -1,4 +1,4 @@
-﻿/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: MIT
  *
  * Six portrait 240x280 layouts for the dongle LCD.
  *

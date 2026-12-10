@@ -1,4 +1,4 @@
-﻿/* SPDX-License-Identifier: MIT
+/* SPDX-License-Identifier: MIT
  *
  * Portrait 240x280 UI for the dongle LCD.
  *

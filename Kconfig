@@ -1,4 +1,4 @@
-﻿config ZMK_BATTERY_RGB
+config ZMK_BATTERY_RGB
     bool "Battery / connection indicator on a WS2812 strip"
     select LED_STRIP
     select WS2812_STRIP

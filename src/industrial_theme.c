@@ -1,4 +1,4 @@
-﻿/*
+/*
  * ZMK-DONGLE-LCD - INDUSTRIAL status-screen theme
  *
  * Keeps tokyo2006/prospector-zmk-module's ST7789 driver, board overlays,
