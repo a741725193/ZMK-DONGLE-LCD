@@ -51,7 +51,17 @@ LV_FONT_DECLARE(lv_font_montserrat_28);
  * 39px modifier keys. */
 LV_FONT_DECLARE(DINishCondensed_SemiBold_20);
 LV_FONT_DECLARE(FG_Medium_20);
+/* Bisect: 73 = condensed face + LONG_CLIP, 74 = FG_Medium_20 + LONG_DOT. */
+#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 73
 #define MOD_FONT (&DINishCondensed_SemiBold_20)
+#define MOD_LABEL_CLIP 1
+#elif CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 74
+#define MOD_FONT (&FG_Medium_20)
+#define MOD_LABEL_CLIP 0
+#else
+#define MOD_FONT (&DINishCondensed_SemiBold_20)
+#define MOD_LABEL_CLIP 0
+#endif
 
 /* ------------------------------------------------------------------ */
 /* common helpers                                                     */
@@ -91,6 +101,23 @@ static lv_obj_t *mk_label(lv_obj_t *parent, int x, int y, int w, const lv_font_t
     lv_label_set_long_mode(o, LV_LABEL_LONG_DOT);
     lv_label_set_text(o, txt);
     return o;
+}
+
+/* Modifier-row label; the LONG_DOT variant is bisected out at level 73. */
+static lv_obj_t *mod_label(lv_obj_t *parent, int w, int h, uint32_t fg, const char *txt) {
+#if MOD_LABEL_CLIP
+    lv_obj_t *o = lv_label_create(parent);
+    lv_obj_set_pos(o, 0, (h - 20) / 2);
+    lv_obj_set_width(o, w);
+    lv_obj_set_style_text_font(o, MOD_FONT, 0);
+    lv_obj_set_style_text_color(o, lv_color_hex(fg), 0);
+    lv_obj_set_style_text_align(o, LV_TEXT_ALIGN_CENTER, 0);
+    lv_label_set_long_mode(o, LV_LABEL_LONG_CLIP);
+    lv_label_set_text(o, txt);
+    return o;
+#else
+    return mk_label(parent, 0, (h - 20) / 2, w, MOD_FONT, fg, LV_TEXT_ALIGN_CENTER, txt);
+#endif
 }
 
 static lv_obj_t *mk_label_simple(lv_obj_t *parent, int x, int y, const lv_font_t *font,
@@ -189,10 +216,7 @@ static void mods_create(struct mod_widgets *m, lv_obj_t *parent, int x, int y, i
             lv_obj_set_style_bg_opa(k, LV_OPA_TRANSP, 0);
         }
         m->key[i] = k;
-        m->label[i] = with_labels
-                          ? mk_label(k, 0, (h - 20) / 2, kw, MOD_FONT, off_fg,
-                                     LV_TEXT_ALIGN_CENTER, MOD_NAMES[i])
-                          : NULL;
+        m->label[i] = with_labels ? mod_label(k, kw, h, off_fg, MOD_NAMES[i]) : NULL;
     }
     m->on_bg = on_bg;
     m->on_fg = on_fg;
