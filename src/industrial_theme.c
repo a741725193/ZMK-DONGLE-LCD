@@ -123,10 +123,12 @@ static struct theme_state theme_get_state(const zmk_event_t *eh) {
             cached_wpm = (wpm->state > 0 && wpm->state < 256) ? (uint8_t)wpm->state : 0;
         }
 
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
         const struct zmk_hid_indicators_changed *ind = as_zmk_hid_indicators_changed(eh);
         if (ind != NULL) {
             cached_caps = (ind->indicators & HID_INDICATOR_CAPS_LOCK) ? 1 : 0;
         }
+#endif
 
         const struct zmk_layer_state_changed *layer = as_zmk_layer_state_changed(eh);
         if (layer != NULL && layer->layer < 32) {
