@@ -333,18 +333,21 @@ static void display_takeover_cb(lv_timer_t *timer) {
         return;
     }
 
-    if (level == 50 || level == 51) {
-        /* Font stress: 20 labels. 50 uses Montserrat 20/12, 51 the default. */
+    if (level >= 50 && level <= 53) {
+        /* Font/label stress: 50 = 20 labels Montserrat, 51 = 20 labels default,
+         * 52 = 5 labels Montserrat, 53 = 10 labels Montserrat. */
         LV_FONT_DECLARE(lv_font_montserrat_20);
         LV_FONT_DECLARE(lv_font_montserrat_12);
         lv_obj_t *scr = lv_screen_active();
         if (scr == NULL) {
             return;
         }
-        for (int i = 0; i < 20; i++) {
+        int count = (level == 52) ? 5 : (level == 53) ? 10 : 20;
+        bool use_font = (level != 51);
+        for (int i = 0; i < count; i++) {
             lv_obj_t *l = lv_label_create(scr);
             lv_label_set_text(l, "AB12");
-            if (level == 50) {
+            if (use_font) {
                 lv_obj_set_style_text_font(l, (i & 1) ? &lv_font_montserrat_12
                                                       : &lv_font_montserrat_20, 0);
             }
