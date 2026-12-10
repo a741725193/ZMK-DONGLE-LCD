@@ -249,6 +249,17 @@ static lv_obj_t *a_num[2];
 static lv_obj_t *a_seg[2][8];
 static struct mod_widgets a_mods;
 
+#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 48
+#define A_SKIP_RUNE 1
+#else
+#define A_SKIP_RUNE 0
+#endif
+#if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL == 49
+#define A_SKIP_CARDS 1
+#else
+#define A_SKIP_CARDS 0
+#endif
+
 /* Diagnostic staging: build only the first N parts of the A layout. */
 #if CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL >= 20 && CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL <= 25
 #define A_STAGE (CONFIG_ZMK_DONGLE_LCD_DIAG_LEVEL - 14)
@@ -390,7 +401,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         lv_obj_set_style_border_width(a_badge, 2, 0);
         lv_obj_set_style_border_color(a_badge, lv_color_hex(A_INK), 0);
         }
-        if (A_STAGE >= 28) {
+        if (A_STAGE >= 28 && !A_SKIP_RUNE) {
         a_rune = lv_line_create(a_badge);
         lv_obj_set_pos(a_rune, 13, 4);
         lv_obj_set_size(a_rune, 20, 20);
@@ -425,7 +436,7 @@ static lv_obj_t *create_style(lv_obj_t *parent) {
         lv_timer_create(a_beat_cb, 250, NULL);
 #endif
 
-        if (A_STAGE >= 10) {
+        if (A_STAGE >= 10 && !A_SKIP_CARDS) {
         a_card(root, 0, 146, part != 2);
         a_card(root, 1, 184, part != 2);
         }
