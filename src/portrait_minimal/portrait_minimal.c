@@ -7,13 +7,15 @@
  *   step 2: current layer name, read once at takeover
  *   step 3: layer name updated by a slow LVGL timer
  *   step 4: WPM, peripheral battery and USB/BLE output
+ *   step 5: battery rows show only percentage (or --), no L/R
+ *   step 6: modifier keycaps and a compact header layout
  *
  * Rules for this target, learned during bring-up:
  *   - only lv_font_montserrat_20 is used; other faces fault on first draw;
  *   - no lv_label_set_text_fmt() / snprintf() in the display thread;
  *   - ZMK events only cache raw values, never touch LVGL;
  *   - all LVGL writes happen from the 1-second LVGL timer;
- *   - labels are written only when their value actually changes.
+ *   - labels/styles are written only when their value actually changes.
  *
  * The Prospector module still builds and updates its own screen. We hide its
  * children instead of replacing zmk_display_status_screen(), because replacing
@@ -29,6 +31,7 @@
 #include <zmk/event_manager.h>
 #include <zmk/events/battery_state_changed.h>
 #include <zmk/events/split_central_status_changed.h>
+#include <zmk/hid.h>
 #include <zmk/keymap.h>
 #include <zmk/wpm.h>
 
@@ -45,10 +48,13 @@ static lv_obj_t *layer_value;
 static lv_obj_t *wpm_value;
 static lv_obj_t *battery_value[2];
 static lv_obj_t *output_value;
+static lv_obj_t *mod_key[4];
+static lv_obj_t *mod_label[4];
 
 static uint8_t last_layer = 0xFF;
 static int last_wpm = -1;
 static uint8_t last_output = 0xFF;
+static uint8_t last_mods = 0xFF;
 static uint8_t last_battery[2] = {0xFF, 0xFF};
 static uint8_t last_battery_valid[2] = {0xFF, 0xFF};
 
@@ -170,6 +176,25 @@ static void set_battery_text(int hand, uint8_t level, bool valid)
     lv_label_set_text(battery_value[hand], buf);
 }
 
+static void set_modifiers(uint8_t mods)
+{
+    static const uint8_t masks[4] = {0x88, 0x44, 0x11, 0x22};
+
+    for (int i = 0; i < 4; i++) {
+        if (mod_key[i] == NULL || mod_label[i] == NULL) {
+            continue;
+        }
+
+        bool active = (mods & masks[i]) != 0;
+        lv_obj_set_style_bg_color(mod_key[i],
+                                  lv_color_hex(active ? 0xFFCA13 : 0x262A1F), 0);
+        lv_obj_set_style_border_color(mod_key[i],
+                                      lv_color_hex(active ? 0xFFCA13 : 0x3C4640), 0);
+        lv_obj_set_style_text_color(mod_label[i],
+                                    lv_color_hex(active ? 0x101010 : 0x9AA08B), 0);
+    }
+}
+
 /* Event context only: cache raw split battery values. No LVGL here. */
 static int portrait_event_cb(const zmk_event_t *eh)
 {
@@ -233,6 +258,12 @@ static void refresh_cb(lv_timer_t *timer)
                                  output == 1 ? "USB" : (output == 2 ? "BLE" : "OFF"));
     }
 
+    uint8_t mods = (uint8_t)zmk_hid_get_explicit_mods();
+    if (mods != last_mods) {
+        last_mods = mods;
+        set_modifiers(mods);
+    }
+
     for (int hand = 0; hand < 2; hand++) {
         uint8_t level = battery_level[hand];
         bool valid = battery_connected[hand] && level > 0 && level <= 100;
@@ -269,29 +300,43 @@ static void takeover_cb(lv_timer_t *timer)
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
-    /* Header */
+    /* Header: brand on the left, output badge on the right. */
     mk_box(screen, 0, 0, 240, 40, 0x1B2420);
-    mk_label(screen, 0, 9, 240, 0xFFCA13, CONFIG_ZMK_KEYBOARD_NAME);
+    mk_label(screen, 10, 9, 170, 0xFFCA13, CONFIG_ZMK_KEYBOARD_NAME);
+
+    lv_obj_t *badge = mk_box(screen, 184, 8, 48, 24, 0x262A1F);
+    lv_obj_set_style_radius(badge, 4, 0);
+    lv_obj_set_style_border_width(badge, 1, 0);
+    lv_obj_set_style_border_color(badge, lv_color_hex(0x3C4640), 0);
+    output_value = mk_label(badge, 0, 2, 48, 0xFFCA13, "OFF");
 
     /* Layer */
     mk_label(screen, 0, 50, 240, 0x777C76, "LAYER");
-    layer_value = mk_label(screen, 10, 73, 220, 0xFFFFFF, "BASE");
+    layer_value = mk_label(screen, 10, 72, 220, 0xFFFFFF, "BASE");
 
     /* WPM */
-    mk_label(screen, 0, 108, 240, 0x777C76, "WPM");
-    wpm_value = mk_label(screen, 0, 131, 240, 0xFFCA13, "0");
+    mk_label(screen, 0, 104, 240, 0x777C76, "WPM");
+    wpm_value = mk_label(screen, 0, 126, 240, 0xFFCA13, "0");
 
-    /* Battery: split source order, usually left then right. */
-    mk_label(screen, 0, 171, 240, 0x777C76, "BATTERY");
-    battery_value[0] = mk_label(screen, 20, 193, 200, 0xFFFFFF, "--");
-    battery_value[1] = mk_label(screen, 20, 215, 200, 0xFFFFFF, "--");
+    /* Battery: split source order, percentage only. */
+    mk_label(screen, 0, 160, 240, 0x777C76, "BATTERY");
+    battery_value[0] = mk_label(screen, 20, 180, 200, 0xFFFFFF, "--");
+    battery_value[1] = mk_label(screen, 20, 202, 200, 0xFFFFFF, "--");
 
-    /* Output footer */
-    mk_box(screen, 0, 240, 240, 40, 0x1B2420);
-    output_value = mk_label(screen, 0, 249, 240, 0xFFCA13, "OFF");
+    /* Modifier keycaps */
+    static const char *mod_names[4] = {"WIN", "ALT", "CTRL", "SHFT"};
+    for (int i = 0; i < 4; i++) {
+        mod_key[i] = mk_box(screen, 10 + i * 56, 232, 52, 32, 0x262A1F);
+        lv_obj_set_style_radius(mod_key[i], 5, 0);
+        lv_obj_set_style_border_width(mod_key[i], 1, 0);
+        lv_obj_set_style_border_color(mod_key[i], lv_color_hex(0x3C4640), 0);
+        mod_label[i] = mk_label(mod_key[i], 0, 5, 52, 0x9AA08B, mod_names[i]);
+    }
 
     last_layer = (uint8_t)zmk_keymap_highest_layer_active();
     set_layer_text(last_layer);
+    set_modifiers(0);
+    last_mods = 0;
 
     lv_timer_create(refresh_cb, REFRESH_MS, NULL);
 }
