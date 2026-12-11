@@ -19,11 +19,17 @@
  *   top-right = green
  *   bottom-left = blue
  *   bottom-right = yellow
- *   centre text = PORTRAIT / 240 x 280
+ *   centre text = the current keymap layer name (Base by default)
+ *
+ * Step 2 reads the layer name exactly once, at takeover. There is still no
+ * periodic update and no event listener.
  */
+#include <ctype.h>
 #include <lvgl.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
+
+#include <zmk/keymap.h>
 
 LV_FONT_DECLARE(lv_font_montserrat_20);
 
@@ -56,6 +62,7 @@ static lv_obj_t *mk_label(lv_obj_t *parent, int x, int y, int w,
     lv_obj_set_style_text_font(o, &lv_font_montserrat_20, 0);
     lv_obj_set_style_text_color(o, lv_color_hex(color), 0);
     lv_obj_set_style_text_align(o, LV_TEXT_ALIGN_CENTER, 0);
+    lv_label_set_long_mode(o, LV_LABEL_LONG_DOT);
     lv_label_set_text(o, text);
 
     return o;
@@ -91,8 +98,28 @@ static void takeover_cb(lv_timer_t *timer)
     mk_box(screen, 0, 240, 40, 40, 0x3060E0);     /* bottom-left: blue */
     mk_box(screen, 200, 240, 40, 40, 0xE0C030);   /* bottom-right: yellow */
 
-    mk_label(screen, 0, 108, 240, 0xFFFFFF, "PORTRAIT");
-    mk_label(screen, 0, 138, 240, 0xB0B0B0, "240 x 280");
+    mk_label(screen, 0, 82, 240, 0x9AA08B, "LAYER");
+
+    /* One static read. No timer, no event listener, no formatting library. */
+    const char *live_name = zmk_keymap_layer_name(
+        zmk_keymap_layer_index_to_id(zmk_keymap_highest_layer_active()));
+    char name[32];
+    size_t n = 0;
+
+    if (live_name != NULL && live_name[0] != '\0') {
+        for (; live_name[n] != '\0' && n < sizeof(name) - 1; n++) {
+            name[n] = (char)toupper((unsigned char)live_name[n]);
+        }
+    } else {
+        name[n++] = 'B';
+        name[n++] = 'A';
+        name[n++] = 'S';
+        name[n++] = 'E';
+    }
+    name[n] = '\0';
+
+    mk_label(screen, 10, 108, 220, 0xFFFFFF, name);
+    mk_label(screen, 0, 148, 240, 0x707070, "240 x 280");
 }
 
 static int display_takeover_init(void)

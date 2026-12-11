@@ -29,7 +29,11 @@ symbol. The app object must be the one linked.
 | bottom-left | blue |
 | bottom-right | yellow |
 
-Centre text: `PORTRAIT` / `240 x 280`.
+Centre text (step 2): `LAYER` and the current keymap layer name
+(`BASE` by default), plus `240 x 280` at the bottom.
+
+Step 2 reads the layer name once, at takeover time. It does not add a timer,
+an event listener, or any dynamic text update yet.
 
 If the image is upside down, add:
 
@@ -56,12 +60,16 @@ the following out of the equation:
 It also leaves the Prospector screen in place and only hides its children, so
 module-side widget initialisation still happens.
 
-## Next steps
+## Progress
 
-1. Add one static value (for example the layer name) once, at takeover time.
-2. Add a single LVGL timer that updates only that one label every 1-2 s.
-3. Add WPM, then battery, one field at a time.
-4. Only after each step is stable, add more layout/objects.
+| Step | Content | Status |
+| --- | --- | --- |
+| 1 | Native 240x280 orientation + four-corner static pattern | done |
+| 2 | Current keymap layer name, read once at takeover | done |
+| 3 | One label updated by a slow LVGL timer (no events) | next |
+| 4 | WPM | |
+| 5 | Left/right battery, one at a time | |
+| 6 | USB/BLE output and modifiers | |
 
 Keep the first live update slow (1-2 s), and do not use
 `lv_label_set_text_fmt()` or `snprintf()` on this target.
