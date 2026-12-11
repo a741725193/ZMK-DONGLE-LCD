@@ -149,25 +149,22 @@ static void set_battery_text(int hand, uint8_t level, bool valid)
         return;
     }
 
-    char buf[8];
+    char buf[6];
     char num[4];
-
-    buf[0] = hand ? 'R' : 'L';
-    buf[1] = ' ';
 
     if (valid && level > 0 && level <= 100) {
         u_to_str(num, (unsigned)level);
         size_t i = 0;
-        while (num[i] != '\0' && i + 3 < sizeof(buf)) {
-            buf[i + 2] = num[i];
+        while (num[i] != '\0' && i + 2 < sizeof(buf)) {
+            buf[i] = num[i];
             i++;
         }
-        buf[i + 2] = '%';
-        buf[i + 3] = '\0';
+        buf[i] = '%';
+        buf[i + 1] = '\0';
     } else {
-        buf[2] = '-';
-        buf[3] = '-';
-        buf[4] = '\0';
+        buf[0] = '-';
+        buf[1] = '-';
+        buf[2] = '\0';
     }
 
     lv_label_set_text(battery_value[hand], buf);
@@ -286,8 +283,8 @@ static void takeover_cb(lv_timer_t *timer)
 
     /* Battery: split source order, usually left then right. */
     mk_label(screen, 0, 171, 240, 0x777C76, "BATTERY");
-    battery_value[0] = mk_label(screen, 20, 193, 200, 0xFFFFFF, "L --");
-    battery_value[1] = mk_label(screen, 20, 215, 200, 0xFFFFFF, "R --");
+    battery_value[0] = mk_label(screen, 20, 193, 200, 0xFFFFFF, "--");
+    battery_value[1] = mk_label(screen, 20, 215, 200, 0xFFFFFF, "--");
 
     /* Output footer */
     mk_box(screen, 0, 240, 240, 40, 0x1B2420);
