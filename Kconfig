@@ -70,3 +70,29 @@ config ZMK_DONGLE_LCD_INDUSTRIAL_THEME
       The header brand follows CONFIG_ZMK_KEYBOARD_NAME; if that is empty the
       renderer falls back to "CORNE". Long names are ellipsized inside the
       available header width.
+
+config ZMK_DONGLE_LCD_PORTRAIT_MINIMAL
+    bool "Minimal portrait 240x280 bring-up screen"
+    default n
+    depends on ZMK_DISPLAY
+    depends on !ZMK_DONGLE_LCD_INDUSTRIAL_THEME
+    help
+      Force the panel to its native 240x280 orientation and draw a static
+      four-corner test pattern plus "PORTRAIT / 240 x 280".
+
+      This is intentionally state-free: no ZMK data readers, no dynamic text,
+      no custom fonts, and no widget updates. It is the first bring-up step
+      for a portrait UI and confirms orientation, the full 280px height and a
+      clean boot before live data is added.
+
+      Requires -Wl,--allow-multiple-definition because this module provides
+      its own disp_set_orientation(), overriding the prospector_adapter
+      module's landscape definition.
+
+config ZMK_DONGLE_LCD_PORTRAIT_MINIMAL_180
+    bool "Flip the minimal portrait screen 180 degrees"
+    default n
+    depends on ZMK_DONGLE_LCD_PORTRAIT_MINIMAL
+    help
+      Use ROTATED_180 instead of NORMAL. Select this if the four-corner test
+      pattern is upside down (red must be top-left when NORMAL is correct).

@@ -26,3 +26,14 @@ if(CONFIG_ZMK_DONGLE_LCD_INDUSTRIAL_THEME)
     src/themes/industrial
   )
 endif()
+
+# Minimal portrait bring-up screen. This is deliberately separate from the
+# industrial theme: it overrides disp_set_orientation() and takes over the
+# active LVGL screen from a timer, without replacing the module's status-screen
+# function or creating any live widgets.
+if(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_MINIMAL)
+  target_sources(app PRIVATE
+    src/portrait_minimal/portrait_minimal.c
+    src/portrait_minimal/portrait_orientation.c
+  )
+endif()

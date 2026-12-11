@@ -1,0 +1,104 @@
+/* SPDX-License-Identifier: MIT
+ *
+ * Minimal portrait bring-up screen.
+ *
+ * This deliberately does not use any ZMK state, timers that update text, or
+ * custom fonts. It only proves:
+ *   - the panel is in native 240x280 orientation;
+ *   - LVGL can create and draw a few objects at boot;
+ *   - the full 280px height is usable.
+ *
+ * The Prospector module keeps building and updating its own screen. We hide
+ * its children from an LVGL timer instead of replacing
+ * zmk_display_status_screen(), because replacing that function also skipped
+ * module-side widget initialisation (the dongle then died about a second
+ * after boot).
+ *
+ * Expected result:
+ *   top-left  = red
+ *   top-right = green
+ *   bottom-left = blue
+ *   bottom-right = yellow
+ *   centre text = PORTRAIT / 240 x 280
+ */
+#include <lvgl.h>
+#include <zephyr/init.h>
+#include <zephyr/kernel.h>
+
+LV_FONT_DECLARE(lv_font_montserrat_20);
+
+#define TAKEOVER_DELAY_MS 300
+
+static lv_obj_t *mk_box(lv_obj_t *parent, int x, int y, int w, int h,
+                        uint32_t color)
+{
+    lv_obj_t *o = lv_obj_create(parent);
+
+    lv_obj_set_pos(o, x, y);
+    lv_obj_set_size(o, w, h);
+    lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
+    lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(o, 0, 0);
+    lv_obj_set_style_border_width(o, 0, 0);
+    lv_obj_set_style_pad_all(o, 0, 0);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+
+    return o;
+}
+
+static lv_obj_t *mk_label(lv_obj_t *parent, int x, int y, int w,
+                          uint32_t color, const char *text)
+{
+    lv_obj_t *o = lv_label_create(parent);
+
+    lv_obj_set_pos(o, x, y);
+    lv_obj_set_width(o, w);
+    lv_obj_set_style_text_font(o, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_color(o, lv_color_hex(color), 0);
+    lv_obj_set_style_text_align(o, LV_TEXT_ALIGN_CENTER, 0);
+    lv_label_set_text(o, text);
+
+    return o;
+}
+
+static void takeover_cb(lv_timer_t *timer)
+{
+    lv_obj_t *screen = lv_screen_active();
+
+    /* ZMK creates the status screen asynchronously. If it is not there yet,
+     * keep the timer running and try again on the next period. An empty
+     * active screen is LVGL's default screen, not the Prospector one. */
+    if (screen == NULL || lv_obj_get_child_count(screen) == 0) {
+        return;
+    }
+
+    lv_timer_delete(timer);
+
+    /* Keep the module's widgets alive but invisible. Deleting them would
+     * leave the Prospector widget listeners pointing at freed objects. */
+    uint32_t children = lv_obj_get_child_count(screen);
+    for (uint32_t i = 0; i < children; i++) {
+        lv_obj_add_flag(lv_obj_get_child(screen, i), LV_OBJ_FLAG_HIDDEN);
+    }
+
+    lv_obj_set_style_bg_color(screen, lv_color_hex(0x101010), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+
+    /* Four corners: red must be top-left on a correctly oriented panel. */
+    mk_box(screen, 0, 0, 40, 40, 0xE03030);       /* top-left: red */
+    mk_box(screen, 200, 0, 40, 40, 0x30C060);     /* top-right: green */
+    mk_box(screen, 0, 240, 40, 40, 0x3060E0);     /* bottom-left: blue */
+    mk_box(screen, 200, 240, 40, 40, 0xE0C030);   /* bottom-right: yellow */
+
+    mk_label(screen, 0, 108, 240, 0xFFFFFF, "PORTRAIT");
+    mk_label(screen, 0, 138, 240, 0xB0B0B0, "240 x 280");
+}
+
+static int display_takeover_init(void)
+{
+    lv_timer_create(takeover_cb, TAKEOVER_DELAY_MS, NULL);
+    return 0;
+}
+
+SYS_INIT(display_takeover_init, APPLICATION, 95);
