@@ -2,11 +2,12 @@
  *
  * Minimal portrait bring-up screen.
  *
- * This deliberately does not use any ZMK state, timers that update text, or
- * custom fonts. It only proves:
+ * This deliberately avoids custom fonts, formatting libraries, event
+ * listeners and replacing the module's status screen. It proves:
  *   - the panel is in native 240x280 orientation;
  *   - LVGL can create and draw a few objects at boot;
- *   - the full 280px height is usable.
+ *   - the full 280px height is usable;
+ *   - one label can be updated from a slow LVGL timer.
  *
  * The Prospector module keeps building and updating its own screen. We hide
  * its children from an LVGL timer instead of replacing
@@ -21,8 +22,11 @@
  *   bottom-right = yellow
  *   centre text = the current keymap layer name (Base by default)
  *
- * Step 2 reads the layer name exactly once, at takeover. There is still no
- * periodic update and no event listener.
+ * Step 2 reads the layer name exactly once, at takeover.
+ *
+ * Step 3 adds one slow LVGL timer that updates only the layer label when the
+ * active layer changes. It still uses no event listener and no formatting
+ * library in the display thread.
  */
 #include <ctype.h>
 #include <lvgl.h>
@@ -34,6 +38,10 @@
 LV_FONT_DECLARE(lv_font_montserrat_20);
 
 #define TAKEOVER_DELAY_MS 300
+#define LAYER_REFRESH_MS  1000
+
+static lv_obj_t *layer_value_label;
+static uint8_t last_layer = 0xFF;
 
 static lv_obj_t *mk_box(lv_obj_t *parent, int x, int y, int w, int h,
                         uint32_t color)
@@ -68,6 +76,46 @@ static lv_obj_t *mk_label(lv_obj_t *parent, int x, int y, int w,
     return o;
 }
 
+static void set_layer_text(uint8_t layer)
+{
+    if (layer_value_label == NULL) {
+        return;
+    }
+
+    const char *live_name =
+        zmk_keymap_layer_name(zmk_keymap_layer_index_to_id(layer));
+    char name[32];
+    size_t n = 0;
+
+    if (live_name != NULL && live_name[0] != '\0') {
+        for (; live_name[n] != '\0' && n < sizeof(name) - 1; n++) {
+            name[n] = (char)toupper((unsigned char)live_name[n]);
+        }
+    } else {
+        name[n++] = 'B';
+        name[n++] = 'A';
+        name[n++] = 'S';
+        name[n++] = 'E';
+    }
+    name[n] = '\0';
+
+    lv_label_set_text(layer_value_label, name);
+}
+
+static void layer_refresh_cb(lv_timer_t *timer)
+{
+    (void)timer;
+
+    uint8_t layer = (uint8_t)zmk_keymap_highest_layer_active();
+
+    if (layer == last_layer) {
+        return;
+    }
+
+    last_layer = layer;
+    set_layer_text(layer);
+}
+
 static void takeover_cb(lv_timer_t *timer)
 {
     lv_obj_t *screen = lv_screen_active();
@@ -99,26 +147,13 @@ static void takeover_cb(lv_timer_t *timer)
     mk_box(screen, 200, 240, 40, 40, 0xE0C030);   /* bottom-right: yellow */
 
     mk_label(screen, 0, 82, 240, 0x9AA08B, "LAYER");
+    layer_value_label = mk_label(screen, 10, 108, 220, 0xFFFFFF, "BASE");
 
-    /* One static read. No timer, no event listener, no formatting library. */
-    const char *live_name = zmk_keymap_layer_name(
-        zmk_keymap_layer_index_to_id(zmk_keymap_highest_layer_active()));
-    char name[32];
-    size_t n = 0;
+    /* Read once at takeover, then let the slow timer follow layer changes. */
+    last_layer = (uint8_t)zmk_keymap_highest_layer_active();
+    set_layer_text(last_layer);
+    lv_timer_create(layer_refresh_cb, LAYER_REFRESH_MS, NULL);
 
-    if (live_name != NULL && live_name[0] != '\0') {
-        for (; live_name[n] != '\0' && n < sizeof(name) - 1; n++) {
-            name[n] = (char)toupper((unsigned char)live_name[n]);
-        }
-    } else {
-        name[n++] = 'B';
-        name[n++] = 'A';
-        name[n++] = 'S';
-        name[n++] = 'E';
-    }
-    name[n] = '\0';
-
-    mk_label(screen, 10, 108, 220, 0xFFFFFF, name);
     mk_label(screen, 0, 148, 240, 0x707070, "240 x 280");
 }
 

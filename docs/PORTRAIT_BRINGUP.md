@@ -29,11 +29,12 @@ symbol. The app object must be the one linked.
 | bottom-left | blue |
 | bottom-right | yellow |
 
-Centre text (step 2): `LAYER` and the current keymap layer name
+Centre text (step 3): `LAYER` and the current keymap layer name
 (`BASE` by default), plus `240 x 280` at the bottom.
 
-Step 2 reads the layer name once, at takeover time. It does not add a timer,
-an event listener, or any dynamic text update yet.
+Step 3 reads the layer name once at takeover and then polls the active layer
+from one 1-second LVGL timer. The label is only written when the layer index
+changes. It still does not use an event listener or a formatting library.
 
 If the image is upside down, add:
 
@@ -66,8 +67,8 @@ module-side widget initialisation still happens.
 | --- | --- | --- |
 | 1 | Native 240x280 orientation + four-corner static pattern | done |
 | 2 | Current keymap layer name, read once at takeover | done |
-| 3 | One label updated by a slow LVGL timer (no events) | next |
-| 4 | WPM | |
+| 3 | Layer label updated by a 1 s LVGL timer (no events) | done |
+| 4 | WPM | next |
 | 5 | Left/right battery, one at a time | |
 | 6 | USB/BLE output and modifiers | |
 
