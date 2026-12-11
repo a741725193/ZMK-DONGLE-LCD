@@ -71,6 +71,23 @@ config ZMK_DONGLE_LCD_INDUSTRIAL_THEME
       renderer falls back to "CORNE". Long names are ellipsized inside the
       available header width.
 
+config ZMK_DONGLE_LCD_PORTRAIT_ORIENTATION
+    bool "Force native 240x280 portrait orientation"
+    default n
+    depends on ZMK_DISPLAY
+    help
+      Override the prospector_adapter module's ROTATED_270 landscape
+      orientation and boot the panel at its native 240x280 orientation.
+
+      Use this with the Prospector Operator portrait layout
+      (CONFIG_PROSPECTOR_STATUS_SCREEN_OPERATOR_PORTRAIT). It only changes the
+      panel orientation; it does not create a second UI or replace the
+      Prospector status screen.
+
+      Requires -Wl,--allow-multiple-definition because this module provides
+      its own disp_set_orientation(), overriding the prospector_adapter
+      module's landscape definition.
+
 config ZMK_DONGLE_LCD_PORTRAIT_MINIMAL
     bool "Minimal portrait 240x280 bring-up screen"
     default n
