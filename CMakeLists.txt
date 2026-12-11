@@ -37,3 +37,10 @@ if(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_MINIMAL)
     src/portrait_minimal/portrait_orientation.c
   )
 endif()
+
+# Orientation-only override for the single-tree Prospector portrait layout.
+if(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_ORIENTATION)
+  target_sources(app PRIVATE
+    src/portrait_minimal/portrait_orientation.c
+  )
+endif()
