@@ -1,47 +1,60 @@
 /* SPDX-License-Identifier: MIT
  *
- * Minimal portrait bring-up screen.
+ * Minimal portrait status screen for the dongle LCD.
  *
- * This deliberately avoids custom fonts, formatting libraries, event
- * listeners and replacing the module's status screen. It proves:
- *   - the panel is in native 240x280 orientation;
- *   - LVGL can create and draw a few objects at boot;
- *   - the full 280px height is usable;
- *   - one label can be updated from a slow LVGL timer.
+ * Bring-up history:
+ *   step 1: native 240x280 orientation + static four-corner pattern
+ *   step 2: current layer name, read once at takeover
+ *   step 3: layer name updated by a slow LVGL timer
+ *   step 4: WPM, peripheral battery and USB/BLE output
  *
- * The Prospector module keeps building and updating its own screen. We hide
- * its children from an LVGL timer instead of replacing
- * zmk_display_status_screen(), because replacing that function also skipped
- * module-side widget initialisation (the dongle then died about a second
- * after boot).
+ * Rules for this target, learned during bring-up:
+ *   - only lv_font_montserrat_20 is used; other faces fault on first draw;
+ *   - no lv_label_set_text_fmt() / snprintf() in the display thread;
+ *   - ZMK events only cache raw values, never touch LVGL;
+ *   - all LVGL writes happen from the 1-second LVGL timer;
+ *   - labels are written only when their value actually changes.
  *
- * Expected result:
- *   top-left  = red
- *   top-right = green
- *   bottom-left = blue
- *   bottom-right = yellow
- *   centre text = the current keymap layer name (Base by default)
- *
- * Step 2 reads the layer name exactly once, at takeover.
- *
- * Step 3 adds one slow LVGL timer that updates only the layer label when the
- * active layer changes. It still uses no event listener and no formatting
- * library in the display thread.
+ * The Prospector module still builds and updates its own screen. We hide its
+ * children instead of replacing zmk_display_status_screen(), because replacing
+ * that function also skipped module-side widget initialisation.
  */
 #include <ctype.h>
 #include <lvgl.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
+#include <zephyr/sys/util.h>
 
+#include <zmk/endpoints.h>
+#include <zmk/event_manager.h>
+#include <zmk/events/battery_state_changed.h>
+#include <zmk/events/split_central_status_changed.h>
 #include <zmk/keymap.h>
+#include <zmk/wpm.h>
 
 LV_FONT_DECLARE(lv_font_montserrat_20);
 
 #define TAKEOVER_DELAY_MS 300
-#define LAYER_REFRESH_MS  1000
+#define REFRESH_MS        1000
 
-static lv_obj_t *layer_value_label;
+#ifndef CONFIG_ZMK_KEYBOARD_NAME
+#define CONFIG_ZMK_KEYBOARD_NAME "SOFLE"
+#endif
+
+static lv_obj_t *layer_value;
+static lv_obj_t *wpm_value;
+static lv_obj_t *battery_value[2];
+static lv_obj_t *output_value;
+
 static uint8_t last_layer = 0xFF;
+static int last_wpm = -1;
+static uint8_t last_output = 0xFF;
+static uint8_t last_battery[2] = {0xFF, 0xFF};
+static uint8_t last_battery_valid[2] = {0xFF, 0xFF};
+
+/* Written by the ZMK event thread, read by the LVGL timer. */
+static volatile uint8_t battery_level[2];
+static volatile bool battery_connected[2];
 
 static lv_obj_t *mk_box(lv_obj_t *parent, int x, int y, int w, int h,
                         uint32_t color)
@@ -76,9 +89,37 @@ static lv_obj_t *mk_label(lv_obj_t *parent, int x, int y, int w,
     return o;
 }
 
+/* This build's printf path faults in the display thread. Format integers by
+ * hand, exactly like the archived bring-up did. */
+static void u_to_str(char *buf, unsigned v)
+{
+    char tmp[4];
+    int n = 0;
+
+    if (v > 999) {
+        v = 999;
+    }
+    if (v == 0) {
+        buf[0] = '0';
+        buf[1] = '\0';
+        return;
+    }
+
+    while (v > 0 && n < (int)sizeof(tmp)) {
+        tmp[n++] = (char)('0' + (int)(v % 10u));
+        v /= 10u;
+    }
+
+    int i = 0;
+    while (n > 0) {
+        buf[i++] = tmp[--n];
+    }
+    buf[i] = '\0';
+}
+
 static void set_layer_text(uint8_t layer)
 {
-    if (layer_value_label == NULL) {
+    if (layer_value == NULL) {
         return;
     }
 
@@ -99,30 +140,121 @@ static void set_layer_text(uint8_t layer)
     }
     name[n] = '\0';
 
-    lv_label_set_text(layer_value_label, name);
+    lv_label_set_text(layer_value, name);
 }
 
-static void layer_refresh_cb(lv_timer_t *timer)
+static void set_battery_text(int hand, uint8_t level, bool valid)
+{
+    if (battery_value[hand] == NULL) {
+        return;
+    }
+
+    char buf[8];
+    char num[4];
+
+    buf[0] = hand ? 'R' : 'L';
+    buf[1] = ' ';
+
+    if (valid && level > 0 && level <= 100) {
+        u_to_str(num, (unsigned)level);
+        size_t i = 0;
+        while (num[i] != '\0' && i + 3 < sizeof(buf)) {
+            buf[i + 2] = num[i];
+            i++;
+        }
+        buf[i + 2] = '%';
+        buf[i + 3] = '\0';
+    } else {
+        buf[2] = '-';
+        buf[3] = '-';
+        buf[4] = '\0';
+    }
+
+    lv_label_set_text(battery_value[hand], buf);
+}
+
+/* Event context only: cache raw split battery values. No LVGL here. */
+static int portrait_event_cb(const zmk_event_t *eh)
+{
+    if (eh == NULL) {
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+
+    const struct zmk_peripheral_battery_state_changed *battery =
+        as_zmk_peripheral_battery_state_changed(eh);
+    if (battery != NULL && battery->source < ARRAY_SIZE(battery_level)) {
+        battery_level[battery->source] = battery->state_of_charge;
+        battery_connected[battery->source] = true;
+    }
+
+    const struct zmk_split_central_status_changed *split =
+        as_zmk_split_central_status_changed(eh);
+    if (split != NULL && split->slot < ARRAY_SIZE(battery_connected)) {
+        battery_connected[split->slot] = split->connected;
+    }
+
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(portrait_battery, portrait_event_cb);
+ZMK_SUBSCRIPTION(portrait_battery, zmk_peripheral_battery_state_changed);
+ZMK_SUBSCRIPTION(portrait_battery, zmk_split_central_status_changed);
+
+static void refresh_cb(lv_timer_t *timer)
 {
     (void)timer;
 
     uint8_t layer = (uint8_t)zmk_keymap_highest_layer_active();
-
-    if (layer == last_layer) {
-        return;
+    if (layer != last_layer) {
+        last_layer = layer;
+        set_layer_text(layer);
     }
 
-    last_layer = layer;
-    set_layer_text(layer);
+#if IS_ENABLED(CONFIG_ZMK_WPM)
+    int wpm = zmk_wpm_get_state();
+    if (wpm < 0) {
+        wpm = 0;
+    }
+    if (wpm > 999) {
+        wpm = 999;
+    }
+    if (wpm != last_wpm) {
+        char buf[4];
+        last_wpm = wpm;
+        u_to_str(buf, (unsigned)wpm);
+        lv_label_set_text(wpm_value, buf);
+    }
+#endif
+
+    struct zmk_endpoint_instance endpoint = zmk_endpoint_get_selected();
+    uint8_t output = endpoint.transport == ZMK_TRANSPORT_USB
+                         ? 1
+                         : (endpoint.transport == ZMK_TRANSPORT_BLE ? 2 : 0);
+    if (output != last_output) {
+        last_output = output;
+        lv_label_set_text_static(output_value,
+                                 output == 1 ? "USB" : (output == 2 ? "BLE" : "OFF"));
+    }
+
+    for (int hand = 0; hand < 2; hand++) {
+        uint8_t level = battery_level[hand];
+        bool valid = battery_connected[hand] && level > 0 && level <= 100;
+        uint8_t valid_flag = valid ? 1 : 0;
+
+        if (level != last_battery[hand] || valid_flag != last_battery_valid[hand]) {
+            last_battery[hand] = level;
+            last_battery_valid[hand] = valid_flag;
+            set_battery_text(hand, level, valid);
+        }
+    }
 }
 
 static void takeover_cb(lv_timer_t *timer)
 {
     lv_obj_t *screen = lv_screen_active();
 
-    /* ZMK creates the status screen asynchronously. If it is not there yet,
-     * keep the timer running and try again on the next period. An empty
-     * active screen is LVGL's default screen, not the Prospector one. */
+    /* ZMK creates the status screen asynchronously. An empty active screen is
+     * LVGL's default screen, not the Prospector one. */
     if (screen == NULL || lv_obj_get_child_count(screen) == 0) {
         return;
     }
@@ -140,21 +272,31 @@ static void takeover_cb(lv_timer_t *timer)
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
-    /* Four corners: red must be top-left on a correctly oriented panel. */
-    mk_box(screen, 0, 0, 40, 40, 0xE03030);       /* top-left: red */
-    mk_box(screen, 200, 0, 40, 40, 0x30C060);     /* top-right: green */
-    mk_box(screen, 0, 240, 40, 40, 0x3060E0);     /* bottom-left: blue */
-    mk_box(screen, 200, 240, 40, 40, 0xE0C030);   /* bottom-right: yellow */
+    /* Header */
+    mk_box(screen, 0, 0, 240, 40, 0x1B2420);
+    mk_label(screen, 0, 9, 240, 0xFFCA13, CONFIG_ZMK_KEYBOARD_NAME);
 
-    mk_label(screen, 0, 82, 240, 0x9AA08B, "LAYER");
-    layer_value_label = mk_label(screen, 10, 108, 220, 0xFFFFFF, "BASE");
+    /* Layer */
+    mk_label(screen, 0, 50, 240, 0x777C76, "LAYER");
+    layer_value = mk_label(screen, 10, 73, 220, 0xFFFFFF, "BASE");
 
-    /* Read once at takeover, then let the slow timer follow layer changes. */
+    /* WPM */
+    mk_label(screen, 0, 108, 240, 0x777C76, "WPM");
+    wpm_value = mk_label(screen, 0, 131, 240, 0xFFCA13, "0");
+
+    /* Battery: split source order, usually left then right. */
+    mk_label(screen, 0, 171, 240, 0x777C76, "BATTERY");
+    battery_value[0] = mk_label(screen, 20, 193, 200, 0xFFFFFF, "L --");
+    battery_value[1] = mk_label(screen, 20, 215, 200, 0xFFFFFF, "R --");
+
+    /* Output footer */
+    mk_box(screen, 0, 240, 240, 40, 0x1B2420);
+    output_value = mk_label(screen, 0, 249, 240, 0xFFCA13, "OFF");
+
     last_layer = (uint8_t)zmk_keymap_highest_layer_active();
     set_layer_text(last_layer);
-    lv_timer_create(layer_refresh_cb, LAYER_REFRESH_MS, NULL);
 
-    mk_label(screen, 0, 148, 240, 0x707070, "240 x 280");
+    lv_timer_create(refresh_cb, REFRESH_MS, NULL);
 }
 
 static int display_takeover_init(void)

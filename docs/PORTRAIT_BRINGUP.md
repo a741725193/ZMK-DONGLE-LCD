@@ -29,12 +29,24 @@ symbol. The app object must be the one linked.
 | bottom-left | blue |
 | bottom-right | yellow |
 
-Centre text (step 3): `LAYER` and the current keymap layer name
-(`BASE` by default), plus `240 x 280` at the bottom.
+Step 4 layout:
 
-Step 3 reads the layer name once at takeover and then polls the active layer
-from one 1-second LVGL timer. The label is only written when the layer index
-changes. It still does not use an event listener or a formatting library.
+```text
+SOFLE                 (header)
+LAYER
+BASE
+WPM
+0
+BATTERY
+L 85%
+R 90%
+USB / BLE / OFF       (footer)
+```
+
+One 1-second LVGL timer polls the layer, WPM and endpoint state, and reads the
+cached peripheral battery values. Labels are only written when their value
+changes. Split battery events only update a small cache; they never touch
+LVGL. Still no `lv_label_set_text_fmt()` / `snprintf()` in the display thread.
 
 If the image is upside down, add:
 
@@ -68,9 +80,8 @@ module-side widget initialisation still happens.
 | 1 | Native 240x280 orientation + four-corner static pattern | done |
 | 2 | Current keymap layer name, read once at takeover | done |
 | 3 | Layer label updated by a 1 s LVGL timer (no events) | done |
-| 4 | WPM | next |
-| 5 | Left/right battery, one at a time | |
-| 6 | USB/BLE output and modifiers | |
+| 4 | WPM, split battery cache, USB/BLE output | done |
+| 5 | Modifier row and visual polish | next |
 
 Keep the first live update slow (1-2 s), and do not use
 `lv_label_set_text_fmt()` or `snprintf()` on this target.
