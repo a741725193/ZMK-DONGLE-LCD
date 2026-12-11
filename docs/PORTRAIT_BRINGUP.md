@@ -38,15 +38,18 @@ BASE
 WPM
 0
 BATTERY
-L 85%
-R 90%
+85%
+90%
 USB / BLE / OFF       (footer)
 ```
 
-One 1-second LVGL timer polls the layer, WPM and endpoint state, and reads the
-cached peripheral battery values. Labels are only written when their value
-changes. Split battery events only update a small cache; they never touch
-LVGL. Still no `lv_label_set_text_fmt()` / `snprintf()` in the display thread.
+Battery rows show only the percentage, or `--` when no value is available.
+There is no L/R label because ZMK's split source index is pairing order, not a
+physical side. One 1-second LVGL timer polls the layer, WPM and endpoint state,
+and reads the cached peripheral battery values. Labels are only written when
+their value changes. Split battery events only update a small cache; they never
+touch LVGL. Still no `lv_label_set_text_fmt()` / `snprintf()` in the display
+thread.
 
 If the image is upside down, add:
 
