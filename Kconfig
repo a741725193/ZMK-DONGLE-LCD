@@ -98,6 +98,30 @@ config ZMK_DONGLE_LCD_USER_NAME
       name is displayed. The name uses the same font size as the layer name
       strip.
 
+config ZMK_DONGLE_LCD_DISPLAY_IDLE
+    bool "Blank the LCD and turn the backlight off after inactivity"
+    default n
+    depends on ZMK_DISPLAY
+    help
+      Start an independent idle timer on the dongle and reset it on split key
+      position events, Zephyr input events (trackball / touchpad / pointer
+      buttons) and ZMK sensor events (encoder).
+
+      After the timeout the ST7789 panel is blanked (DISP_OFF) and the display
+      backlight is turned off. The next activity unblanks the panel and
+      restores the backlight. This does not rely on ZMK's activity state,
+      which does not always follow split activity on a central.
+
+config ZMK_DONGLE_LCD_IDLE_TIMEOUT_MS
+    int "Idle timeout before the LCD is blanked (ms)"
+    default 300000
+    range 1000 3600000
+    depends on ZMK_DONGLE_LCD_DISPLAY_IDLE
+    help
+      Time without keyboard, trackball, touchpad or encoder activity before
+      the panel is blanked and the backlight is turned off. The default is
+      five minutes.
+
 config ZMK_DONGLE_LCD_PORTRAIT_MINIMAL
     bool "Minimal portrait 240x280 bring-up screen"
     default n
