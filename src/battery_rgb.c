@@ -49,7 +49,7 @@ BUILD_ASSERT(DT_PROP(BATTERY_RGB_NODE, chain_length) <= MAX_LEDS,
 
 #define BLINK_PERIOD_MS 500
 #define LOW_THRESHOLD 20
-#define BREATH_PERIOD_MS 40
+#define BREATH_PERIOD_MS 80
 
 static uint8_t battery_levels[ZMK_SPLIT_BLE_PERIPHERAL_COUNT];
 static bool battery_reported[ZMK_SPLIT_BLE_PERIPHERAL_COUNT];
