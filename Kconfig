@@ -52,6 +52,22 @@ config ZMK_BATTERY_RGB_BRIGHTNESS
 # Display theme
 # ---------------------------------------------------------------------------
 
+choice ZMK_DONGLE_LCD_UI_THEME
+    prompt "Portrait LCD UI theme"
+    default ZMK_DONGLE_LCD_UI_THEME_OPERATOR
+    depends on ZMK_DISPLAY
+
+config ZMK_DONGLE_LCD_UI_THEME_OPERATOR
+    bool "Operator (original main UI)"
+
+config ZMK_DONGLE_LCD_UI_THEME_V3
+    bool "V3 (Morandi + bright yellow)"
+
+config ZMK_DONGLE_LCD_UI_THEME_A
+    bool "A (industrial)"
+
+endchoice
+
 config ZMK_DONGLE_LCD_INDUSTRIAL_THEME
     bool "INDUSTRIAL status-screen theme"
     default n

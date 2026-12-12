@@ -1,13 +1,30 @@
 ---
-# Standalone compile test for ZMK-DONGLE-LCD.
+# Standalone compile tests for ZMK-DONGLE-LCD.
+#
+# Three portrait UI themes share the same hardware/display stack:
+#   operator = original Operator UI from main
+#   v3       = Morandi + bright yellow
+#   a        = industrial A-UI
 #
 # The module's config/ directory provides the default keymap, transform,
-# physical layout and keyboard name, so this target builds without any
+# physical layout and keyboard name, so these targets build without any
 # keyboard repository. When used by a keyboard, the keyboard's config/
 # replaces those defaults automatically.
 include:
   - board: eyelash_nano
     shield: dongle-lcd
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
-    artifact-name: dongle-lcd-standalone
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_UI_THEME_OPERATOR=y
+    artifact-name: dongle-lcd-operator
+
+  - board: eyelash_nano
+    shield: dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_UI_THEME_V3=y -DCONFIG_ZMK_DONGLE_LCD_BRIGHTNESS=100
+    artifact-name: dongle-lcd-v3
+
+  - board: eyelash_nano
+    shield: dongle-lcd
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n -DCONFIG_ZMK_DONGLE_LCD_UI_THEME_A=y -DCONFIG_ZMK_DONGLE_LCD_BRIGHTNESS=100
+    artifact-name: dongle-lcd-a

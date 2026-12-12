@@ -20,13 +20,26 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM)
   zephyr_library_include_directories(${ZEPHYR_BASE}/drivers)
   zephyr_library_include_directories(${CMAKE_SOURCE_DIR}/include)
   zephyr_library_include_directories(${ZMK_DONGLE_LCD_ROOT}/include)
+
+  if(CONFIG_ZMK_DONGLE_LCD_UI_THEME_A)
+    set(UI_DIR industrial_a)
+    set(UI_SCREEN a_status_screen.c)
+  elseif(CONFIG_ZMK_DONGLE_LCD_UI_THEME_V3)
+    set(UI_DIR operator_v3)
+    set(UI_SCREEN status_screen.c)
+  else()
+    set(UI_DIR operator_portrait)
+    set(UI_SCREEN status_screen.c)
+  endif()
+
   zephyr_library_include_directories(
-    ${ZMK_DONGLE_LCD_ROOT}/src/ui/operator_portrait
+    ${ZMK_DONGLE_LCD_ROOT}/src/ui/${UI_DIR}
   )
 
-  # custom_status_screen.c includes status_screen.c; do not compile it twice.
-  file(GLOB UI_SOURCES ${ZMK_DONGLE_LCD_ROOT}/src/ui/operator_portrait/*.c)
-  list(FILTER UI_SOURCES EXCLUDE REGEX "status_screen\\.c$")
+  # custom_status_screen.c includes the selected status screen; do not compile
+  # it twice.
+  file(GLOB UI_SOURCES ${ZMK_DONGLE_LCD_ROOT}/src/ui/${UI_DIR}/*.c)
+  list(REMOVE_ITEM UI_SOURCES ${ZMK_DONGLE_LCD_ROOT}/src/ui/${UI_DIR}/${UI_SCREEN})
 
   file(GLOB FONT_SOURCES ${ZMK_DONGLE_LCD_ROOT}/src/ui/fonts/*.c)
 
