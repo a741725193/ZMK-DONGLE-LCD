@@ -14,8 +14,8 @@
 #define DISPLAY_COLOR_BG               0x5e6d59
 #define DISPLAY_COLOR_BG_ALT           0x72816b
 #define DISPLAY_COLOR_INK              0x12160e
-#define DISPLAY_COLOR_GOLD             0xc08a2e
-#define DISPLAY_COLOR_GOLD_SOFT        0xe0b368
+#define DISPLAY_COLOR_GOLD             0xffd700
+#define DISPLAY_COLOR_GOLD_SOFT        0xffd700
 
 #define DISPLAY_COLOR_MOD_ACTIVE       DISPLAY_COLOR_GOLD_SOFT
 #define DISPLAY_COLOR_MOD_INACTIVE     0xc6d0bc
