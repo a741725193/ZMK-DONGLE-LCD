@@ -35,8 +35,8 @@ static const struct device *display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 static const struct device *pwm_leds = DEVICE_DT_GET_ONE(pwm_leds);
 #define DISP_BL DT_NODE_CHILD_IDX(DT_NODELABEL(disp_bl))
 
-#ifndef CONFIG_PROSPECTOR_FIXED_BRIGHTNESS
-#define CONFIG_PROSPECTOR_FIXED_BRIGHTNESS 100
+#ifndef CONFIG_ZMK_DONGLE_LCD_BRIGHTNESS
+#define CONFIG_ZMK_DONGLE_LCD_BRIGHTNESS 100
 #endif
 
 static atomic_t screen_off;
@@ -101,7 +101,7 @@ static void wake_work_cb(struct k_work *work) {
     }
     if (device_is_ready(pwm_leds)) {
         led_set_brightness(pwm_leds, DISP_BL,
-                           CONFIG_PROSPECTOR_FIXED_BRIGHTNESS);
+                           CONFIG_ZMK_DONGLE_LCD_BRIGHTNESS);
     }
 
     /* Bring the RGB indicator back with the screen. */

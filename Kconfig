@@ -98,6 +98,64 @@ config ZMK_DONGLE_LCD_USER_NAME
       name is displayed. The name uses the same font size as the layer name
       strip.
 
+config ZMK_DONGLE_LCD_PROFILE_COUNT
+    int "Number of BLE host profiles"
+    default 5
+    range 1 10
+    depends on ZMK_DISPLAY
+    help
+      Host profiles drawn by the portrait output widget, numbered 0..N-1.
+      CONFIG_BT_MAX_PAIRED is derived as this value plus
+      CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS, so a keyboard only needs to
+      provide its number of split halves.
+
+config ZMK_DONGLE_LCD_BRIGHTNESS
+    int "LCD backlight brightness (percent)"
+    default 80
+    range 1 100
+    depends on ZMK_DISPLAY
+    help
+      Fixed backlight brightness for the ST7789 panel. This dongle has no
+      ambient light sensor, so the value is applied at boot and on wake from
+      display idle.
+
+config ZMK_DONGLE_LCD_LAYER_NAME_UPPERCASE
+    bool "Display layer names in uppercase"
+    default y
+    depends on ZMK_DISPLAY
+    help
+      Layer names come from the keyboard keymap's display-name properties.
+      Enable this to upper-case them in the 28px layer strip.
+
+config ZMK_DONGLE_LCD_SHOW_MODIFIERS
+    bool "Display modifier key indicators"
+    default y
+    depends on ZMK_DISPLAY
+
+config ZMK_DONGLE_LCD_MODIFIER_ORDER
+    string "Modifier display order"
+    default "GACS"
+    depends on ZMK_DONGLE_LCD_SHOW_MODIFIERS
+    help
+      Four characters, each of G/A/C/S exactly once: G=GUI/CMD,
+      A=ALT/OPT, C=CTRL, S=SHIFT.
+
+choice ZMK_DONGLE_LCD_MODIFIER_OS
+    prompt "Modifier label style"
+    default ZMK_DONGLE_LCD_MODIFIER_OS_MAC
+    depends on ZMK_DONGLE_LCD_SHOW_MODIFIERS
+
+config ZMK_DONGLE_LCD_MODIFIER_OS_GENERIC
+    bool "Generic (GUI, ALT, CTRL, SHFT)"
+
+config ZMK_DONGLE_LCD_MODIFIER_OS_WINDOWS
+    bool "Windows (WIN, ALT, CTRL, SHFT)"
+
+config ZMK_DONGLE_LCD_MODIFIER_OS_MAC
+    bool "Mac (CMD, OPT, CTRL, SHFT)"
+
+endchoice
+
 config ZMK_DONGLE_LCD_DISPLAY_IDLE
     bool "Blank the LCD and turn the backlight off after inactivity"
     default n

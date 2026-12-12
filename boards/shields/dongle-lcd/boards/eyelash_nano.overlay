@@ -1,13 +1,9 @@
 /*
  * ZMK-DONGLE-LCD - eyelash_nano board overlay
  *
- * ST7789 LCD wiring used by the dongle PCB. The prospector_adapter shield
- * has its own eyelash_nano overlay (nice_nano-style pins); this file is
- * processed after it because the build uses:
- *
- *     shield: prospector_adapter dongle-lcd
- *
- * so the pin assignments here win.
+ * ST7789 LCD wiring used by the dongle PCB. The panel node itself lives in
+ * dongle_lcd.dtsi; this file only provides the board-specific pins and the
+ * SPI / PWM controllers.
  *
  *   ST7789V (SPI3 + MIPI-DBI):
  *     SCK  = P0.19
@@ -53,14 +49,18 @@
 };
 
 disp_spi: &spi3 {
+    status = "okay";
     pinctrl-0 = <&dongle_lcd_spi3_default>;
     pinctrl-1 = <&dongle_lcd_spi3_sleep>;
+    pinctrl-names = "default", "sleep";
     cs-gpios = <&gpio0 17 GPIO_ACTIVE_LOW>;
 };
 
 &pwm1 {
+    status = "okay";
     pinctrl-0 = <&dongle_lcd_pwm1_default>;
     pinctrl-1 = <&dongle_lcd_pwm1_sleep>;
+    pinctrl-names = "default", "sleep";
 };
 
 / {
@@ -71,16 +71,10 @@ disp_spi: &spi3 {
 };
 
 /*
- * The prospector_adapter eyelash_nano overlay enables the APDS9960 ambient
- * light sensor on i2c0 with default pins P0.17 (SCL) / P0.20 (SDA).
- * P0.17 is the display chip-select here, so i2c0 init steals the CS line
- * and every panel write is lost (driver init still logs the orientation,
- * the screen stays black). This dongle has no ALS: disable both.
+ * The dongle has no I2C device. P0.17 is the display chip-select, so keeping
+ * i2c0 disabled also prevents its default pin mapping from stealing the CS
+ * line.
  */
-&apds9960 {
-    status = "disabled";
-};
-
 &i2c0 {
     status = "disabled";
 };
