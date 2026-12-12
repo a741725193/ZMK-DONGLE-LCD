@@ -8,8 +8,9 @@
   :root {
     --bg: #5e6d59;
     --ink: #12160e;
-    --gold: #e3b341;
-    --gold-soft: #f0cf7a;
+    --gold: #c08a2e;
+    --gold-soft: #e0b368;
+    --bright: 1.125;
     --bar-off: #4b5946;
     --dot-off: #3d4938;
     --batt-ring: #2a3228;
@@ -69,6 +70,7 @@
     transform: scale(var(--s));
     transform-origin: top left;
     font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+    filter: brightness(var(--bright));
   }
 
   /* hazard tape */
@@ -280,8 +282,8 @@
     <span class="eyebrow">V3-B · final preview</span>
     <h1>朋克警示 · <em>#5E6D59</em></h1>
     <p class="sub">
-      固件实现前的最终交互稿。背景、金黄、黑铭牌、危险条纹、切角与代码里的
-      <b>display_colors.h</b> / <b>decorations.c</b> 一致；点击屏幕或右侧面板切换状态。
+      固件实现前的最终交互稿。背景、旧金 <b>#C08A2E</b>、黑铭牌、危险条纹、切角与代码里的
+      <b>display_colors.h</b> / <b>decorations.c</b> 一致；背光按 90% 模拟。点击屏幕或右侧面板切换状态。
     </p>
 
     <div class="stage" id="stage">
@@ -414,7 +416,7 @@
       <h2>配色（固件实际值）</h2>
       <div class="palette">
         <span class="palette-item"><i style="background:#5e6d59"></i>背景<code>#5E6D59</code></span>
-        <span class="palette-item"><i style="background:#e3b341"></i>金黄<code>#E3B341</code></span>
+        <span class="palette-item"><i style="background:#c08a2e"></i>旧金<code>#C08A2E</code></span>
         <span class="palette-item"><i style="background:#12160e"></i>黑铭牌<code>#12160E</code></span>
         <span class="palette-item"><i style="background:#4b5946"></i>WPM 未激活<code>#4B5946</code></span>
         <span class="palette-item"><i style="background:#a9b5a1"></i>已配置通道<code>#A9B5A1</code></span>

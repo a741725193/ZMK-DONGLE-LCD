@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZMK-DONGLE-LCD · 金黄候选 × 接收器亮度</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    --bright: 1;
+    min-height: 100vh;
+    padding: 38px 28px 64px;
+    background:
+      radial-gradient(1000px 560px at 10% 0%, #26301f 0%, transparent 60%),
+      radial-gradient(800px 520px at 100% 100%, #2a2414 0%, transparent 55%),
+      #0e110d;
+    color: #eae5d3;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  .page { width: 100%; max-width: 1320px; }
+  .hero { max-width: 980px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 12px; border-radius: 999px;
+    border: 1px solid rgba(227,179,65,.4);
+    background: rgba(227,179,65,.09);
+    color: #e8c46a; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase;
+  }
+  h1 { margin: 14px 0 9px; font-size: 28px; line-height: 1.25; font-weight: 650; }
+  h1 em { color: #e3b341; font-style: normal; }
+  .lede { margin: 0; color: #a9ab98; font-size: 13.5px; line-height: 1.75; }
+  .lede b { color: #eae5d3; font-weight: 600; }
+
+  .toolbar {
+    margin: 22px 0 8px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #2b2f27;
+    border-radius: 14px;
+    background: #141813;
+  }
+  .toolbar label { font-size: 13px; color: #cfd5c4; }
+  .toolbar input[type="range"] { width: 240px; accent-color: #e3b341; }
+  .bright-value {
+    min-width: 52px;
+    font-family: "Bahnschrift", "DIN Alternate", sans-serif;
+    font-size: 15px; color: #e8c46a; letter-spacing: .04em;
+  }
+  .quick { display: flex; gap: 7px; }
+  .quick button {
+    border: 1px solid #343a2c; background: #1c2118; color: #dbe0cf;
+    border-radius: 7px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+  }
+  .quick button.active { background: #e3b341; border-color: #e3b341; color: #12160e; font-weight: 650; }
+  .toolbar .hint { color: #7f8975; font-size: 11.5px; margin-left: auto; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 20px;
+  }
+  .card {
+    border: 1px solid #2a2e26;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #171b15 0%, #10130e 100%);
+    padding: 18px 18px 20px;
+    box-shadow: 0 16px 42px rgba(0,0,0,.35);
+  }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .card-index { color: #5f6456; font-family: "Bahnschrift", "DIN Alternate", sans-serif; font-size: 11px; letter-spacing: .2em; }
+  .card h2 { margin: 2px 0 0; font-size: 18px; font-weight: 650; }
+  .gold-chip { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #8f9583; }
+  .gold-chip i { width: 26px; height: 26px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3), 0 2px 8px rgba(0,0,0,.35); }
+
+  .frame {
+    --s: 2.25;
+    width: calc(240px * var(--s));
+    height: calc(280px * var(--s));
+    max-width: 100%;
+    position: relative;
+    margin: 0 auto;
+    filter: drop-shadow(0 14px 26px rgba(0,0,0,.45));
+  }
+  .screen {
+    width: 240px; height: 280px;
+    position: relative; overflow: hidden;
+    background: var(--bg);
+    transform: scale(var(--s));
+    transform-origin: top left;
+    font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+    filter: brightness(var(--bright));
+  }
+  .screen::before {
+    content: "";
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left top / 100% 6px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left 114px / 6px 62px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) right 114px / 6px 62px no-repeat;
+  }
+  .screen { --bg: #5e6d59; --ink: #12160e; --bar-off: #4b5946; --dot-off: #3d4938; --batt-ring: #2a3228; --disc: #394236; --mod-off: #c6d0bc; --slot-conf: #a9b5a1; }
+  .wpm-bars { position: absolute; left: 17px; top: 8px; z-index: 1; width: 206px; height: 62px; display: flex; gap: 2px; align-items: stretch; }
+  .bar { flex: 0 0 6px; height: 62px; background: var(--bar-off); }
+  .bar.on { background: var(--gold); }
+  .wpm-num {
+    position: absolute; left: 10px; top: 8px; z-index: 2;
+    padding: 0 10px 0 5px;
+    background: var(--ink); color: var(--gold);
+    font-size: 31px; font-weight: 650; line-height: 1.25; letter-spacing: -.03em;
+    border: 1px solid var(--gold);
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 86% 100%, 0 100%);
+  }
+  .wpm-name {
+    position: absolute; left: 98px; top: 8px; z-index: 2;
+    width: 132px; height: 28px;
+    background: var(--gold); color: var(--ink);
+    font-size: 24px; font-weight: 750; line-height: 28px; text-align: center;
+    letter-spacing: .06em; white-space: nowrap; overflow: hidden;
+    clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+  }
+  .layer-name {
+    position: absolute; left: 10px; top: 70px; z-index: 1;
+    width: 220px; height: 28px;
+    background: var(--ink); color: var(--gold);
+    font-size: 24px; font-weight: 600; line-height: 28px; text-align: center;
+    letter-spacing: .2em; white-space: nowrap; overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, 98.5% 100%, 0 100%);
+  }
+  .layer-dots { position: absolute; left: 10px; top: 102px; z-index: 1; width: 220px; height: 6px; display: flex; gap: 3px; }
+  .dot { flex: 1 1 0; height: 6px; border-radius: 3px; background: var(--dot-off); }
+  .dot.on { background: var(--gold); }
+  .battery { position: absolute; left: 54px; top: 114px; width: 132px; height: 62px; z-index: 1; }
+  .cell {
+    position: absolute; top: 2px; width: 58px; height: 58px; border-radius: 50%;
+    background: conic-gradient(var(--gold) calc(var(--pct) * 1%), var(--batt-ring) 0);
+  }
+  .cell:nth-child(1) { left: 0; }
+  .cell:nth-child(2) { left: 66px; }
+  .cell::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--ink); }
+  .cell .pct { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; color: var(--gold); font-size: 24px; font-weight: 650; letter-spacing: -.02em; }
+  .cell.disc { background: conic-gradient(var(--disc) 0 100%); }
+  .cell.disc::after { inset: 2px; }
+  .cell.disc .pct { color: #94a088; }
+  .output { position: absolute; left: 8px; top: 182px; width: 116px; height: 62px; z-index: 1; }
+  .out-row { display: flex; gap: 2px; height: 29px; }
+  .out-btn {
+    width: 56px; height: 29px; display: grid; place-items: center;
+    font-size: 20px; font-weight: 650; line-height: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 86% 100%, 0 100%);
+  }
+  .out-btn.usb.on { background: var(--gold); color: var(--ink); }
+  .out-btn.usb.off { background: transparent; border: 2px solid #8b957f; color: #8b957f; font-weight: 500; }
+  .out-btn.ble.on { background: var(--gold); color: var(--ink); }
+  .out-btn.ble.off { background: transparent; border: 2px solid var(--gold); color: var(--gold); font-weight: 500; }
+  .slots { display: flex; gap: 2px; margin-top: 4px; height: 29px; }
+  .slot {
+    flex: 1 1 0; height: 29px; display: grid; place-items: center; font-size: 20px;
+    background: var(--ink); color: #94a088;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 10% 100%);
+  }
+  .slot.current { background: var(--gold); color: var(--ink); font-weight: 700; }
+  .slot.bonded { background: var(--slot-conf); color: var(--ink); font-weight: 650; }
+  .caps-badge {
+    position: absolute; left: 148px; top: 182px; z-index: 1;
+    width: 84px; height: 60px;
+    border: 2px solid var(--gold); background: var(--gold); color: var(--ink);
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
+  }
+  .lock-shackle { position: absolute; left: 31px; top: -1px; width: 14px; height: 12px; border: 2px solid currentColor; border-radius: 6px; }
+  .lock-body { position: absolute; left: 27px; top: 9px; width: 22px; height: 14px; border: 2px solid currentColor; border-radius: 3px; background: var(--gold); }
+  .caps-text { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: .04em; line-height: 1; }
+  .mods { position: absolute; left: 5px; top: 252px; z-index: 1; width: 230px; height: 24px; display: flex; align-items: center; justify-content: space-between; letter-spacing: .06em; }
+  .mod { font-size: 20px; line-height: 1; color: var(--mod-off); }
+  .mod.on { color: var(--gold); font-weight: 650; }
+  .sep { width: 2px; height: 24px; flex: 0 0 2px; background: var(--ink); }
+
+  .note { margin: 14px 0 0; color: #8f9583; font-size: 12px; line-height: 1.65; }
+  .note b { color: #d8d3bd; font-weight: 600; }
+  .footer { margin-top: 30px; border-top: 1px solid #252a22; padding-top: 18px; color: #858b79; font-size: 12.5px; line-height: 1.8; max-width: 980px; }
+  .footer b { color: #cbc6af; }
+
+  @media (max-width: 1120px) { .grid { grid-template-columns: 1fr; max-width: 620px; margin-left: auto; margin-right: auto; } }
+  @media (max-width: 700px) {
+    body { padding: 22px 13px 48px; }
+    .card { padding: 14px 13px 16px; }
+    .frame { --s: 1.55; }
+    h1 { font-size: 23px; }
+    .toolbar .hint { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <span class="eyebrow">gold study · brightness</span>
+    <h1>金黄色的 <em>4 组候选</em> × 接收器亮度</h1>
+    <p class="lede">
+      当前金色是 <b>#E3B341</b>，偏亮黄。下面四组从暖琥珀到旧金逐级变化，背景、黑铭牌、危险条纹不变。
+      亮度滑杆模拟背光从 80（当前）提高到 100 的效果，实际固件通过 <code>CONFIG_ZMK_DONGLE_LCD_BRIGHTNESS</code> 调整。
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <label for="brightness">背光亮度</label>
+    <input type="range" id="brightness" min="80" max="100" value="80">
+    <span class="bright-value" id="brightValue">80%</span>
+    <div class="quick">
+      <button data-b="80" class="active">80 当前</button>
+      <button data-b="90">90</button>
+      <button data-b="95">95</button>
+      <button data-b="100">100</button>
+    </div>
+    <span class="hint">CSS 近似；实际 PWM 亮度提升会增加功耗，建议 90–95</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="footer">
+    <b>怎么选</b>：想要更“金黄”但仍亮 → G1 暖金；想要更抢眼 → G2 亮金；想要更工业、更旧 → G3 深金。
+    金色越深，文字和细线的对比越低，实机上 16-bit RGB565 还会有轻微量化差异。
+    确定金色后，我会把亮度从 80 提到你选的档位，再重新编译。
+  </div>
+</div>
+
+<script>
+  const variants = [
+    { id: 'G0', name: '当前金', hex: '#E3B341', desc: '现在的颜色，偏亮黄，和深绿背景对比最直接。' },
+    { id: 'G1', name: '暖金黄', hex: '#D9A62E', desc: '更暖、更琥珀，少一点柠檬黄，整体更像黄铜。' },
+    { id: 'G2', name: '亮金黄', hex: '#F0B429', desc: '更亮、更饱和，金色块和数字最抢眼。' },
+    { id: 'G3', name: '旧金', hex: '#C08A2E', desc: '更深、更沉，工业味最重，对比略低。' },
+  ];
+
+  const screenTemplate = (v) => `
+    <div class="screen" style="--gold:${v.hex}" role="img" aria-label="${v.name} ${v.hex}" tabindex="0">
+      <div class="wpm-bars"></div>
+      <div class="wpm-num">42</div>
+      <div class="wpm-name">SOFLE</div>
+      <div class="layer-name">BASE</div>
+      <div class="layer-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <div class="battery"><div class="cell" style="--pct:85"><div class="pct">85</div></div><div class="cell" style="--pct:62"><div class="pct">62</div></div></div>
+      <div class="output">
+        <div class="out-row"><div class="out-btn usb on">USB</div><div class="out-btn ble off">BLE</div></div>
+        <div class="slots"><div class="slot current">0</div><div class="slot bonded">1</div><div class="slot bonded">2</div><div class="slot">3</div><div class="slot">4</div></div>
+      </div>
+      <div class="caps-badge active"><div class="lock-shackle"></div><div class="lock-body"></div><div class="caps-text">CAPS</div></div>
+      <div class="mods"><div class="mod">CMD</div><div class="sep"></div><div class="mod">OPT</div><div class="sep"></div><div class="mod on">CTRL</div><div class="sep"></div><div class="mod">SHFT</div></div>
+    </div>`;
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = variants.map((v) => `
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-index">${v.id} / GOLD</div>
+          <h2>${v.name}</h2>
+        </div>
+        <div class="gold-chip"><i style="background:${v.hex}"></i>${v.hex}</div>
+      </div>
+      <div class="frame">${screenTemplate(v)}</div>
+      <p class="note">${v.desc}</p>
+    </article>
+  `).join('');
+
+  document.querySelectorAll('.wpm-bars').forEach((host) => {
+    for (let i = 0; i < 26; i++) {
+      const b = document.createElement('div');
+      b.className = 'bar' + (i < 9 ? ' on' : '');
+      host.appendChild(b);
+    }
+  });
+
+  const slider = document.getElementById('brightness');
+  const value = document.getElementById('brightValue');
+  const quickButtons = Array.from(document.querySelectorAll('.quick button'));
+
+  function applyBrightness(b) {
+    document.body.style.setProperty('--bright', String(b / 80));
+    value.textContent = b + '%';
+    quickButtons.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.b) === b));
+  }
+
+  slider.addEventListener('input', () => applyBrightness(Number(slider.value)));
+  quickButtons.forEach((btn) => btn.addEventListener('click', () => {
+    slider.value = btn.dataset.b;
+    applyBrightness(Number(btn.dataset.b));
+  }));
+  applyBrightness(80);
+</script>
+</body>
+</html>
