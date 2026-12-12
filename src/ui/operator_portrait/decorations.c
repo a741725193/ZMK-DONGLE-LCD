@@ -1,5 +1,7 @@
 #include "decorations.h"
 
+#include "draw/lv_draw_triangle.h"
+
 #include "display_colors.h"
 
 #define HAZARD_TILE_SIZE 8
