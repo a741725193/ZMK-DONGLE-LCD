@@ -82,7 +82,7 @@ static void init_styles(void) {
     lv_style_set_text_color(&style_label_disconnected, lv_color_hex(DISPLAY_COLOR_BATTERY_DISCONNECTED_LABEL));
 
     lv_style_init(&style_label_connected);
-    lv_style_set_text_color(&style_label_connected, lv_color_hex(0x000000));
+    lv_style_set_text_color(&style_label_connected, lv_color_hex(DISPLAY_COLOR_BATTERY_LABEL));
 
     lv_style_init(&style_battery_label_disconnected);
     lv_style_set_text_color(&style_battery_label_disconnected, lv_color_hex(DISPLAY_COLOR_BATTERY_DISCONNECTED_FILL));

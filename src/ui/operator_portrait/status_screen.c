@@ -7,6 +7,7 @@
 #include "output.h"
 #include "caps_indicator.h"
 #include "layout_dims.h"
+#include "display_colors.h"
 
 #include <fonts.h>
 
@@ -19,7 +20,7 @@ static struct zmk_widget_caps_indicator caps_indicator_widget;
 
 lv_obj_t *zmk_display_status_screen() {
     lv_obj_t *screen = lv_obj_create(NULL);
-    lv_obj_set_style_bg_color(screen, lv_color_hex(0x000000), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(screen, lv_color_hex(DISPLAY_COLOR_BG), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(screen, 255, LV_PART_MAIN);
 
     zmk_widget_modifier_indicator_init(&modifier_indicator_widget, screen);

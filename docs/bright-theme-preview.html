@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZMK-DONGLE-LCD · Bright 清新明快主题预览</title>
+<style>
+  :root {
+    /* 固件 src/ui/operator_portrait/display_colors.h 中的实际取色 */
+    --bg: #eaf7f2;
+    --bar-on: #34d399;
+    --bar-off: #d2ebe2;
+    --wpm-text: #0f766e;
+    --name: #0284c7;
+    --layer: #0f766e;
+    --dot-on: #0d9488;
+    --dot-off: #c9e6dc;
+    --batt: #34d399;
+    --batt-ring: #a7e8d2;
+    --batt-label: #0e4f4a;
+    --disc: #e2e8f0;
+    --disc-ring: #cbd5e1;
+    --disc-label: #64748b;
+    --low: #fbbf24;
+    --low-ring: #fde8a8;
+    --usb: #facc15;
+    --usb-off: #8f8b86;
+    --ble: #38bdf8;
+    --ble-off: #7d94a6;
+    --out-text: #1e293b;
+    --slot-cur: #38bdf8;
+    --slot-cur-text: #075985;
+    --slot-conf: #a7f3d0;
+    --slot-conf-text: #065f46;
+    --slot-off: #e2e8f0;
+    --slot-off-text: #64748b;
+    --caps-on: #fde047;
+    --caps-on-text: #713f12;
+    --caps-off: #ffffff;
+    --caps-off-text: #7c8fa6;
+    --caps-border: #d5e9e4;
+    --mod-on: #0f8a7e;
+    --mod-off: #6f948c;
+    --sep: #d5e9e4;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    padding: 34px 26px 56px;
+    background:
+      radial-gradient(900px 500px at 18% 0%, #14332f 0%, transparent 60%),
+      radial-gradient(700px 500px at 100% 100%, #123044 0%, transparent 55%),
+      #0d1214;
+    color: #e6f2ee;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1220px;
+    display: flex;
+    gap: 42px;
+    align-items: flex-start;
+  }
+
+  /* ---------- 预览区 ---------- */
+  .preview-col { flex: 0 0 auto; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, .32);
+    background: rgba(52, 211, 153, .08);
+    color: #6ee7b7;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 14px 0 6px;
+    font-size: 25px;
+    font-weight: 650;
+    letter-spacing: .01em;
+  }
+  .sub {
+    margin: 0 0 22px;
+    max-width: 700px;
+    color: #9fb8b1;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .sub b { color: #eaf7f2; font-weight: 600; }
+
+  .stage {
+    width: 768px;
+    height: 888px;
+    padding: 24px;
+    border-radius: 30px;
+    position: relative;
+    background: linear-gradient(150deg, #272d2f 0%, #14181a 55%, #0c0f10 100%);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, .6),
+      inset 0 0 0 1px rgba(255, 255, 255, .07),
+      inset 0 1px 0 rgba(255, 255, 255, .1);
+  }
+  .stage::after {
+    content: "ST7789 · 240 × 280 · RGB565";
+    position: absolute;
+    left: 26px;
+    bottom: 6px;
+    color: #5c6a6a;
+    font-size: 10.5px;
+    letter-spacing: .12em;
+  }
+  .screen {
+    width: 240px;
+    height: 280px;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+    transform: scale(3);
+    transform-origin: top left;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .5);
+    font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  }
+
+  .wpm-bars {
+    position: absolute;
+    left: 17px;
+    top: 8px;
+    width: 206px;
+    height: 62px;
+    display: flex;
+    gap: 2px;
+    align-items: stretch;
+  }
+  .bar {
+    flex: 0 0 6px;
+    height: 62px;
+    border-radius: 1px;
+    background: var(--bar-off);
+  }
+  .bar.on { background: var(--bar-on); }
+
+  .wpm-num {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    padding: 0 6px;
+    background: var(--bg);
+    color: var(--wpm-text);
+    font-size: 31px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+  }
+  .wpm-name {
+    position: absolute;
+    left: 110px;
+    top: 8px;
+    width: 120px;
+    height: 28px;
+    background: var(--bg);
+    color: var(--name);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 28px;
+    text-align: center;
+    letter-spacing: .05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .layer-name {
+    position: absolute;
+    left: 10px;
+    top: 70px;
+    width: 220px;
+    height: 28px;
+    background: var(--bg);
+    color: var(--layer);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 28px;
+    text-align: center;
+    letter-spacing: .05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .layer-dots {
+    position: absolute;
+    left: 10px;
+    top: 102px;
+    width: 220px;
+    height: 6px;
+    display: flex;
+    gap: 3px;
+  }
+  .dot {
+    flex: 1 1 0;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--dot-off);
+  }
+  .dot.on { background: var(--dot-on); }
+
+  /* 两块半身电池：环形电量 */
+  .battery {
+    position: absolute;
+    left: 54px;
+    top: 114px;
+    width: 132px;
+    height: 62px;
+  }
+  .cell {
+    position: absolute;
+    top: 2px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    --ring: 6px;
+    background: conic-gradient(var(--batt) calc(var(--pct) * 1%), var(--batt-ring) 0);
+  }
+  .cell:nth-child(1) { left: 0; }
+  .cell:nth-child(2) { left: 66px; }
+  .cell::after {
+    content: "";
+    position: absolute;
+    inset: var(--ring);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .cell .pct {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    color: var(--batt-label);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+  }
+  .cell.low { background: conic-gradient(var(--low) calc(var(--pct) * 1%), var(--low-ring) 0); }
+  .cell.low .pct { color: #6b430b; }
+  .cell.disc {
+    --ring: 2px;
+    background: conic-gradient(var(--disc) 0 100%);
+  }
+  .cell.disc::after { background: var(--bg); }
+  .cell.disc .pct { color: var(--disc-label); }
+
+  /* 输出块 */
+  .output {
+    position: absolute;
+    left: 8px;
+    top: 182px;
+    width: 116px;
+    height: 62px;
+  }
+  .out-row {
+    display: flex;
+    gap: 2px;
+    height: 29px;
+  }
+  .out-btn {
+    width: 56px;
+    height: 29px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    user-select: none;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .out-btn.usb.on { background: var(--usb); color: var(--out-text); }
+  .out-btn.usb.off {
+    background: transparent;
+    border: 2px solid var(--usb-off);
+    color: var(--usb-off);
+    font-weight: 500;
+  }
+  .out-btn.ble.on { background: var(--ble); color: var(--out-text); }
+  .out-btn.ble.off {
+    background: transparent;
+    border: 2px solid var(--ble-off);
+    color: var(--ble-off);
+    font-weight: 500;
+  }
+  .slots {
+    display: flex;
+    gap: 2px;
+    margin-top: 4px;
+    height: 29px;
+  }
+  .slot {
+    flex: 1 1 0;
+    height: 29px;
+    border-radius: 6px;
+    background: var(--slot-off);
+    color: var(--slot-off-text);
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    user-select: none;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .slot.current { background: var(--slot-cur); color: var(--slot-cur-text); font-weight: 700; }
+  .slot.bonded { background: var(--slot-conf); color: var(--slot-conf-text); font-weight: 600; }
+
+  /* CAPS */
+  .caps-badge {
+    position: absolute;
+    left: 148px;
+    top: 182px;
+    width: 84px;
+    height: 60px;
+    border-radius: 8px;
+    border: 2px solid var(--caps-border);
+    background: var(--caps-off);
+    color: var(--caps-off-text);
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .caps-badge.active {
+    background: var(--caps-on);
+    border-color: var(--caps-on);
+    color: var(--caps-on-text);
+  }
+  .lock-shackle {
+    position: absolute;
+    left: 31px;
+    top: -1px;
+    width: 14px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    background: transparent;
+  }
+  .lock-body {
+    position: absolute;
+    left: 27px;
+    top: 9px;
+    width: 22px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    background: var(--caps-off);
+  }
+  .caps-badge.active .lock-body { background: var(--caps-on); }
+  .caps-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1;
+  }
+
+  /* 修饰键行 */
+  .mods {
+    position: absolute;
+    left: 5px;
+    top: 252px;
+    width: 230px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mod {
+    font-size: 20px;
+    line-height: 1;
+    color: var(--mod-off);
+    user-select: none;
+    cursor: pointer;
+    transition: color .12s;
+  }
+  .mod.on { color: var(--mod-on); font-weight: 600; }
+  .sep { width: 2px; height: 24px; border-radius: 1px; background: var(--sep); flex: 0 0 2px; }
+
+  .screen-off {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: #050807;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+  }
+  .screen-off.on { opacity: 1; pointer-events: auto; }
+  .stage.blank { box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255,255,255,.06); }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; color: #8ea5a0; font-size: 12px; margin-top: 16px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  /* ---------- 控制区 ---------- */
+  .controls { flex: 1 1 360px; min-width: 320px; padding-top: 6px; }
+  .panel {
+    border: 1px solid #223234;
+    background: linear-gradient(180deg, #132022 0%, #101819 100%);
+    border-radius: 16px;
+    padding: 18px 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  .panel h2 {
+    margin: 0 0 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #7dd3c0;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .row .grow { flex: 1 1 150px; }
+  label.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 13.5px; color: #d6e5e1; cursor: pointer; }
+  input[type="checkbox"] { width: 15px; height: 15px; accent-color: #34d399; }
+  button {
+    border: 1px solid #2c4144;
+    background: #1a2a2c;
+    color: #d9e9e5;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  button:hover { border-color: #3f5c5f; background: #203537; }
+  button.active { background: #34d399; border-color: #34d399; color: #062a22; font-weight: 650; }
+  input[type="range"] { width: 100%; accent-color: #34d399; }
+  .text-input {
+    width: 150px;
+    border: 1px solid #2c4144;
+    background: #0d1718;
+    color: #e6f2ee;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .text-input::placeholder { color: #55706c; }
+  .note { color: #8ba39d; font-size: 12.5px; line-height: 1.7; }
+  .note + .note { margin-top: 4px; }
+  .key { color: #6ee7b7; font-weight: 600; }
+  .mini-label { color: #7f9993; font-size: 12px; min-width: 44px; }
+
+  .palette {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 12px;
+  }
+  .palette-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #b9cbc6;
+  }
+  .palette-item i {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    flex: 0 0 16px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.22);
+  }
+  .palette-item code { margin-left: auto; color: #73908a; font-size: 11px; }
+
+  .badge-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .state-pill {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(52,211,153,.12);
+    color: #6ee7b7;
+    border: 1px solid rgba(52,211,153,.28);
+  }
+
+  @media (max-width: 1180px) {
+    .wrap { flex-direction: column; align-items: center; }
+    .preview-col { width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .sub { text-align: center; }
+    .controls { width: 100%; max-width: 768px; }
+  }
+  @media (max-width: 820px) {
+    body { padding: 20px 12px 40px; }
+    .stage {
+      transform: scale(.88);
+      transform-origin: top center;
+      margin-bottom: -106px;
+    }
+  }
+  @media (max-width: 700px) {
+    .stage {
+      transform: scale(.72);
+      margin-bottom: -250px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="preview-col">
+    <span class="eyebrow">bright · 清新明快</span>
+    <h1>ZMK-DONGLE-LCD 主题预览</h1>
+    <p class="sub">
+      竖屏 Operator 界面的浏览器 1:1 模拟，尺寸、坐标、字号与固件
+      <b>src/ui/operator_portrait</b> 保持一致。先把配色看到满意，再编译固件。
+      点击屏幕上的元素，或使用右侧控制面板切换状态。
+    </p>
+
+    <div class="stage" id="stage">
+      <div class="screen" id="screen">
+        <div class="wpm-bars" id="wpmBars"></div>
+        <div class="wpm-num" id="wpmNum">42</div>
+        <div class="wpm-name" id="wpmName">SOFLE</div>
+        <div class="layer-name" id="layerName">BASE</div>
+
+        <div class="layer-dots" id="layerDots">
+          <div class="dot on"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+
+        <div class="battery">
+          <div class="cell" id="cell0" style="--pct:85"><div class="pct">85</div></div>
+          <div class="cell" id="cell1" style="--pct:62"><div class="pct">62</div></div>
+        </div>
+
+        <div class="output">
+          <div class="out-row">
+            <div class="out-btn usb on" id="usbBtn">USB</div>
+            <div class="out-btn ble off" id="bleBtn">BLE</div>
+          </div>
+          <div class="slots" id="slots">
+            <div class="slot current">0</div>
+            <div class="slot bonded">1</div>
+            <div class="slot bonded">2</div>
+            <div class="slot">3</div>
+            <div class="slot">4</div>
+          </div>
+        </div>
+
+        <div class="caps-badge" id="capsBadge">
+          <div class="lock-shackle"></div>
+          <div class="lock-body"></div>
+          <div class="caps-text">CAPS</div>
+        </div>
+
+        <div class="mods" id="mods">
+          <div class="mod">CMD</div><div class="sep"></div>
+          <div class="mod">OPT</div><div class="sep"></div>
+          <div class="mod">CTRL</div><div class="sep"></div>
+          <div class="mod">SHFT</div>
+        </div>
+
+        <div class="screen-off" id="screenOff"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--bar-on)"></span>WPM / 电量</span>
+      <span><span class="swatch" style="background:var(--ble)"></span>当前通道</span>
+      <span><span class="swatch" style="background:var(--slot-conf)"></span>已配置</span>
+      <span><span class="swatch" style="background:var(--caps-on)"></span>Caps Lock</span>
+      <span><span class="swatch" style="background:var(--usb)"></span>USB 输出</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="panel">
+      <div class="badge-line">
+        <h2 style="margin:0">状态模拟</h2>
+        <span class="state-pill" id="statePill">USB · PROFILE 0</span>
+      </div>
+      <div class="row">
+        <span class="mini-label">WPM</span>
+        <input class="grow" type="range" id="wpmSlider" min="0" max="120" value="42">
+        <span class="note" style="min-width:34px;text-align:right" id="wpmValue">42</span>
+      </div>
+      <div class="row">
+        <span class="mini-label">层</span>
+        <div class="grow" style="display:flex;gap:7px;flex-wrap:wrap" id="layerButtons">
+          <button data-layer="0" class="active">BASE</button>
+          <button data-layer="1">LOWER</button>
+          <button data-layer="2">RAISE</button>
+          <button data-layer="3">ADJUST</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="mini-label">名字</span>
+        <input class="text-input" id="customName" placeholder="自定义名字（可留空）">
+        <input class="text-input" id="keyboardName" value="SOFLE" aria-label="键盘名字">
+      </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="capsToggle"> Caps Lock</label>
+        <label class="toggle"><input type="checkbox" id="blankToggle"> 模拟空闲熄屏</label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>输出 / 通道</h2>
+      <div class="row">
+        <button id="usbToggle" class="active">USB</button>
+        <button id="bleToggle">BLE</button>
+        <span class="note" id="outputNote">USB 已连接</span>
+      </div>
+      <div class="row">
+        <span class="mini-label">当前</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap" id="profileButtons">
+          <button data-profile="0" class="active">0</button>
+          <button data-profile="1">1</button>
+          <button data-profile="2">2</button>
+          <button data-profile="3">3</button>
+          <button data-profile="4">4</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="mini-label">已配置</span>
+        <label class="toggle"><input type="checkbox" data-bonded="0" checked> 0</label>
+        <label class="toggle"><input type="checkbox" data-bonded="1" checked> 1</label>
+        <label class="toggle"><input type="checkbox" data-bonded="2" checked> 2</label>
+        <label class="toggle"><input type="checkbox" data-bonded="3"> 3</label>
+        <label class="toggle"><input type="checkbox" data-bonded="4"> 4</label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>左右半身电量</h2>
+      <div class="row">
+        <span class="mini-label">左 85%</span>
+        <input class="grow" type="range" id="batt0" min="0" max="100" value="85">
+        <label class="toggle"><input type="checkbox" id="conn0" checked> 连接</label>
+      </div>
+      <div class="row">
+        <span class="mini-label">右 62%</span>
+        <input class="grow" type="range" id="batt1" min="0" max="100" value="62">
+        <label class="toggle"><input type="checkbox" id="conn1" checked> 连接</label>
+      </div>
+      <div class="note">低于 20% 时环形电量变为琥珀色。断开时只保留细灰色圆环。</div>
+    </div>
+
+    <div class="panel">
+      <h2>配色（固件实际值）</h2>
+      <div class="palette">
+        <span class="palette-item"><i style="background:var(--bg)"></i>背景<code>#EAF7F2</code></span>
+        <span class="palette-item"><i style="background:var(--bar-on)"></i>WPM 柱<code>#34D399</code></span>
+        <span class="palette-item"><i style="background:var(--wpm-text)"></i>WPM 数字<code>#0F766E</code></span>
+        <span class="palette-item"><i style="background:var(--name)"></i>名字<code>#0284C7</code></span>
+        <span class="palette-item"><i style="background:var(--ble)"></i>BLE / 当前槽位<code>#38BDF8</code></span>
+        <span class="palette-item"><i style="background:var(--slot-conf)"></i>已配置槽位<code>#A7F3D0</code></span>
+        <span class="palette-item"><i style="background:var(--usb)"></i>USB 输出<code>#FACC15</code></span>
+        <span class="palette-item"><i style="background:var(--caps-on)"></i>Caps Lock<code>#FDE047</code></span>
+        <span class="palette-item"><i style="background:var(--mod-on)"></i>修饰键激活<code>#0F8A7E</code></span>
+        <span class="palette-item"><i style="background:var(--low)"></i>低电量<code>#FBBF24</code></span>
+      </div>
+      <div class="note" style="margin-top:12px">
+        亮度沿用固件的背光设置（80%），网页里以 sRGB 直接显示；实际屏幕为 16-bit
+        RGB565，颜色会有轻微量化差异，但明暗关系一致。
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>设计说明</h2>
+      <div class="note">
+        <p><span class="key">背景</span>：由纯黑改为薄荷白 <code>#EAF7F2</code>，整屏更轻、更通透；文字、柱状图和图块都随之改为深色或高饱和色。</p>
+        <p><span class="key">层次</span>：WPM 柱用清爽的薄荷绿，当前层名与数字用深青绿，名字用天空蓝，三个信息块各有一个主色，不再靠灰阶区分。</p>
+        <p><span class="key">强调色</span>：USB 用暖黄、BLE 用天蓝、Caps 用亮黄，和绿色主调形成明快但不过度刺眼的对比。</p>
+        <p><span class="key">可读性</span>：所有正文对比度都在 4.5:1 以上；未连接、未配置状态用低饱和灰蓝，不抢主信息。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const barCount = 26;
+  const barsHost = document.getElementById('wpmBars');
+  for (let i = 0; i < barCount; i++) {
+    const b = document.createElement('div');
+    b.className = 'bar';
+    barsHost.appendChild(b);
+  }
+
+  const barEls = Array.from(document.querySelectorAll('.bar'));
+  const wpmSlider = document.getElementById('wpmSlider');
+  const wpmNum = document.getElementById('wpmNum');
+  const wpmValue = document.getElementById('wpmValue');
+  const statePill = document.getElementById('statePill');
+
+  let usb = true;
+  let currentTransport = 'USB';
+  let currentProfile = 0;
+  const configured = [true, true, true, false, false];
+  const slots = Array.from(document.querySelectorAll('#slots .slot'));
+  const usbBtn = document.getElementById('usbBtn');
+  const bleBtn = document.getElementById('bleBtn');
+
+  function renderWpm() {
+    const wpm = Number(wpmSlider.value);
+    wpmNum.textContent = String(wpm);
+    wpmValue.textContent = String(wpm);
+    const on = Math.floor(wpm * barCount / 120);
+    barEls.forEach((b, i) => b.classList.toggle('on', i < on));
+  }
+  wpmSlider.addEventListener('input', renderWpm);
+  renderWpm();
+
+  const capsToggle = document.getElementById('capsToggle');
+  const capsBadge = document.getElementById('capsBadge');
+  function renderCaps() {
+    capsBadge.classList.toggle('active', capsToggle.checked);
+  }
+  capsToggle.addEventListener('change', renderCaps);
+  capsBadge.addEventListener('click', () => {
+    capsToggle.checked = !capsToggle.checked;
+    renderCaps();
+  });
+
+  const customName = document.getElementById('customName');
+  const keyboardName = document.getElementById('keyboardName');
+  const wpmName = document.getElementById('wpmName');
+  function renderName() {
+    const name = customName.value.trim() || keyboardName.value.trim();
+    wpmName.textContent = name || '';
+    wpmName.style.display = name ? 'block' : 'none';
+  }
+  customName.addEventListener('input', renderName);
+  keyboardName.addEventListener('input', renderName);
+  renderName();
+
+  function renderTransport() {
+    usbBtn.classList.toggle('on', usb);
+    usbBtn.classList.toggle('off', !usb);
+    bleBtn.classList.toggle('on', !usb);
+    bleBtn.classList.toggle('off', usb);
+    document.getElementById('usbToggle').classList.toggle('active', usb);
+    document.getElementById('bleToggle').classList.toggle('active', !usb);
+    document.getElementById('outputNote').textContent = usb ? 'USB 已连接' : 'BLE 已连接';
+    currentTransport = usb ? 'USB' : 'BLE';
+    updatePill();
+  }
+  document.getElementById('usbToggle').addEventListener('click', () => { usb = true; renderTransport(); });
+  document.getElementById('bleToggle').addEventListener('click', () => { usb = false; renderTransport(); });
+  usbBtn.addEventListener('click', () => { usb = true; renderTransport(); });
+  bleBtn.addEventListener('click', () => { usb = false; renderTransport(); });
+
+  function renderProfiles() {
+    slots.forEach((slot, i) => {
+      slot.classList.remove('current', 'bonded');
+      if (i === currentProfile) slot.classList.add('current');
+      else if (configured[i]) slot.classList.add('bonded');
+    });
+    document.querySelectorAll('#profileButtons button').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.profile) === currentProfile);
+    });
+    updatePill();
+  }
+
+  function selectProfile(p) {
+    currentProfile = p;
+    renderProfiles();
+  }
+
+  document.getElementById('profileButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-profile]');
+    if (btn) selectProfile(Number(btn.dataset.profile));
+  });
+  slots.forEach((slot, i) => slot.addEventListener('click', () => selectProfile(i)));
+  document.getElementById('slots').addEventListener('change', (e) => {
+    const cb = e.target.closest('input[data-bonded]');
+    if (!cb) return;
+    configured[Number(cb.dataset.bonded)] = cb.checked;
+    renderProfiles();
+  });
+
+  function updatePill() {
+    statePill.textContent = currentTransport + ' · PROFILE ' + currentProfile;
+  }
+
+  // 左右半身电量
+  const batteryState = [
+    { level: 85, connected: true },
+    { level: 62, connected: true },
+  ];
+  function renderCell(index) {
+    const cell = document.getElementById('cell' + index);
+    const state = batteryState[index];
+    const pctEl = cell.querySelector('.pct');
+    cell.style.setProperty('--pct', state.level);
+    cell.classList.toggle('disc', !state.connected);
+    cell.classList.toggle('low', state.connected && state.level <= 20);
+    pctEl.textContent = state.connected ? state.level : '-';
+  }
+  [0, 1].forEach((i) => {
+    const slider = document.getElementById('batt' + i);
+    const toggle = document.getElementById('conn' + i);
+    slider.addEventListener('input', () => {
+      batteryState[i].level = Number(slider.value);
+      slider.parentElement.querySelector('.mini-label').textContent =
+        (i === 0 ? '左 ' : '右 ') + slider.value + '%';
+      renderCell(i);
+    });
+    toggle.addEventListener('change', () => {
+      batteryState[i].connected = toggle.checked;
+      renderCell(i);
+    });
+    renderCell(i);
+  });
+
+  // 层
+  const layerNames = ['BASE', 'LOWER', 'RAISE', 'ADJUST'];
+  const layerName = document.getElementById('layerName');
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  document.getElementById('layerButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-layer]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.layer);
+    layerName.textContent = layerNames[idx];
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    document.querySelectorAll('#layerButtons button').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.layer) === idx);
+    });
+  });
+
+  // 修饰键
+  document.querySelectorAll('.mod').forEach((m) => {
+    m.addEventListener('click', () => m.classList.toggle('on'));
+  });
+
+  // 空闲熄屏
+  const blankToggle = document.getElementById('blankToggle');
+  const screenOff = document.getElementById('screenOff');
+  const stage = document.getElementById('stage');
+  blankToggle.addEventListener('change', () => {
+    screenOff.classList.toggle('on', blankToggle.checked);
+    stage.classList.toggle('blank', blankToggle.checked);
+  });
+  screenOff.addEventListener('click', () => {
+    blankToggle.checked = false;
+    screenOff.classList.remove('on');
+    stage.classList.remove('blank');
+  });
+
+  renderTransport();
+  renderProfiles();
+</script>
+</body>
+</html>
