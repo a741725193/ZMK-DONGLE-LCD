@@ -443,11 +443,11 @@ lv_obj_t *a_ui_create(lv_obj_t *screen) {
         a_box(screen, 2 + i * 26, 45, 20, 6, A_COLOR_GOLD, 0);
     }
 
-    a_layer_label = a_label(screen, 16, 70, 110, &FG_Medium_26, A_COLOR_TEXT,
+    a_layer_label = a_label(screen, 16, 70, 110, &FG_Medium_26, A_COLOR_LAYER,
                             LV_TEXT_ALIGN_LEFT, "BASE");
-    a_wpm_label = a_label(screen, 120, 70, 64, &FG_Medium_26, A_COLOR_GOLD,
+    a_wpm_label = a_label(screen, 120, 70, 64, &FG_Medium_26, A_COLOR_GREEN,
                           LV_TEXT_ALIGN_RIGHT, "0");
-    a_label(screen, 188, 81, 46, &FG_Medium_20, A_COLOR_TEXT, LV_TEXT_ALIGN_LEFT, "WPM");
+    a_label(screen, 188, 81, 46, &FG_Medium_20, A_COLOR_GOLD, LV_TEXT_ALIGN_LEFT, "WPM");
 
     a_ble_dot = a_box(screen, 20, 118, 16, 16, A_COLOR_GREEN, LV_RADIUS_CIRCLE);
 
