@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZMK-DONGLE-LCD · A-UI 新主题预览</title>
+<style>
+  :root {
+    --body: #2c2f24;
+    --ink: #24261c;
+    --gold: #ffca13;
+    --paper: #d6cfb4;
+    --green: #6fbf5a;
+    --amber: #e8a23a;
+    --panel: #262a1f;
+    --muted: #9aa08b;
+    --text: #ede8d6;
+    --border: #5a6048;
+    --off: #b7b09a;
+    --active-bg: #24261c;
+    --active-fg: #ffca13;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    padding: 34px 26px 56px;
+    background:
+      radial-gradient(900px 520px at 14% 0%, #2b3021 0%, transparent 60%),
+      radial-gradient(800px 520px at 100% 100%, #2c271b 0%, transparent 55%),
+      #10120e;
+    color: #eae5d3;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 1180px; display: flex; gap: 42px; align-items: flex-start; }
+  .preview-col { flex: 0 0 auto; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 12px; border-radius: 999px;
+    border: 1px solid rgba(255,202,19,.4);
+    background: rgba(255,202,19,.09);
+    color: #ffd75e; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase;
+  }
+  h1 { margin: 14px 0 7px; font-size: 25px; line-height: 1.25; font-weight: 650; }
+  h1 em { color: var(--gold); font-style: normal; }
+  .sub { margin: 0 0 20px; max-width: 700px; color: #a3a692; font-size: 13px; line-height: 1.7; }
+  .sub b { color: #eae5d3; font-weight: 600; }
+
+  .stage {
+    --s: 3;
+    width: calc(240px * var(--s));
+    height: calc(280px * var(--s));
+    max-width: 100%;
+    position: relative;
+    filter: drop-shadow(0 24px 55px rgba(0,0,0,.55));
+  }
+  .screen {
+    width: 240px; height: 280px;
+    position: relative; overflow: hidden;
+    background: var(--body);
+    transform: scale(var(--s));
+    transform-origin: top left;
+    font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+    user-select: none;
+  }
+
+  /* top gold header */
+  .header { position: absolute; left: 0; top: 0; width: 240px; height: 50px; background: var(--gold); }
+  .eye { position: absolute; top: 12px; width: 26px; height: 26px; background: var(--ink); border-radius: 6px; }
+  .eye.left { left: 14px; }
+  .eye.right { left: 46px; }
+  .iris { position: absolute; left: 4px; top: 4px; width: 18px; height: 18px; background: var(--gold); border-radius: 50%; }
+  .pupil { position: absolute; left: 5px; top: 5px; width: 8px; height: 8px; background: var(--ink); border-radius: 50%; }
+  .pupil::after { content: ""; position: absolute; left: 2px; top: 0; width: 3px; height: 3px; background: var(--gold); border-radius: 50%; }
+  .brand {
+    position: absolute; left: 78px; top: 13px; width: 98px; height: 26px;
+    color: var(--ink); font-size: 14px; font-weight: 650; line-height: 26px;
+    text-align: center; letter-spacing: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .badge {
+    position: absolute; left: 182px; top: 10px; width: 46px; height: 28px;
+    background: var(--gold); border: 2px solid var(--ink); border-radius: 4px;
+    color: var(--ink); display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  }
+  .badge .bolt { width: 16px; height: 18px; display: none; }
+  .badge.ble .txt { display: none; }
+  .badge.ble .bolt { display: block; }
+
+  .strip { position: absolute; left: 0; top: 45px; width: 240px; height: 6px; background: var(--ink); }
+  .strip i { position: absolute; top: 0; width: 20px; height: 6px; background: var(--gold); }
+
+  .layer {
+    position: absolute; left: 16px; top: 73px; width: 110px;
+    color: var(--text); font-size: 23px; font-weight: 500; line-height: 1.15;
+    letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .wpm {
+    position: absolute; left: 120px; top: 73px; width: 64px;
+    color: var(--gold); font-size: 22px; font-weight: 600; line-height: 1.2;
+    text-align: right;
+  }
+  .wpm-unit {
+    position: absolute; left: 188px; top: 81px; width: 46px;
+    color: var(--text); font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  }
+
+  .ble-row { position: absolute; left: 20px; top: 114px; width: 210px; height: 24px; }
+  .ble-dot { position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--green); }
+  .bt-tile {
+    position: absolute; top: 0; width: 24px; height: 24px; border-radius: 4px;
+    background: var(--body); color: var(--muted);
+    display: grid; place-items: center; font-size: 13px; font-weight: 600;
+  }
+  .bt-tile.live { background: var(--gold); color: var(--ink); font-weight: 750; }
+  .bt-tile.current { background: var(--border); color: var(--text); }
+
+  .bcard {
+    position: absolute; left: 14px; width: 212px; height: 34px;
+    background: var(--paper); border-radius: 9px;
+  }
+  .bcard.l { top: 146px; }
+  .bcard.r { top: 184px; }
+  .bcard .hand {
+    position: absolute; left: 8px; top: 8px; width: 14px;
+    color: var(--ink); font-size: 12px; font-weight: 700; text-align: center;
+  }
+  .track { position: absolute; left: 26px; top: 6px; width: 140px; height: 20px; background: var(--ink); border-radius: 3px; }
+  .track i {
+    position: absolute; top: 3px; width: 15px; height: 14px;
+    background: var(--off); border-radius: 1px;
+  }
+  .track i.on { background: var(--green); }
+  .track i.low { background: var(--amber); }
+  .bcard .pct {
+    position: absolute; left: 170px; top: 3px; width: 36px;
+    color: var(--ink); font-size: 21px; font-weight: 600; line-height: 1.35;
+    text-align: right; letter-spacing: -.03em;
+  }
+
+  .footer {
+    position: absolute; left: 10px; top: 224px; width: 220px; height: 48px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .key {
+    position: absolute; top: 5px; width: 40px; height: 38px;
+    background: var(--gold); color: var(--ink); border-radius: 6px;
+    display: grid; place-items: center;
+    font-size: 20px; font-weight: 650; line-height: 1;
+    cursor: pointer; transition: background .12s, color .12s;
+  }
+  .key.active { background: var(--active-bg); color: var(--active-fg); }
+  .key[data-mod="0"] { left: 4px; }
+  .key[data-mod="1"] { left: 46px; }
+  .key[data-mod="2"] { left: 88px; }
+  .key[data-mod="3"] { left: 130px; }
+  .key[data-mod="caps"] { left: 172px; }
+
+  .legend { display: flex; gap: 15px; flex-wrap: wrap; color: #8f9583; font-size: 12px; margin-top: 16px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  .controls { flex: 1 1 360px; min-width: 320px; padding-top: 4px; }
+  .panel2 {
+    border: 1px solid #262b22;
+    background: linear-gradient(180deg, #161a13 0%, #10130e 100%);
+    border-radius: 15px; padding: 17px 17px 19px; margin-bottom: 13px;
+  }
+  .panel2 h2 {
+    margin: 0 0 13px; font-size: 11.5px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; color: #e0bd6e;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-bottom: 11px; }
+  .row:last-child { margin-bottom: 0; }
+  .grow { flex: 1 1 150px; }
+  label.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: #d6dccb; cursor: pointer; }
+  input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--gold); }
+  button {
+    border: 1px solid #343a2c; background: #1c2118; color: #dbe0cf;
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  button:hover { border-color: #4d563f; background: #242b1e; }
+  button.active { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 650; }
+  input[type="range"] { width: 100%; accent-color: var(--gold); }
+  .text-input {
+    width: 150px; border: 1px solid #343a2c; background: #0d110b; color: #eae5d3;
+    border-radius: 8px; padding: 7px 10px; font-size: 13px;
+  }
+  .note { color: #8f9583; font-size: 12.5px; line-height: 1.7; }
+  .keycap { color: #ffd75e; font-weight: 600; }
+  .mini-label { color: #7f8975; font-size: 12px; min-width: 44px; }
+  .state-pill {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(255,202,19,.12); color: #ffd75e;
+    border: 1px solid rgba(255,202,19,.32);
+  }
+  .badge-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .palette { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; }
+  .palette-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #bfc5b2; }
+  .palette-item i { width: 16px; height: 16px; border-radius: 4px; flex: 0 0 16px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.28); }
+  .palette-item code { margin-left: auto; color: #747f68; font-size: 11px; }
+
+  @media (max-width: 1100px) {
+    .wrap { flex-direction: column; align-items: center; }
+    .preview-col { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .sub { text-align: center; }
+    .controls { width: 100%; max-width: 760px; }
+  }
+  @media (max-width: 800px) { body { padding: 22px 12px 44px; } .stage { --s: 2.2; } }
+  @media (max-width: 600px) { .stage { --s: 1.55; } }
+  @media (max-width: 420px) { .stage { --s: 1.3; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="preview-col">
+    <span class="eyebrow">A-UI · new theme preview</span>
+    <h1>工业 A 版 · <em>240 × 280</em></h1>
+    <p class="sub">
+      A-UI-archive 的 A 布局 1:1 网页稿：金色顶栏 + 机器人眼睛、层名/WPM、BLE 通道行、
+      左右分段电量卡、底部 W A C S L 键帽。先看视觉和比例，确认后再落到当前稳定的
+      Operator 组件框架。
+    </p>
+
+    <div class="stage">
+      <div class="screen" id="screen">
+        <div class="header"></div>
+        <div class="eye left"><div class="iris"><div class="pupil"></div></div></div>
+        <div class="eye right"><div class="iris"><div class="pupil"></div></div></div>
+        <div class="brand" id="brand">SOFLE</div>
+        <div class="badge ble" id="badge">
+          <span class="txt" id="badgeText">USB</span>
+          <svg class="bolt" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M11 1 L3.5 11.2 H8.8 L7 19 L16.5 7.8 H11.2 Z" fill="#24261c"/>
+          </svg>
+        </div>
+        <div class="strip" id="strip"></div>
+
+        <div class="layer" id="layer">BASE</div>
+        <div class="wpm" id="wpm">0</div>
+        <div class="wpm-unit">WPM</div>
+
+        <div class="ble-row">
+          <div class="ble-dot" id="bleDot"></div>
+          <div class="bt-tile live" data-profile="1" style="left:30px">1</div>
+          <div class="bt-tile" data-profile="2" style="left:62px">2</div>
+          <div class="bt-tile" data-profile="3" style="left:94px">3</div>
+          <div class="bt-tile" data-profile="4" style="left:126px">4</div>
+          <div class="bt-tile" data-profile="5" style="left:158px">5</div>
+        </div>
+
+        <div class="bcard l">
+          <span class="hand">L</span>
+          <div class="track" id="trackL"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="pct" id="pctL">82</span>
+        </div>
+        <div class="bcard r">
+          <span class="hand">R</span>
+          <div class="track" id="trackR"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="pct" id="pctR">67</span>
+        </div>
+
+        <div class="footer" id="footer">
+          <div class="key" data-mod="0">W</div>
+          <div class="key" data-mod="1">A</div>
+          <div class="key" data-mod="2">C</div>
+          <div class="key" data-mod="3">S</div>
+          <div class="key" data-mod="caps">L</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--gold)"></span>金色 / 键帽</span>
+      <span><span class="swatch" style="background:var(--green)"></span>电量正常</span>
+      <span><span class="swatch" style="background:var(--amber)"></span>低电量 / 未连接</span>
+      <span><span class="swatch" style="background:var(--paper)"></span>电量卡纸</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="panel2">
+      <div class="badge-line">
+        <h2 style="margin:0">状态模拟</h2>
+        <span class="state-pill" id="statePill">BLE · PROFILE 1</span>
+      </div>
+      <div class="row">
+        <span class="mini-label">WPM</span>
+        <input class="grow" type="range" id="wpmSlider" min="0" max="120" value="0">
+        <span class="note" style="min-width:34px;text-align:right" id="wpmValue">0</span>
+      </div>
+      <div class="row">
+        <span class="mini-label">层</span>
+        <div class="grow" style="display:flex;gap:7px;flex-wrap:wrap" id="layerButtons">
+          <button data-layer="0" class="active">BASE</button>
+          <button data-layer="1">LOWER</button>
+          <button data-layer="2">RAISE</button>
+          <button data-layer="3">ADJUST</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="mini-label">品牌</span>
+        <input class="text-input" id="brandInput" value="SOFLE" placeholder="留空隐藏">
+      </div>
+    </div>
+
+    <div class="panel2">
+      <h2>输出 / 通道</h2>
+      <div class="row">
+        <button id="usbBtn" class="ctl">USB</button>
+        <button id="bleBtn" class="ctl active">BLE</button>
+        <button id="offBtn" class="ctl">OFF</button>
+        <label class="toggle"><input type="checkbox" id="bleConn" checked> BLE 已连接</label>
+      </div>
+      <div class="row">
+        <span class="mini-label">当前</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap" id="profileButtons">
+          <button data-profile="1" class="active">1</button>
+          <button data-profile="2">2</button>
+          <button data-profile="3">3</button>
+          <button data-profile="4">4</button>
+          <button data-profile="5">5</button>
+        </div>
+      </div>
+      <div class="note">A 版只突出当前通道；不再单独显示已配置/未配置状态。</div>
+    </div>
+
+    <div class="panel2">
+      <h2>左右电量</h2>
+      <div class="row">
+        <span class="mini-label">左 82%</span>
+        <input class="grow" type="range" id="battL" min="0" max="100" value="82">
+        <label class="toggle"><input type="checkbox" id="connL" checked> 连接</label>
+      </div>
+      <div class="row">
+        <span class="mini-label">右 67%</span>
+        <input class="grow" type="range" id="battR" min="0" max="100" value="67">
+        <label class="toggle"><input type="checkbox" id="connR" checked> 连接</label>
+      </div>
+      <div class="note">8 段电量条；低于 20% 变琥珀色，断开显示 --。</div>
+    </div>
+
+    <div class="panel2">
+      <h2>修饰键 / Caps</h2>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" data-mod-toggle="0"> W / GUI</label>
+        <label class="toggle"><input type="checkbox" data-mod-toggle="1"> A / Alt</label>
+        <label class="toggle"><input type="checkbox" data-mod-toggle="2"> C / Ctrl</label>
+        <label class="toggle"><input type="checkbox" data-mod-toggle="3"> S / Shift</label>
+        <label class="toggle"><input type="checkbox" id="capsToggle"> L / Caps</label>
+      </div>
+      <div class="note">未激活是金底黑字；激活变成黑底金字。L 键代表 Caps Lock。</div>
+    </div>
+
+    <div class="panel2">
+      <h2>配色（A 版原值）</h2>
+      <div class="palette">
+        <span class="palette-item"><i style="background:#2c2f24"></i>机身<code>#2C2F24</code></span>
+        <span class="palette-item"><i style="background:#ffca13"></i>金色<code>#FFCA13</code></span>
+        <span class="palette-item"><i style="background:#24261c"></i>墨色<code>#24261C</code></span>
+        <span class="palette-item"><i style="background:#d6cfb4"></i>电量卡<code>#D6CFB4</code></span>
+        <span class="palette-item"><i style="background:#6fbf5a"></i>电量绿<code>#6FBF5A</code></span>
+        <span class="palette-item"><i style="background:#e8a23a"></i>琥珀<code>#E8A23A</code></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const KNOWN_LAYERS = ['BASE', 'LOWER', 'RAISE', 'ADJUST'];
+  let transport = 'BLE';
+  let bleConnected = true;
+  let currentProfile = 1;
+  const batt = {
+    L: { level: 82, connected: true },
+    R: { level: 67, connected: true },
+  };
+  const mods = { 0: false, 1: false, 2: false, 3: false, caps: false };
+
+  const $ = (id) => document.getElementById(id);
+
+  // Header tick strip: 9 gold tabs.
+  const strip = $('strip');
+  for (let i = 0; i < 9; i++) {
+    const tab = document.createElement('i');
+    tab.style.left = (2 + i * 26) + 'px';
+    strip.appendChild(tab);
+  }
+
+  // Battery segment positions: 8 segments, 17 px pitch, 3 px inset.
+  document.querySelectorAll('.track').forEach((track) => {
+    Array.from(track.children).forEach((seg, i) => {
+      seg.style.left = (3 + i * 17) + 'px';
+    });
+  });
+
+  // BLE tiles positioned.
+  document.querySelectorAll('.bt-tile').forEach((tile, i) => {
+    tile.style.left = (30 + i * 32) + 'px';
+    tile.addEventListener('click', () => {
+      currentProfile = i + 1;
+      renderTransport();
+      renderProfiles();
+    });
+  });
+
+  function renderHeader() {
+    const badge = $('badge');
+    badge.classList.toggle('ble', transport === 'BLE');
+    $('badgeText').textContent = transport === 'BLE' ? '' : (transport === 'USB' ? 'USB' : 'OFF');
+    // BLE is live only when connected; USB/OFF show the amber dot.
+    const live = transport === 'BLE' && bleConnected;
+    $('bleDot').style.background = live ? 'var(--green)' : 'var(--amber)';
+    $('statePill').textContent = transport + ' · PROFILE ' + currentProfile;
+  }
+
+  function renderProfiles() {
+    document.querySelectorAll('.bt-tile').forEach((tile, i) => {
+      const idx = i + 1;
+      tile.classList.toggle('live', idx === currentProfile && transport === 'BLE' && bleConnected);
+      tile.classList.toggle('current', idx === currentProfile && !(transport === 'BLE' && bleConnected));
+    });
+    document.querySelectorAll('#profileButtons button').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.profile) === currentProfile);
+    });
+  }
+
+  function renderWpm() {
+    const v = Number($('wpmSlider').value);
+    $('wpm').textContent = String(v);
+    $('wpmValue').textContent = String(v);
+  }
+  $('wpmSlider').addEventListener('input', renderWpm);
+
+  $('layerButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-layer]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.layer);
+    $('layer').textContent = KNOWN_LAYERS[idx];
+    document.querySelectorAll('#layerButtons button').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.layer) === idx);
+    });
+  });
+
+  $('brandInput').addEventListener('input', () => {
+    const v = $('brandInput').value.trim();
+    $('brand').textContent = v;
+    $('brand').style.display = v ? 'block' : 'none';
+  });
+
+  function setTransport(t) {
+    transport = t;
+    document.querySelectorAll('.ctl').forEach((b) => b.classList.remove('active'));
+    $(t === 'USB' ? 'usbBtn' : t === 'BLE' ? 'bleBtn' : 'offBtn').classList.add('active');
+    renderHeader();
+    renderProfiles();
+  }
+  $('usbBtn').addEventListener('click', () => setTransport('USB'));
+  $('bleBtn').addEventListener('click', () => setTransport('BLE'));
+  $('offBtn').addEventListener('click', () => setTransport('OFF'));
+
+  $('bleConn').addEventListener('change', () => {
+    bleConnected = $('bleConn').checked;
+    renderHeader();
+    renderProfiles();
+  });
+
+  $('profileButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-profile]');
+    if (!btn) return;
+    currentProfile = Number(btn.dataset.profile);
+    renderHeader();
+    renderProfiles();
+  });
+
+  function renderBattery(side) {
+    const state = batt[side];
+    const track = $('track' + side);
+    const pct = $('pct' + side);
+    const segs = track.querySelectorAll('i');
+    const valid = state.connected && state.level > 0;
+    pct.textContent = valid ? String(state.level) : '--';
+    const low = state.level < 20;
+    segs.forEach((seg, i) => {
+      const on = valid && state.level * 8 > i * 100;
+      seg.classList.toggle('on', on && !low);
+      seg.classList.toggle('low', on && low);
+    });
+  }
+
+  ['L', 'R'].forEach((side) => {
+    const slider = $('batt' + side);
+    const conn = $('conn' + side);
+    slider.addEventListener('input', () => {
+      batt[side].level = Number(slider.value);
+      slider.parentElement.querySelector('.mini-label').textContent =
+        (side === 'L' ? '左 ' : '右 ') + slider.value + '%';
+      renderBattery(side);
+    });
+    conn.addEventListener('change', () => {
+      batt[side].connected = conn.checked;
+      renderBattery(side);
+    });
+    renderBattery(side);
+  });
+
+  function renderMods() {
+    document.querySelectorAll('.key').forEach((key) => {
+      const m = key.dataset.mod;
+      const on = m === 'caps' ? mods.caps : mods[m];
+      key.classList.toggle('active', !!on);
+    });
+  }
+  document.querySelectorAll('.key').forEach((key) => {
+    key.addEventListener('click', () => {
+      const m = key.dataset.mod;
+      if (m === 'caps') {
+        mods.caps = !mods.caps;
+        $('capsToggle').checked = mods.caps;
+      } else {
+        mods[m] = !mods[m];
+        const cb = document.querySelector('input[data-mod-toggle="' + m + '"]');
+        if (cb) cb.checked = mods[m];
+      }
+      renderMods();
+    });
+  });
+  document.querySelectorAll('input[data-mod-toggle]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      mods[cb.dataset.modToggle] = cb.checked;
+      renderMods();
+    });
+  });
+  $('capsToggle').addEventListener('change', () => {
+    mods.caps = $('capsToggle').checked;
+    renderMods();
+  });
+
+  renderWpm();
+  renderHeader();
+  renderProfiles();
+  renderMods();
+</script>
+</body>
+</html>
