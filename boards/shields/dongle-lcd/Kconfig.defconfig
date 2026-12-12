@@ -11,9 +11,14 @@ config ZMK_SPLIT_ROLE_CENTRAL
     default y
 
 # The keyboard provides its number of split halves; the module owns the host
-# profile count and derives the total bond slots.
+# profile count. Kconfig cannot add two symbols, so map the common half
+# counts to the total bond slots needed for five profiles.
 config BT_MAX_PAIRED
-    default ZMK_DONGLE_LCD_PROFILE_COUNT + ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
+    default 6 if ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS = 1
+    default 7 if ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS = 2
+    default 8 if ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS = 3
+    default 9 if ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS = 4
+    default 7
 
 config BT_MAX_CONN
     default 6
