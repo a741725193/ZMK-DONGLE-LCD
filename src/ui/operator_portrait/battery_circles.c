@@ -446,8 +446,8 @@ int zmk_widget_battery_circles_init(struct zmk_widget_battery_circles *widget, l
             lv_obj_set_pos(arc, i * spacing, y_center);
             lv_arc_set_range(arc, 0, 100);
             lv_arc_set_value(arc, 0);
-            lv_arc_set_bg_angles(arc, 270, 180);
-            lv_arc_set_rotation(arc, 0);
+            lv_arc_set_bg_angles(arc, 0, 360);
+            lv_arc_set_rotation(arc, 270);
             lv_obj_set_style_arc_width(arc, ARC_WIDTH_DISCONNECTED, LV_PART_MAIN);
             lv_obj_set_style_arc_width(arc, ARC_WIDTH_DISCONNECTED, LV_PART_INDICATOR);
             lv_obj_add_style(arc, &style_arc_ring_disconnected, LV_PART_MAIN);

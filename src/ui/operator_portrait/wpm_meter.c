@@ -218,7 +218,7 @@ int zmk_widget_wpm_meter_init(struct zmk_widget_wpm_meter *widget, lv_obj_t *par
     lv_obj_set_style_radius(widget->peak_indicator, 1, LV_PART_MAIN);
     lv_obj_add_flag(widget->peak_indicator, LV_OBJ_FLAG_HIDDEN);
 
-    lv_obj_t *num_plate_obj = theme_plate_create(widget->obj, &wpm_num_plate, 0, 0, 66, 46);
+    lv_obj_t *num_plate_obj = theme_plate_create(widget->obj, &wpm_num_plate, 0, 0, 66, 38);
 
     widget->wpm_label = lv_label_create(num_plate_obj);
     lv_label_set_text(widget->wpm_label, "0");
