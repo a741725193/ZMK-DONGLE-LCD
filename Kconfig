@@ -108,9 +108,11 @@ config ZMK_DONGLE_LCD_DISPLAY_IDLE
       buttons) and ZMK sensor events (encoder).
 
       After the timeout the ST7789 panel is blanked (DISP_OFF) and the display
-      backlight is turned off. The next activity unblanks the panel and
-      restores the backlight. This does not rely on ZMK's activity state,
-      which does not always follow split activity on a central.
+      backlight is turned off. The battery / connection RGB indicator is
+      suspended too, so the dongle is completely dark. The next activity
+      unblanks the panel, restores the backlight and resumes the RGB
+      indicator. This does not rely on ZMK's activity state, which does not
+      always follow split activity on a central.
 
 config ZMK_DONGLE_LCD_IDLE_TIMEOUT_MS
     int "Idle timeout before the LCD is blanked (ms)"
