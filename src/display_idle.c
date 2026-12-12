@@ -29,6 +29,8 @@
 #include <zmk/events/position_state_changed.h>
 #include <zmk/events/sensor_event.h>
 
+#include "battery_rgb.h"
+
 static const struct device *display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 static const struct device *pwm_leds = DEVICE_DT_GET_ONE(pwm_leds);
 #define DISP_BL DT_NODE_CHILD_IDX(DT_NODELABEL(disp_bl))
@@ -80,6 +82,9 @@ static void blank_work_cb(struct k_work *work) {
     if (device_is_ready(display)) {
         display_blanking_on(display);
     }
+
+    /* The RGB indicator follows the screen: off while the panel is blanked. */
+    zmk_battery_rgb_set_suspended(true);
 }
 
 static void wake_work_cb(struct k_work *work) {
@@ -98,6 +103,9 @@ static void wake_work_cb(struct k_work *work) {
         led_set_brightness(pwm_leds, DISP_BL,
                            CONFIG_PROSPECTOR_FIXED_BRIGHTNESS);
     }
+
+    /* Bring the RGB indicator back with the screen. */
+    zmk_battery_rgb_set_suspended(false);
 }
 
 static void note_activity(void) {
