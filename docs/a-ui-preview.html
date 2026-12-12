@@ -15,6 +15,7 @@
     --panel: #262a1f;
     --muted: #9aa08b;
     --text: #ede8d6;
+    --layer: #e8a23a;
     --border: #5a6048;
     --off: #b7b09a;
     --active-bg: #24261c;
@@ -94,7 +95,7 @@
 
   .layer {
     position: absolute; left: 16px; top: 73px; width: 110px;
-    color: #ff5a5f; font-size: 23px; font-weight: 500; line-height: 1.15;
+    color: var(--layer); font-size: 23px; font-weight: 500; line-height: 1.15;
     letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .wpm {
@@ -317,6 +318,17 @@
         <input class="text-input" id="brandInput" value="SOFLE" placeholder="留空隐藏">
       </div>
       <div class="row">
+        <span class="mini-label">层名</span>
+        <div class="text-options" id="layerOptions">
+          <button class="text-option active" data-layer="#e8a23a"><i style="background:#e8a23a"></i>琥珀橙</button>
+          <button class="text-option" data-layer="#7fd1ae"><i style="background:#7fd1ae"></i>薄荷绿</button>
+          <button class="text-option" data-layer="#f5d76e"><i style="background:#f5d76e"></i>香槟金</button>
+          <button class="text-option" data-layer="#b7e36b"><i style="background:#b7e36b"></i>青柠绿</button>
+          <button class="text-option" data-layer="#f7eacb"><i style="background:#f7eacb"></i>纸白</button>
+          <button class="text-option" data-layer="#ff5a5f"><i style="background:#ff5a5f"></i>当前红</button>
+        </div>
+      </div>
+      <div class="row">
         <span class="mini-label">通道字</span>
         <div class="text-options" id="textOptions">
           <button class="text-option active" data-text="#ede8d6"><i style="background:#ede8d6"></i>象牙白</button>
@@ -386,7 +398,7 @@
         <span class="palette-item"><i style="background:#d6cfb4"></i>电量卡<code>#D6CFB4</code></span>
         <span class="palette-item"><i style="background:#6fbf5a"></i>电量绿<code>#6FBF5A</code></span>
         <span class="palette-item"><i style="background:#e8a23a"></i>琥珀<code>#E8A23A</code></span>
-        <span class="palette-item"><i style="background:#ff5a5f"></i>层名红<code>#FF5A5F</code></span>
+        <span class="palette-item"><i style="background:#e8a23a"></i>层名琥珀<code>#E8A23A</code></span>
       </div>
     </div>
   </div>
@@ -474,13 +486,22 @@
     $('brand').style.display = v ? 'block' : 'none';
   });
 
-  const textOptions = Array.from(document.querySelectorAll('.text-option'));
+  const textOptions = Array.from(document.querySelectorAll('#textOptions .text-option'));
   function applyTextColor(color) {
     document.documentElement.style.setProperty('--text', color);
     textOptions.forEach((b) => b.classList.toggle('active', b.dataset.text === color));
   }
   textOptions.forEach((b) => {
     b.addEventListener('click', () => applyTextColor(b.dataset.text));
+  });
+
+  const layerOptions = Array.from(document.querySelectorAll('#layerOptions .text-option'));
+  function applyLayerColor(color) {
+    document.documentElement.style.setProperty('--layer', color);
+    layerOptions.forEach((b) => b.classList.toggle('active', b.dataset.layer === color));
+  }
+  layerOptions.forEach((b) => {
+    b.addEventListener('click', () => applyLayerColor(b.dataset.layer));
   });
 
   function setTransport(t) {
