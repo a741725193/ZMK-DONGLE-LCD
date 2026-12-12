@@ -20,6 +20,13 @@ if(CONFIG_ZMK_DONGLE_LCD_DISPLAY_IDLE)
   zephyr_library_sources(src/display_idle.c)
 endif()
 
+# Vendored ST7789 driver. The override uses zephyr_library_amend(), which is
+# only available from a Zephyr module CMakeLists (not from the shield CMake),
+# so add the driver subdirectory here and gate it on the dongle shield.
+if(CONFIG_SHIELD_DONGLE_LCD AND CONFIG_ZMK_DISPLAY)
+  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/drivers/display)
+endif()
+
 # ---------------------------------------------------------------------------
 # Legacy bring-up screens (kept for reference, not used by the portrait UI).
 # ---------------------------------------------------------------------------

@@ -13,11 +13,6 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM)
 
   zephyr_library()
 
-  # Vendored ST7789 driver: overrides Zephyr's in-tree display_st7789v.c so the
-  # panel's init sequence and RGB565 format are used.
-  add_subdirectory(${ZMK_DONGLE_LCD_ROOT}/drivers/display
-                   ${CMAKE_CURRENT_BINARY_DIR}/display)
-
   zephyr_library_sources(${ZEPHYR_BASE}/misc/empty_file.c)
 
   zephyr_library_include_directories(${ZEPHYR_LVGL_MODULE_DIR})
