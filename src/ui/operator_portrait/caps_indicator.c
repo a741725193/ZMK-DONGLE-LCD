@@ -10,6 +10,7 @@
 
 #include <fonts.h>
 #include "display_colors.h"
+#include "decorations.h"
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
@@ -78,7 +79,7 @@ int zmk_widget_caps_indicator_init(struct zmk_widget_caps_indicator *widget, lv_
     lv_obj_set_style_bg_color(widget->obj, lv_color_hex(DISPLAY_COLOR_CAPS_INACTIVE_BG),
                               LV_PART_MAIN);
     lv_obj_set_style_bg_opa(widget->obj, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_radius(widget->obj, 8, LV_PART_MAIN);
+    lv_obj_set_style_radius(widget->obj, 2, LV_PART_MAIN);
     lv_obj_set_style_border_width(widget->obj, 2, LV_PART_MAIN);
     lv_obj_set_style_border_color(widget->obj, lv_color_hex(DISPLAY_COLOR_CAPS_BORDER),
                                   LV_PART_MAIN);
@@ -117,6 +118,8 @@ int zmk_widget_caps_indicator_init(struct zmk_widget_caps_indicator *widget, lv_
     lv_obj_set_style_text_color(widget->label, lv_color_hex(DISPLAY_COLOR_CAPS_INACTIVE_TEXT),
                                 LV_PART_MAIN);
     lv_obj_align(widget->label, LV_ALIGN_BOTTOM_MID, 0, -2);
+
+    theme_chamfer_add(widget->obj, THEME_CORNER_BOTTOM_RIGHT, 7);
 
     sys_slist_append(&widgets, &widget->node);
     caps_indicator_init();

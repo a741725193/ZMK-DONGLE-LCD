@@ -70,13 +70,13 @@ static void init_styles(void) {
     lv_style_set_arc_color(&style_arc_ind_low, lv_color_hex(DISPLAY_COLOR_BATTERY_LOW_FILL));
 
     lv_style_init(&style_label_box_disconnected);
-    lv_style_set_bg_color(&style_label_box_disconnected, lv_color_hex(DISPLAY_COLOR_BATTERY_DISCONNECTED_FILL));
+    lv_style_set_bg_color(&style_label_box_disconnected, lv_color_hex(DISPLAY_COLOR_BATTERY_BG));
 
     lv_style_init(&style_label_box_connected);
-    lv_style_set_bg_color(&style_label_box_connected, lv_color_hex(DISPLAY_COLOR_BATTERY_FILL));
+    lv_style_set_bg_color(&style_label_box_connected, lv_color_hex(DISPLAY_COLOR_BATTERY_BG));
 
     lv_style_init(&style_label_box_low);
-    lv_style_set_bg_color(&style_label_box_low, lv_color_hex(DISPLAY_COLOR_BATTERY_LOW_FILL));
+    lv_style_set_bg_color(&style_label_box_low, lv_color_hex(DISPLAY_COLOR_BATTERY_BG));
 
     lv_style_init(&style_label_disconnected);
     lv_style_set_text_color(&style_label_disconnected, lv_color_hex(DISPLAY_COLOR_BATTERY_DISCONNECTED_LABEL));
@@ -85,7 +85,7 @@ static void init_styles(void) {
     lv_style_set_text_color(&style_label_connected, lv_color_hex(DISPLAY_COLOR_BATTERY_LABEL));
 
     lv_style_init(&style_battery_label_disconnected);
-    lv_style_set_text_color(&style_battery_label_disconnected, lv_color_hex(DISPLAY_COLOR_BATTERY_DISCONNECTED_FILL));
+    lv_style_set_text_color(&style_battery_label_disconnected, lv_color_hex(DISPLAY_COLOR_BATTERY_DISCONNECTED_LABEL));
 
     lv_style_init(&style_battery_label_connected);
     lv_style_set_text_color(&style_battery_label_connected, lv_color_hex(DISPLAY_COLOR_BATTERY_FILL));
@@ -370,6 +370,16 @@ int zmk_widget_battery_circles_init(struct zmk_widget_battery_circles *widget, l
         int arc_size = 58;
         int arc_left = 132 - 6 - arc_size;
 
+        lv_obj_t *inner = lv_obj_create(widget->obj);
+        lv_obj_set_size(inner, 54, 54);
+        lv_obj_set_pos(inner, arc_left + 2, (62 - 54) / 2);
+        lv_obj_set_style_bg_opa(inner, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_set_style_radius(inner, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+        lv_obj_set_style_border_width(inner, 0, LV_PART_MAIN);
+        lv_obj_set_style_pad_all(inner, 0, LV_PART_MAIN);
+        lv_obj_add_style(inner, &style_label_box_disconnected, LV_PART_MAIN);
+        lv_obj_remove_flag(inner, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+
         lv_obj_t *arc = lv_arc_create(widget->obj);
         peripheral_arcs[0] = arc;
         lv_obj_set_size(arc, arc_size, arc_size);
@@ -417,6 +427,19 @@ int zmk_widget_battery_circles_init(struct zmk_widget_battery_circles *widget, l
         int spacing = 66;
 
         for (int i = 0; i < 2; i++) {
+            /* Black inner disc. The arc ring is drawn on top of it, so the
+             * visible centre stays flush at both the 6 px and 2 px widths. */
+            lv_obj_t *inner = lv_obj_create(widget->obj);
+            peripheral_label_boxes[i] = inner;
+            lv_obj_set_size(inner, 54, 54);
+            lv_obj_set_pos(inner, i * spacing + 2, y_center + 2);
+            lv_obj_set_style_bg_opa(inner, LV_OPA_COVER, LV_PART_MAIN);
+            lv_obj_set_style_radius(inner, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+            lv_obj_set_style_border_width(inner, 0, LV_PART_MAIN);
+            lv_obj_set_style_pad_all(inner, 0, LV_PART_MAIN);
+            lv_obj_add_style(inner, &style_label_box_disconnected, LV_PART_MAIN);
+            lv_obj_remove_flag(inner, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+
             lv_obj_t *arc = lv_arc_create(widget->obj);
             peripheral_arcs[i] = arc;
             lv_obj_set_size(arc, arc_size, arc_size);
@@ -432,23 +455,13 @@ int zmk_widget_battery_circles_init(struct zmk_widget_battery_circles *widget, l
             lv_obj_remove_style(arc, NULL, LV_PART_KNOB);
             lv_obj_clear_flag(arc, LV_OBJ_FLAG_CLICKABLE);
 
-            lv_obj_t *label_box = lv_obj_create(arc);
-            peripheral_label_boxes[i] = label_box;
-            lv_obj_set_size(label_box, 25, 25);
-            lv_obj_set_pos(label_box, 0, 0);
-            lv_obj_set_style_bg_opa(label_box, LV_OPA_COVER, LV_PART_MAIN);
-            lv_obj_set_style_radius(label_box, 2, LV_PART_MAIN);
-            lv_obj_set_style_border_width(label_box, 0, LV_PART_MAIN);
-            lv_obj_set_style_pad_all(label_box, 0, LV_PART_MAIN);
-            lv_obj_add_style(label_box, &style_label_box_disconnected, LV_PART_MAIN);
-
-            lv_obj_t *label = lv_label_create(label_box);
+            lv_obj_t *label = lv_label_create(inner);
             peripheral_labels[i] = label;
             lv_label_set_text(label, "-");
             lv_obj_set_style_text_font(label, &DINish_Medium_24, LV_PART_MAIN);
             lv_obj_set_style_text_letter_space(label, -1, LV_PART_MAIN);
             lv_obj_add_style(label, &style_label_disconnected, LV_PART_MAIN);
-            lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
+            lv_obj_center(label);
         }
 
     } else {

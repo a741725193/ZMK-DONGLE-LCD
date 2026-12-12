@@ -11,6 +11,7 @@
 
 #include <fonts.h>
 #include "display_colors.h"
+#include "decorations.h"
 #include "layout_dims.h"
 
 #ifndef CONFIG_ZMK_DONGLE_LCD_USER_NAME
@@ -25,6 +26,22 @@
     ((OPERATOR_CONTENT_WIDTH - (WPM_BAR_COUNT - 1) * WPM_BAR_GAP) / WPM_BAR_COUNT)
 #define LAYER_STRIP_HEIGHT 28
 #define WPM_BAR_HEIGHT     (OPERATOR_WPM_HEIGHT - LAYER_STRIP_HEIGHT)
+
+static const theme_plate_cfg_t wpm_num_plate = {
+    .fill = DISPLAY_COLOR_WPM_NUM_BG,
+    .border = DISPLAY_COLOR_GOLD,
+    .border_width = 1,
+    .corner = THEME_CORNER_BOTTOM_RIGHT,
+    .cut = 8,
+};
+
+static const theme_plate_cfg_t wpm_name_plate = {
+    .fill = DISPLAY_COLOR_WPM_NAME_BG,
+    .border = DISPLAY_COLOR_GOLD,
+    .border_width = 0,
+    .corner = THEME_CORNER_TOP_LEFT,
+    .cut = 6,
+};
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 static struct k_work_delayable wpm_smooth_work;
@@ -201,42 +218,41 @@ int zmk_widget_wpm_meter_init(struct zmk_widget_wpm_meter *widget, lv_obj_t *par
     lv_obj_set_style_radius(widget->peak_indicator, 1, LV_PART_MAIN);
     lv_obj_add_flag(widget->peak_indicator, LV_OBJ_FLAG_HIDDEN);
 
-    widget->wpm_label = lv_label_create(widget->obj);
+    lv_obj_t *num_plate_obj = theme_plate_create(widget->obj, &wpm_num_plate, 0, 0, 66, 46);
+
+    widget->wpm_label = lv_label_create(num_plate_obj);
     lv_label_set_text(widget->wpm_label, "0");
     lv_obj_set_style_text_font(widget->wpm_label, &FR_Medium_32, LV_PART_MAIN);
     lv_obj_set_style_text_color(widget->wpm_label, lv_color_hex(DISPLAY_COLOR_WPM_TEXT), LV_PART_MAIN);
-    lv_obj_set_style_bg_color(widget->wpm_label, lv_color_hex(DISPLAY_COLOR_BG), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(widget->wpm_label, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_pad_hor(widget->wpm_label, 6, LV_PART_MAIN);
-    lv_obj_set_style_pad_ver(widget->wpm_label, 4, LV_PART_MAIN);
-    lv_obj_align(widget->wpm_label, LV_ALIGN_TOP_LEFT, -7, -9);
+    lv_obj_align(widget->wpm_label, LV_ALIGN_LEFT_MID, 5, 0);
 
     const char *name = CONFIG_ZMK_DONGLE_LCD_USER_NAME;
     if (name[0] == '\0') {
         name = CONFIG_ZMK_KEYBOARD_NAME;
     }
     if (name[0] != '\0') {
-        lv_obj_t *name_label = lv_label_create(widget->obj);
+        lv_obj_t *name_plate_obj = theme_plate_create(widget->obj, &wpm_name_plate,
+                                                      OPERATOR_CONTENT_WIDTH - 132, 0, 132, 28);
+        lv_obj_t *name_label = lv_label_create(name_plate_obj);
         lv_label_set_text(name_label, name);
         lv_obj_set_style_text_font(name_label, &FG_Medium_26, LV_PART_MAIN);
         lv_obj_set_style_text_color(name_label, lv_color_hex(DISPLAY_COLOR_WPM_NAME),
                                     LV_PART_MAIN);
-        lv_obj_set_style_bg_color(name_label, lv_color_hex(DISPLAY_COLOR_BG), LV_PART_MAIN);
-        lv_obj_set_style_bg_opa(name_label, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_set_style_text_letter_space(name_label, 1, LV_PART_MAIN);
         lv_obj_set_style_text_align(name_label, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-        lv_obj_set_style_pad_hor(name_label, 8, LV_PART_MAIN);
-        lv_obj_set_width(name_label, 120);
+        lv_obj_set_width(name_label, 132);
         lv_obj_set_height(name_label, 28);
         lv_label_set_long_mode(name_label, LV_LABEL_LONG_DOT);
-        lv_obj_align(name_label, LV_ALIGN_TOP_RIGHT, 0, 0);
+        lv_obj_center(name_label);
     }
 
     widget->layer_label = lv_label_create(widget->obj);
     lv_label_set_text(widget->layer_label, "");
     lv_obj_set_style_text_font(widget->layer_label, &FG_Medium_26, LV_PART_MAIN);
     lv_obj_set_style_text_color(widget->layer_label, lv_color_hex(DISPLAY_COLOR_LAYER_TEXT), LV_PART_MAIN);
+    lv_obj_set_style_text_letter_space(widget->layer_label, 2, LV_PART_MAIN);
     lv_obj_set_style_text_align(widget->layer_label, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-    lv_obj_set_style_bg_color(widget->layer_label, lv_color_hex(DISPLAY_COLOR_BG), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(widget->layer_label, lv_color_hex(DISPLAY_COLOR_LAYER_BG), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(widget->layer_label, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_pad_hor(widget->layer_label, 8, LV_PART_MAIN);
     lv_obj_set_style_pad_top(widget->layer_label, 1, LV_PART_MAIN);
@@ -245,6 +261,7 @@ int zmk_widget_wpm_meter_init(struct zmk_widget_wpm_meter *widget, lv_obj_t *par
     lv_obj_set_height(widget->layer_label, LAYER_STRIP_HEIGHT);
     lv_label_set_long_mode(widget->layer_label, LV_LABEL_LONG_DOT);
     lv_obj_align(widget->layer_label, LV_ALIGN_BOTTOM_MID, 0, 0);
+    theme_chamfer_add(widget->layer_label, THEME_CORNER_BOTTOM_RIGHT, 4);
 
     sys_slist_append(&widgets, &widget->node);
     widget_wpm_meter_init();

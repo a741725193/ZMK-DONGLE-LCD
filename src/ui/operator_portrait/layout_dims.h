@@ -6,6 +6,9 @@
  * 240 wide x 280 high. The modifier row sits at the bottom; the information
  * widgets are stacked above it.
  */
+#define OPERATOR_SCREEN_WIDTH  240
+#define OPERATOR_SCREEN_HEIGHT 280
+
 #define OPERATOR_CONTENT_WIDTH 220
 #define OPERATOR_WPM_HEIGHT    90
 #define OPERATOR_LAYER_Y       102

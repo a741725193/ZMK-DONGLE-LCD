@@ -8,6 +8,7 @@
 #include "caps_indicator.h"
 #include "layout_dims.h"
 #include "display_colors.h"
+#include "decorations.h"
 
 #include <fonts.h>
 
@@ -22,6 +23,15 @@ lv_obj_t *zmk_display_status_screen() {
     lv_obj_t *screen = lv_obj_create(NULL);
     lv_obj_set_style_bg_color(screen, lv_color_hex(DISPLAY_COLOR_BG), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(screen, 255, LV_PART_MAIN);
+
+    theme_decor_init();
+
+    /* Hazard tape at the outer edges. The side pieces sit beside the battery
+     * row, where the layout leaves empty margins. */
+    theme_hazard_strip_create(screen, 0, 0, OPERATOR_SCREEN_WIDTH, 6);
+    theme_hazard_strip_create(screen, 0, OPERATOR_SCREEN_HEIGHT - 4, OPERATOR_SCREEN_WIDTH, 4);
+    theme_hazard_strip_create(screen, 0, 114, 6, 62);
+    theme_hazard_strip_create(screen, OPERATOR_SCREEN_WIDTH - 6, 114, 6, 62);
 
     zmk_widget_modifier_indicator_init(&modifier_indicator_widget, screen);
     lv_obj_set_pos(zmk_widget_modifier_indicator_obj(&modifier_indicator_widget), 5, 252);

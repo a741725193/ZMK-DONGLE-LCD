@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZMK-DONGLE-LCD · V3 朋克警示 · 深色背景对比</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    padding: 38px 28px 64px;
+    background:
+      radial-gradient(1000px 560px at 10% 0%, #26301f 0%, transparent 60%),
+      radial-gradient(800px 520px at 100% 100%, #2a2414 0%, transparent 55%),
+      #0e110d;
+    color: #eae5d3;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  .page { width: 100%; max-width: 1380px; }
+  .hero { max-width: 960px; margin-bottom: 28px; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(227, 179, 65, .4);
+    background: rgba(227, 179, 65, .09);
+    color: #e8c46a;
+    font-size: 11.5px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  h1 { margin: 14px 0 9px; font-size: 28px; line-height: 1.25; font-weight: 650; }
+  h1 em { color: #e3b341; font-style: normal; }
+  .lede { margin: 0; color: #a9ab98; font-size: 13.5px; line-height: 1.75; }
+  .lede b { color: #eae5d3; font-weight: 600; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+  .card {
+    border: 1px solid #2a2e26;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #171b15 0%, #10130e 100%);
+    padding: 18px 18px 20px;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, .35);
+  }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .card-index { color: #5f6456; font-family: "Bahnschrift", "DIN Alternate", sans-serif; font-size: 11px; letter-spacing: .2em; }
+  .card h2 { margin: 2px 0 0; font-size: 18px; font-weight: 650; }
+  .swatch-line { display: flex; align-items: center; gap: 8px; color: #8f9583; font-size: 11.5px; }
+  .swatch-line i { width: 18px; height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+
+  .frame {
+    --s: 2.35;
+    width: calc(240px * var(--s));
+    height: calc(280px * var(--s));
+    max-width: 100%;
+    position: relative;
+    margin: 0 auto;
+    filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .45));
+  }
+  .screen {
+    width: 240px;
+    height: 280px;
+    position: relative;
+    overflow: hidden;
+    transform: scale(var(--s));
+    transform-origin: top left;
+    background-color: var(--bg);
+    font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+    outline: none;
+  }
+  .screen:focus-visible { box-shadow: 0 0 0 2px #e3b341; }
+
+  /* ---- V3 共用 ---- */
+  .v3d {
+    --ink: #12160e;
+    --gold: #e3b341;
+    --gold-soft: #f0cf7a;
+    --bar-on: #e3b341;
+    --num-bg: #12160e;
+    --num-text: #e3b341;
+    --name: #12160e;
+    --name-bg: #e3b341;
+    --layer-bg: #12160e;
+    --layer-text: #e3b341;
+    --dot-on: #e3b341;
+    --batt: #e3b341;
+    --batt-ring: #2a3228;
+    --batt-label: #e3b341;
+    --cell-inner: #12160e;
+    --usb: #e3b341;
+    --usb-text: #12160e;
+    --usb-off: #8b957f;
+    --ble: #e3b341;
+    --ble-text: #12160e;
+    --ble-off: #e3b341;
+    --slot-cur: #e3b341;
+    --slot-cur-text: #12160e;
+    --slot-conf: #a9b5a1;
+    --slot-conf-text: #12160e;
+    --slot-off: #12160e;
+    --slot-off-text: #94a088;
+    --caps-bg: #12160e;
+    --caps-text: #e3b341;
+    --caps-border: #e3b341;
+    --caps-on: #e3b341;
+    --caps-on-text: #12160e;
+    --mod-on: #e3b341;
+    --sep: #12160e;
+  }
+  .v3-original { --bg: #8a9a82; --bar-off: #5f6b5b; --dot-off: #4e594c; --disc: #394236; --disc-ring: #4a5547; --mod-off: #b9c4af; }
+  .v3-a { --bg: #72816b; --bar-off: #5a6854; --dot-off: #48543f; --disc: #333c30; --disc-ring: #414c3d; --mod-off: #c0cbb6; }
+  .v3-b { --bg: #5e6d59; --bar-off: #4b5946; --dot-off: #3d4938; --disc: #2a3327; --disc-ring: #374233; --mod-off: #c6d0bc; }
+  .v3-c { --bg: #4b5846; --bar-off: #3c4838; --dot-off: #313b2d; --disc: #242c21; --disc-ring: #2f392c; --mod-off: #ccd6c2; }
+
+  .deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .v3d .deco::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left top / 100% 6px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left 114px / 6px 62px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) right 114px / 6px 62px no-repeat;
+  }
+
+  .wpm-bars {
+    position: absolute;
+    left: 17px; top: 8px;
+    width: 206px; height: 62px;
+    display: flex; gap: 2px; align-items: stretch;
+    z-index: 1;
+  }
+  .bar { flex: 0 0 6px; height: 62px; background: var(--bar-off); }
+  .bar.on { background: var(--bar-on); }
+
+  .wpm-num {
+    position: absolute; left: 10px; top: 8px; z-index: 2;
+    padding: 0 6px;
+    background: var(--num-bg); color: var(--num-text);
+    font-size: 31px; font-weight: 650; line-height: 1.05; letter-spacing: -.03em;
+    border: 1px solid var(--gold);
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 86% 100%, 0 100%);
+    padding-right: 11px;
+  }
+  .wpm-name {
+    position: absolute; left: 98px; top: 8px; z-index: 2;
+    width: 132px; height: 28px;
+    background: var(--name-bg); color: var(--name);
+    font-size: 24px; font-weight: 750; line-height: 28px; text-align: center;
+    letter-spacing: .06em; white-space: nowrap; overflow: hidden;
+    clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+  }
+  .layer-name {
+    position: absolute; left: 10px; top: 70px; z-index: 1;
+    width: 220px; height: 28px;
+    background: var(--layer-bg); color: var(--layer-text);
+    font-size: 24px; font-weight: 600; line-height: 28px; text-align: center;
+    letter-spacing: .2em; white-space: nowrap; overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, 98.5% 100%, 0 100%);
+  }
+  .layer-dots {
+    position: absolute; left: 10px; top: 102px; z-index: 1;
+    width: 220px; height: 6px;
+    display: flex; gap: 3px;
+  }
+  .dot { flex: 1 1 0; height: 6px; border-radius: 3px; background: var(--dot-off); }
+  .dot.on { background: var(--dot-on); }
+
+  .battery { position: absolute; left: 54px; top: 114px; width: 132px; height: 62px; z-index: 1; }
+  .cell {
+    position: absolute; top: 2px;
+    width: 58px; height: 58px; border-radius: 50%;
+    --ring: 6px;
+    background: conic-gradient(var(--batt) calc(var(--pct) * 1%), var(--batt-ring) 0);
+  }
+  .cell:nth-child(1) { left: 0; }
+  .cell:nth-child(2) { left: 66px; }
+  .cell::after { content: ""; position: absolute; inset: var(--ring); border-radius: 50%; background: var(--cell-inner); }
+  .cell .pct {
+    position: absolute; inset: 0; z-index: 2;
+    display: grid; place-items: center;
+    color: var(--batt-label);
+    font-size: 24px; font-weight: 650; letter-spacing: -.02em;
+  }
+  .cell.disc { --ring: 2px; background: conic-gradient(var(--disc) 0 100%); }
+  .cell.disc .pct { color: var(--disc-ring); }
+
+  .output { position: absolute; left: 8px; top: 182px; width: 116px; height: 62px; z-index: 1; }
+  .out-row { display: flex; gap: 2px; height: 29px; }
+  .out-btn {
+    width: 56px; height: 29px;
+    display: grid; place-items: center;
+    font-size: 20px; font-weight: 650; line-height: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 86% 100%, 0 100%);
+  }
+  .out-btn.usb.on { background: var(--usb); color: var(--usb-text); }
+  .out-btn.usb.off { background: transparent; border: 2px solid var(--usb-off); color: var(--usb-off); font-weight: 500; }
+  .out-btn.ble.on { background: var(--ble); color: var(--ble-text); }
+  .out-btn.ble.off { background: transparent; border: 2px solid var(--ble-off); color: var(--ble-off); font-weight: 500; }
+  .slots { display: flex; gap: 2px; margin-top: 4px; height: 29px; }
+  .slot {
+    flex: 1 1 0; height: 29px;
+    display: grid; place-items: center;
+    font-size: 20px;
+    background: var(--slot-off); color: var(--slot-off-text);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 10% 100%);
+  }
+  .slot.current { background: var(--slot-cur); color: var(--slot-cur-text); font-weight: 700; }
+  .slot.bonded { background: var(--slot-conf); color: var(--slot-conf-text); font-weight: 650; }
+
+  .caps-badge {
+    position: absolute; left: 148px; top: 182px; z-index: 1;
+    width: 84px; height: 60px;
+    border: 2px solid var(--caps-border);
+    background: var(--caps-bg); color: var(--caps-text);
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
+  }
+  .caps-badge.active { background: var(--caps-on); border-color: var(--caps-on); color: var(--caps-on-text); }
+  .lock-shackle {
+    position: absolute; left: 31px; top: -1px;
+    width: 14px; height: 12px;
+    border: 2px solid currentColor; border-radius: 6px;
+  }
+  .lock-body {
+    position: absolute; left: 27px; top: 9px;
+    width: 22px; height: 14px;
+    border: 2px solid currentColor; border-radius: 3px;
+    background: var(--caps-bg);
+  }
+  .caps-badge.active .lock-body { background: var(--caps-on); }
+  .caps-text {
+    position: absolute; left: 0; right: 0; bottom: 1px;
+    text-align: center;
+    font-size: 24px; font-weight: 700; letter-spacing: .04em; line-height: 1;
+  }
+
+  .mods {
+    position: absolute; left: 5px; top: 252px; z-index: 1;
+    width: 230px; height: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    letter-spacing: .06em;
+  }
+  .mod { font-size: 20px; line-height: 1; color: var(--mod-off); }
+  .mod.on { color: var(--mod-on); font-weight: 650; }
+  .sep { width: 2px; height: 24px; flex: 0 0 2px; background: var(--sep); }
+
+  .note { margin: 14px 0 0; color: #8f9583; font-size: 12px; line-height: 1.65; }
+  .note b { color: #d8d3bd; font-weight: 600; }
+  .recommend {
+    display: inline-block;
+    margin-left: 7px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(227, 179, 65, .14);
+    border: 1px solid rgba(227, 179, 65, .4);
+    color: #e8c46a;
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+  .footer { margin-top: 30px; border-top: 1px solid #252a22; padding-top: 18px; color: #858b79; font-size: 12.5px; line-height: 1.8; max-width: 960px; }
+  .footer b { color: #cbc6af; }
+
+  @media (max-width: 1260px) {
+    .grid { grid-template-columns: 1fr; max-width: 620px; margin: 0 auto; }
+  }
+  @media (max-width: 700px) {
+    body { padding: 22px 13px 48px; }
+    .card { padding: 14px 13px 16px; }
+    .frame { --s: 1.55; }
+    h1 { font-size: 23px; }
+  }
+  @media (max-width: 460px) { .frame { --s: 1.3; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <span class="eyebrow">v3 / background depth</span>
+    <h1>V3 朋克警示 · <em>背景加深</em> 四档对比</h1>
+    <p class="lede">
+      保持 V3 的金黄、黑铭牌、危险条纹和切角不变，只把莫兰迪绿底逐级压深，并同步压暗
+      WPM 未激活柱、层点、电池内圈和未激活修饰键。<b>看哪一档的明暗关系最舒服。</b>
+    </p>
+  </header>
+
+  <div class="grid">
+    <!-- 原版 -->
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-index">DEPTH 0 / ORIGINAL</div>
+          <h2>原版</h2>
+        </div>
+        <div class="swatch-line"><i style="background:#8a9a82"></i>#8A9A82</div>
+      </div>
+      <div class="frame">
+        <div class="screen v3d v3-original" role="img" aria-label="V3 原版背景" tabindex="0">
+          <div class="deco"></div>
+          <div class="wpm-bars"></div>
+          <div class="wpm-num">42</div>
+          <div class="wpm-name">SOFLE</div>
+          <div class="layer-name">BASE</div>
+          <div class="layer-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="battery"><div class="cell" style="--pct:85"><div class="pct">85</div></div><div class="cell" style="--pct:62"><div class="pct">62</div></div></div>
+          <div class="output"><div class="out-row"><div class="out-btn usb on">USB</div><div class="out-btn ble off">BLE</div></div><div class="slots"><div class="slot current">0</div><div class="slot bonded">1</div><div class="slot bonded">2</div><div class="slot">3</div><div class="slot">4</div></div></div>
+          <div class="caps-badge active"><div class="lock-shackle"></div><div class="lock-body"></div><div class="caps-text">CAPS</div></div>
+          <div class="mods"><div class="mod">CMD</div><div class="sep"></div><div class="mod">OPT</div><div class="sep"></div><div class="mod on">CTRL</div><div class="sep"></div><div class="mod">SHFT</div></div>
+        </div>
+      </div>
+      <p class="note">当前的浅莫兰迪绿。金色对比最强，但整体偏亮，朋克味稍弱。</p>
+    </article>
+
+    <!-- A -->
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-index">DEPTH 1 / −12%</div>
+          <h2>A · 深一档</h2>
+        </div>
+        <div class="swatch-line"><i style="background:#72816b"></i>#72816B</div>
+      </div>
+      <div class="frame">
+        <div class="screen v3d v3-a" role="img" aria-label="V3-A 深一档背景" tabindex="0">
+          <div class="deco"></div>
+          <div class="wpm-bars"></div>
+          <div class="wpm-num">42</div>
+          <div class="wpm-name">SOFLE</div>
+          <div class="layer-name">BASE</div>
+          <div class="layer-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="battery"><div class="cell" style="--pct:85"><div class="pct">85</div></div><div class="cell" style="--pct:62"><div class="pct">62</div></div></div>
+          <div class="output"><div class="out-row"><div class="out-btn usb on">USB</div><div class="out-btn ble off">BLE</div></div><div class="slots"><div class="slot current">0</div><div class="slot bonded">1</div><div class="slot bonded">2</div><div class="slot">3</div><div class="slot">4</div></div></div>
+          <div class="caps-badge active"><div class="lock-shackle"></div><div class="lock-body"></div><div class="caps-text">CAPS</div></div>
+          <div class="mods"><div class="mod">CMD</div><div class="sep"></div><div class="mod">OPT</div><div class="sep"></div><div class="mod on">CTRL</div><div class="sep"></div><div class="mod">SHFT</div></div>
+        </div>
+      </div>
+      <p class="note">保留较多绿色，金色开始有“压在暗底上”的感觉，整体仍然清爽。</p>
+    </article>
+
+    <!-- B -->
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-index">DEPTH 2 / −24%</div>
+          <h2>B · 中深 <span class="recommend">推荐</span></h2>
+        </div>
+        <div class="swatch-line"><i style="background:#5e6d59"></i>#5E6D59</div>
+      </div>
+      <div class="frame">
+        <div class="screen v3d v3-b" role="img" aria-label="V3-B 中深背景" tabindex="0">
+          <div class="deco"></div>
+          <div class="wpm-bars"></div>
+          <div class="wpm-num">42</div>
+          <div class="wpm-name">SOFLE</div>
+          <div class="layer-name">BASE</div>
+          <div class="layer-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="battery"><div class="cell" style="--pct:85"><div class="pct">85</div></div><div class="cell" style="--pct:62"><div class="pct">62</div></div></div>
+          <div class="output"><div class="out-row"><div class="out-btn usb on">USB</div><div class="out-btn ble off">BLE</div></div><div class="slots"><div class="slot current">0</div><div class="slot bonded">1</div><div class="slot bonded">2</div><div class="slot">3</div><div class="slot">4</div></div></div>
+          <div class="caps-badge active"><div class="lock-shackle"></div><div class="lock-body"></div><div class="caps-text">CAPS</div></div>
+          <div class="mods"><div class="mod">CMD</div><div class="sep"></div><div class="mod">OPT</div><div class="sep"></div><div class="mod on">CTRL</div><div class="sep"></div><div class="mod">SHFT</div></div>
+        </div>
+      </div>
+      <p class="note">深鼠尾草绿。金色更亮、黑金块更稳，朋克感明显增强，同时没有变成纯黑底。</p>
+    </article>
+
+    <!-- C -->
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-index">DEPTH 3 / −36%</div>
+          <h2>C · 最深</h2>
+        </div>
+        <div class="swatch-line"><i style="background:#4b5846"></i>#4B5846</div>
+      </div>
+      <div class="frame">
+        <div class="screen v3d v3-c" role="img" aria-label="V3-C 最深背景" tabindex="0">
+          <div class="deco"></div>
+          <div class="wpm-bars"></div>
+          <div class="wpm-num">42</div>
+          <div class="wpm-name">SOFLE</div>
+          <div class="layer-name">BASE</div>
+          <div class="layer-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="battery"><div class="cell" style="--pct:85"><div class="pct">85</div></div><div class="cell" style="--pct:62"><div class="pct">62</div></div></div>
+          <div class="output"><div class="out-row"><div class="out-btn usb on">USB</div><div class="out-btn ble off">BLE</div></div><div class="slots"><div class="slot current">0</div><div class="slot bonded">1</div><div class="slot bonded">2</div><div class="slot">3</div><div class="slot">4</div></div></div>
+          <div class="caps-badge active"><div class="lock-shackle"></div><div class="lock-body"></div><div class="caps-text">CAPS</div></div>
+          <div class="mods"><div class="mod">CMD</div><div class="sep"></div><div class="mod">OPT</div><div class="sep"></div><div class="mod on">CTRL</div><div class="sep"></div><div class="mod">SHFT</div></div>
+        </div>
+      </div>
+      <p class="note">接近墨绿的深底。金黑对比最强、最“夜战”，但莫兰迪的灰绿感会淡一些。</p>
+    </article>
+  </div>
+
+  <div class="footer">
+    <b>我的倾向</b>：B（#5E6D59）最平衡——金色够亮、绿色仍然可辨，黑铭牌和危险条纹也压得住。
+    如果你想要更狠一点选 C；想保留现在这种清爽感就选 A。确定后我把这一档写进
+    <code>display_colors.h</code>，再补上危险条纹和切角的 LVGL 实现。
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.wpm-bars').forEach((host) => {
+    for (let i = 0; i < 26; i++) {
+      const b = document.createElement('div');
+      b.className = 'bar' + (i < 9 ? ' on' : '');
+      host.appendChild(b);
+    }
+  });
+</script>
+</body>
+</html>

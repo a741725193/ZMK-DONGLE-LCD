@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZMK-DONGLE-LCD · 莫兰迪绿 × 金黄 · 工业朋克主题探索</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    padding: 40px 30px 70px;
+    background:
+      radial-gradient(1100px 600px at 12% 0%, #26331f 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 100%, #2b2415 0%, transparent 55%),
+      #101310;
+    color: #e9e4d4;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  .page { width: 100%; max-width: 1440px; }
+
+  .hero { max-width: 980px; margin-bottom: 30px; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(217, 164, 65, .38);
+    background: rgba(217, 164, 65, .09);
+    color: #e3bd72;
+    font-size: 11.5px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 15px 0 10px;
+    font-size: 30px;
+    line-height: 1.25;
+    font-weight: 650;
+    letter-spacing: .01em;
+  }
+  h1 em { color: #d9a441; font-style: normal; }
+  .lede {
+    margin: 0;
+    color: #a9ab98;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .lede b { color: #e9e4d4; font-weight: 600; }
+  .notice {
+    margin-top: 14px;
+    padding: 10px 13px;
+    border-left: 2px solid #d9a441;
+    background: rgba(217, 164, 65, .06);
+    color: #bbb89f;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .card {
+    border: 1px solid #2b2f27;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #181c17 0%, #11140f 100%);
+    padding: 20px 20px 22px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .35);
+  }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+  .card-index {
+    color: #5d6254;
+    font-family: "Bahnschrift", "DIN Alternate", sans-serif;
+    font-size: 12px;
+    letter-spacing: .2em;
+  }
+  .card h2 {
+    margin: 3px 0 4px;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: .02em;
+  }
+  .card .tagline {
+    margin: 0;
+    color: #929684;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .tag {
+    font-size: 10.5px;
+    letter-spacing: .06em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid #3a3f33;
+    color: #b9b9a4;
+    background: #1b1f18;
+  }
+
+  .frame {
+    --s: 2.5;
+    width: calc(240px * var(--s));
+    height: calc(280px * var(--s));
+    max-width: 100%;
+    position: relative;
+    margin: 0 auto;
+    filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .45));
+  }
+  .screen {
+    width: 240px;
+    height: 280px;
+    position: relative;
+    overflow: hidden;
+    transform: scale(var(--s));
+    transform-origin: top left;
+    background-color: var(--bg);
+    font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+    outline: none;
+  }
+  .screen:focus-visible { box-shadow: 0 0 0 2px #d9a441; }
+
+  /* ---------- 四种配色变量 ---------- */
+  .v1 {
+    --bg: #8f9d88;
+    --ink: #161c17;
+    --gold: #d9a441;
+    --gold-soft: #efcf86;
+    --muted: #a9b5a1;
+    --line: #5f6d5f;
+    --bar-on: #d9a441;
+    --bar-off: #74826e;
+    --num-bg: #d9a441;
+    --num-text: #161c17;
+    --name: #efcf86;
+    --name-bg: transparent;
+    --layer-bg: #232a24;
+    --layer-text: #efcf86;
+    --dot-on: #d9a441;
+    --dot-off: #6c7a68;
+    --batt: #d9a441;
+    --batt-ring: #5b6857;
+    --batt-label: #f3e2b8;
+    --cell-inner: #8f9d88;
+    --disc: #4b564a;
+    --disc-ring: #3a4439;
+    --usb: #d9a441;
+    --usb-text: #161c17;
+    --usb-off: #6d7868;
+    --ble: #232a24;
+    --ble-text: #efcf86;
+    --ble-off: #d9a441;
+    --slot-cur: #d9a441;
+    --slot-cur-text: #161c17;
+    --slot-conf: #b9c5ae;
+    --slot-conf-text: #232a24;
+    --slot-off: #5f6d5f;
+    --slot-off-text: #d3dccb;
+    --slot-border: 0;
+    --caps-bg: #232a24;
+    --caps-text: #efcf86;
+    --caps-border: #d9a441;
+    --caps-on: #d9a441;
+    --caps-on-text: #161c17;
+    --mod-on: #efcf86;
+    --mod-off: #c6d1bf;
+    --sep: #d9a441;
+  }
+
+  .v2 {
+    --bg: #6f7d6c;
+    --ink: #e9dcbb;
+    --gold: #c9a227;
+    --gold-soft: #e6c86a;
+    --muted: #a2ae97;
+    --line: #4c584a;
+    --bar-on: #c9a227;
+    --bar-off: #5a6756;
+    --num-bg: #4c584a;
+    --num-text: #e9dcbb;
+    --name: #e6c86a;
+    --name-bg: transparent;
+    --layer-bg: #4c584a;
+    --layer-text: #e9dcbb;
+    --dot-on: #c9a227;
+    --dot-off: #566252;
+    --batt: #c9a227;
+    --batt-ring: #54604f;
+    --batt-label: #e9dcbb;
+    --cell-inner: #6f7d6c;
+    --disc: #485346;
+    --disc-ring: #3f4940;
+    --usb: #c9a227;
+    --usb-text: #1f261f;
+    --usb-off: #8d9883;
+    --ble: #c9a227;
+    --ble-text: #1f261f;
+    --ble-off: #c9a227;
+    --slot-cur: #c9a227;
+    --slot-cur-text: #1f261f;
+    --slot-conf: #8a9a80;
+    --slot-conf-text: #1f261f;
+    --slot-off: #4c584a;
+    --slot-off-text: #c6d0bd;
+    --slot-border: 0;
+    --caps-bg: #4c584a;
+    --caps-text: #e9dcbb;
+    --caps-border: #c9a227;
+    --caps-on: #c9a227;
+    --caps-on-text: #1f261f;
+    --mod-on: #e6c86a;
+    --mod-off: #cfd8c4;
+    --sep: #c9a227;
+  }
+
+  .v3 {
+    --bg: #8a9a82;
+    --ink: #14180f;
+    --gold: #e3b341;
+    --gold-soft: #f0cf7a;
+    --muted: #727d6b;
+    --line: #14180f;
+    --bar-on: #e3b341;
+    --bar-off: #5f6b5b;
+    --num-bg: #14180f;
+    --num-text: #e3b341;
+    --name: #14180f;
+    --name-bg: #e3b341;
+    --layer-bg: #14180f;
+    --layer-text: #e3b341;
+    --dot-on: #e3b341;
+    --dot-off: #4e594c;
+    --batt: #e3b341;
+    --batt-ring: #2a3228;
+    --batt-label: #e3b341;
+    --cell-inner: #14180f;
+    --disc: #394236;
+    --disc-ring: #4a5547;
+    --usb: #e3b341;
+    --usb-text: #14180f;
+    --usb-off: #5f6b5b;
+    --ble: #e3b341;
+    --ble-text: #14180f;
+    --ble-off: #e3b341;
+    --slot-cur: #e3b341;
+    --slot-cur-text: #14180f;
+    --slot-conf: #a9b5a1;
+    --slot-conf-text: #14180f;
+    --slot-off: #14180f;
+    --slot-off-text: #8e9a88;
+    --slot-border: 0;
+    --caps-bg: #14180f;
+    --caps-text: #e3b341;
+    --caps-border: #e3b341;
+    --caps-on: #e3b341;
+    --caps-on-text: #14180f;
+    --mod-on: #e3b341;
+    --mod-off: #b9c4af;
+    --sep: #14180f;
+  }
+
+  .v4 {
+    --bg: #a9b5a3;
+    --ink: #222a24;
+    --gold: #b8892f;
+    --gold-soft: #d8c08a;
+    --muted: #6f7d6a;
+    --line: #9aa894;
+    --bar-on: #b8892f;
+    --bar-off: #c3ccbd;
+    --num-bg: transparent;
+    --num-text: #222a24;
+    --name: #222a24;
+    --name-bg: transparent;
+    --layer-bg: #222a24;
+    --layer-text: #f1efe4;
+    --dot-on: #b8892f;
+    --dot-off: #c3ccbd;
+    --batt: #b8892f;
+    --batt-ring: #cbd4c4;
+    --batt-label: #222a24;
+    --cell-inner: #a9b5a3;
+    --disc: #c3ccbd;
+    --disc-ring: #b3bfb0;
+    --usb: #b8892f;
+    --usb-text: #1e241f;
+    --usb-off: #6f7d6a;
+    --ble: #222a24;
+    --ble-text: #f1efe4;
+    --ble-off: #222a24;
+    --slot-cur: #b8892f;
+    --slot-cur-text: #1e241f;
+    --slot-conf: #c3ccbd;
+    --slot-conf-text: #222a24;
+    --slot-off: transparent;
+    --slot-off-text: #5f6d5f;
+    --slot-border: 1px solid var(--line);
+    --caps-bg: transparent;
+    --caps-text: #222a24;
+    --caps-border: #222a24;
+    --caps-on: #b8892f;
+    --caps-on-text: #1e241f;
+    --mod-on: #222a24;
+    --mod-off: #5e6c59;
+    --sep: #b8892f;
+  }
+
+  /* ---------- 屏幕内容（与固件坐标一致） ---------- */
+  .deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+  .wpm-bars {
+    position: absolute;
+    left: 17px;
+    top: 8px;
+    width: 206px;
+    height: 62px;
+    display: flex;
+    gap: 2px;
+    align-items: stretch;
+    z-index: 1;
+  }
+  .bar { flex: 0 0 6px; height: 62px; border-radius: 1px; background: var(--bar-off); }
+  .bar.on { background: var(--bar-on); }
+
+  .wpm-num {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    z-index: 2;
+    padding: 0 6px;
+    background: var(--num-bg);
+    color: var(--num-text);
+    font-size: 31px;
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: -.03em;
+  }
+  .wpm-name {
+    position: absolute;
+    left: 110px;
+    top: 8px;
+    z-index: 2;
+    width: 120px;
+    height: 28px;
+    background: var(--name-bg);
+    color: var(--name);
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 28px;
+    text-align: center;
+    letter-spacing: .08em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .layer-name {
+    position: absolute;
+    left: 10px;
+    top: 70px;
+    z-index: 1;
+    width: 220px;
+    height: 28px;
+    background: var(--layer-bg);
+    color: var(--layer-text);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 28px;
+    text-align: center;
+    letter-spacing: .12em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .layer-dots {
+    position: absolute;
+    left: 10px;
+    top: 102px;
+    width: 220px;
+    height: 6px;
+    display: flex;
+    gap: 3px;
+    z-index: 1;
+  }
+  .dot { flex: 1 1 0; height: 6px; border-radius: 3px; background: var(--dot-off); }
+  .dot.on { background: var(--dot-on); }
+
+  .battery { position: absolute; left: 54px; top: 114px; width: 132px; height: 62px; z-index: 1; }
+  .cell {
+    position: absolute;
+    top: 2px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    --ring: 6px;
+    background: conic-gradient(var(--batt) calc(var(--pct) * 1%), var(--batt-ring) 0);
+  }
+  .cell:nth-child(1) { left: 0; }
+  .cell:nth-child(2) { left: 66px; }
+  .cell::after {
+    content: "";
+    position: absolute;
+    inset: var(--ring);
+    border-radius: 50%;
+    background: var(--cell-inner);
+  }
+  .cell .pct {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    color: var(--batt-label);
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -.02em;
+  }
+  .cell.disc { --ring: 2px; background: conic-gradient(var(--disc) 0 100%); }
+  .cell.disc .pct { color: var(--disc-ring); }
+
+  .output { position: absolute; left: 8px; top: 182px; width: 116px; height: 62px; z-index: 1; }
+  .out-row { display: flex; gap: 2px; height: 29px; }
+  .out-btn {
+    width: 56px;
+    height: 29px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 650;
+    line-height: 1;
+  }
+  .out-btn.usb.on { background: var(--usb); color: var(--usb-text); }
+  .out-btn.usb.off { background: transparent; border: 2px solid var(--usb-off); color: var(--usb-off); font-weight: 500; }
+  .out-btn.ble.on { background: var(--ble); color: var(--ble-text); }
+  .out-btn.ble.off { background: transparent; border: 2px solid var(--ble-off); color: var(--ble-off); font-weight: 500; }
+  .slots { display: flex; gap: 2px; margin-top: 4px; height: 29px; }
+  .slot {
+    flex: 1 1 0;
+    height: 29px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    background: var(--slot-off);
+    color: var(--slot-off-text);
+    border: var(--slot-border);
+  }
+  .slot.current { background: var(--slot-cur); color: var(--slot-cur-text); font-weight: 700; }
+  .slot.bonded { background: var(--slot-conf); color: var(--slot-conf-text); font-weight: 650; }
+
+  .caps-badge {
+    position: absolute;
+    left: 148px;
+    top: 182px;
+    z-index: 1;
+    width: 84px;
+    height: 60px;
+    border: 2px solid var(--caps-border);
+    background: var(--caps-bg);
+    color: var(--caps-text);
+  }
+  .caps-badge.active { background: var(--caps-on); border-color: var(--caps-on); color: var(--caps-on-text); }
+  .lock-shackle {
+    position: absolute;
+    left: 31px;
+    top: -1px;
+    width: 14px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+  }
+  .lock-body {
+    position: absolute;
+    left: 27px;
+    top: 9px;
+    width: 22px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    background: var(--caps-bg);
+  }
+  .caps-badge.active .lock-body { background: var(--caps-on); }
+  .caps-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    line-height: 1;
+  }
+
+  .mods {
+    position: absolute;
+    left: 5px;
+    top: 252px;
+    z-index: 1;
+    width: 230px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mod { font-size: 20px; line-height: 1; color: var(--mod-off); }
+  .mod.on { color: var(--mod-on); font-weight: 650; }
+  .sep { width: 2px; height: 24px; flex: 0 0 2px; background: var(--sep); }
+
+  /* ---------- V1 军械库 ---------- */
+  .v1 .deco::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 4px;
+    background: repeating-linear-gradient(45deg, var(--gold) 0 4px, var(--ink) 4px 8px);
+  }
+  .v1 .deco::after {
+    content: "";
+    position: absolute;
+    left: 2px; top: 2px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f0d79a 0 1.2px, #9a742c 1.3px 2.4px, #2a2216 2.5px);
+    box-shadow:
+      231px 0 0 -0.2px #2a2216,
+      0 0 0 0 transparent;
+  }
+  .v1 .wpm-num { border-radius: 1px; box-shadow: 3px 3px 0 var(--ink); }
+  .v1 .wpm-name { text-shadow: 1px 1px 0 var(--ink); letter-spacing: .1em; }
+  .v1 .layer-name { box-shadow: 0 -2px 0 var(--gold), 0 2px 0 var(--gold); letter-spacing: .18em; }
+  .v1 .out-btn, .v1 .slot, .v1 .caps-badge { border-radius: 2px; }
+  .v1 .caps-badge { box-shadow: 3px 3px 0 var(--ink); }
+  .v1 .caps-text { letter-spacing: .16em; }
+
+  /* ---------- V2 黄铜仪表 ---------- */
+  .v2.screen { box-shadow: inset 0 0 0 1px rgba(201, 162, 39, .55); }
+  .v2 .deco {
+    background:
+      radial-gradient(circle at 4px 4px, #2d352b 0 1.6px, #d9b44e 1.7px 2.4px, transparent 2.5px),
+      radial-gradient(circle at 236px 4px, #2d352b 0 1.6px, #d9b44e 1.7px 2.4px, transparent 2.5px),
+      radial-gradient(circle at 4px 276px, #2d352b 0 1.6px, #d9b44e 1.7px 2.4px, transparent 2.5px),
+      radial-gradient(circle at 236px 276px, #2d352b 0 1.6px, #d9b44e 1.7px 2.4px, transparent 2.5px),
+      repeating-linear-gradient(0deg, rgba(233, 220, 187, .05) 0 1px, transparent 1px 12px),
+      repeating-linear-gradient(90deg, rgba(233, 220, 187, .04) 0 1px, transparent 1px 12px);
+  }
+  .v2 .wpm-num { border: 1px solid var(--gold); border-radius: 2px; }
+  .v2 .wpm-name { color: var(--gold-soft); letter-spacing: .16em; font-weight: 500; }
+  .v2 .layer-name {
+    box-shadow: 0 -1px 0 var(--gold), 0 1px 0 var(--gold);
+    letter-spacing: .24em;
+    font-weight: 500;
+  }
+  .v2 .out-btn { border-radius: 2px; }
+  .v2 .slot { border-radius: 2px; }
+  .v2 .caps-badge { border-radius: 4px; }
+  .v2 .caps-text { letter-spacing: .14em; }
+  .v2 .bar { border-radius: 0; }
+
+  /* ---------- V3 朋克警示 ---------- */
+  .v3 .deco::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left top / 100% 6px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left 114px / 6px 62px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) right 114px / 6px 62px no-repeat;
+  }
+  .v3 .wpm-num {
+    border: 1px solid var(--gold);
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 86% 100%, 0 100%);
+    padding-right: 11px;
+  }
+  .v3 .wpm-name {
+    left: 98px;
+    width: 132px;
+    clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+    font-weight: 750;
+    letter-spacing: .06em;
+  }
+  .v3 .layer-name { clip-path: polygon(0 0, 100% 0, 98.5% 100%, 0 100%); letter-spacing: .2em; }
+  .v3 .out-btn { clip-path: polygon(0 0, 100% 0, 100% 72%, 86% 100%, 0 100%); }
+  .v3 .slot { clip-path: polygon(0 0, 100% 0, 100% 100%, 10% 100%); }
+  .v3 .caps-badge { clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%); }
+  .v3 .mods { letter-spacing: .06em; }
+  .v3 .bar { border-radius: 0; }
+
+  /* ---------- V4 战地标签 ---------- */
+  .v4 .deco {
+    background:
+      linear-gradient(var(--gold), var(--gold)) 3px 3px / 11px 1px no-repeat,
+      linear-gradient(var(--gold), var(--gold)) 3px 3px / 1px 11px no-repeat,
+      linear-gradient(var(--gold), var(--gold)) 226px 3px / 11px 1px no-repeat,
+      linear-gradient(var(--gold), var(--gold)) 236px 3px / 1px 11px no-repeat,
+      repeating-linear-gradient(0deg, var(--ink) 0 1px, transparent 1px 6px) 0 122px / 3px 48px no-repeat;
+  }
+  .v4 .wpm-num { background: transparent; border-bottom: 3px solid var(--gold); padding-bottom: 1px; }
+  .v4 .wpm-name { height: 26px; border-bottom: 2px solid var(--gold); }
+  .v4 .layer-name { letter-spacing: .2em; }
+  .v4 .out-btn { border-radius: 1px; }
+  .v4 .slot { border-radius: 1px; }
+  .v4 .caps-badge { border-radius: 1px; }
+  .v4 .bar { border-radius: 0; }
+
+  /* ---------- 卡片底部说明 ---------- */
+  .meta {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+  .desc { margin: 0; color: #9b9f8d; font-size: 12.5px; line-height: 1.7; max-width: 370px; }
+  .desc b { color: #e2d9c1; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+  .chip { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 9.5px; color: #6f7565; letter-spacing: .04em; }
+  .chip i { width: 22px; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+
+  .footer {
+    margin-top: 34px;
+    border-top: 1px solid #262a23;
+    padding-top: 20px;
+    color: #848978;
+    font-size: 12.5px;
+    line-height: 1.8;
+    max-width: 980px;
+  }
+  .footer b { color: #c8c3ac; }
+
+  @media (max-width: 1320px) {
+    .grid { grid-template-columns: 1fr; max-width: 680px; margin: 0 auto; }
+  }
+  @media (max-width: 700px) {
+    body { padding: 24px 14px 50px; }
+    .card { padding: 15px 14px 18px; }
+    .frame { --s: 1.55; }
+    h1 { font-size: 24px; }
+  }
+  @media (max-width: 460px) {
+    .frame { --s: 1.3; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <span class="eyebrow">visual study · 4 directions</span>
+    <h1>莫兰迪绿 × 金黄 · <em>工业 / 朋克</em> 主题探索</h1>
+    <p class="lede">
+      保持现有 240 × 280 竖屏布局不变，只探索色彩、质感与字重。四个版本都基于
+      <b>莫兰迪绿底 + 金黄强调</b>，分别偏向军械库、黄铜仪表、朋克警示和极简战地标签。
+    </p>
+    <div class="notice">
+      这是纯视觉稿，固件代码尚未改动，也没有修改外壳 / 盖板设计。确定方向后再把纹理简化为 LVGL 能稳定绘制的纯色块和细线。
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- V1 -->
+    <article class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-index">V1 / ARMORY</div>
+          <h2>军械库</h2>
+          <p class="tagline">莫兰迪绿 + 黄铜金 + 近黑铭牌，整体像一台军规设备。</p>
+          <div class="tags"><span class="tag">STENCIL</span><span class="tag">GOLD PLATE</span><span class="tag">HAZARD TAPE</span></div>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="screen v1" role="img" aria-label="V1 军械库主题预览" tabindex="0">
+          <div class="deco"></div>
+          <div class="wpm-bars"></div>
+          <div class="wpm-num">42</div>
+          <div class="wpm-name">SOFLE</div>
+          <div class="layer-name">BASE</div>
+          <div class="layer-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="battery">
+            <div class="cell" style="--pct:85"><div class="pct">85</div></div>
+            <div class="cell" style="--pct:62"><div class="pct">62</div></div>
+          </div>
+          <div class="output">
+            <div class="out-row"><div class="out-btn usb on">USB</div><div class="out-btn ble off">BLE</div></div>
+            <div class="slots"><div class="slot current">0</div><div class="slot bonded">1</div><div class="slot bonded">2</div><div class="slot">3</div><div class="slot">4</div></div>
+          </div>
+          <div class="caps-badge"><div class="lock-shackle"></div><div class="lock-body"></div><div class="caps-text">CAPS</div></div>
+          <div class="mods"><div class="mod">CMD</div><div class="sep"></div><div class="mod">OPT</div><div class="sep"></div><div class="mod on">CTRL</div><div class="sep"></div><div class="mod">SHFT</div></div>
+        </div>
+      </div>
+
+      <div class="meta">
+        <p class="desc"><b>重点</b>：金黄数字铭牌、黑色层名条、底部危险条纹。金色只落在关键状态上，绿色保持大面积。<br>适合想要「硬朗但不脏」的工业感。</p>
+        <div class="chips">
+          <span class="chip"><i style="background:#8f9d88"></i>8F9D88</span>
+          <span class="chip"><i style="background:#d9a441"></i>D9A441</span>
+          <span class="chip"><i style="background:#232a24"></i>232A24</span>
+          <span class="chip"><i style="background:#efcf86"></i>EFCF86</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- V2 -->
+    <article class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-index">V2 / BRASS GAUGE</div>
+          <h2>黄铜仪表</h2>
+          <p class="tagline">更深的莫兰迪绿，黄铜细线和奶油色字号，像老式测试仪器。</p>
+          <div class="tags"><span class="tag">BRASS LINE</span><span class="tag">IVORY TYPE</span><span class="tag">INSTRUMENT</span></div>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="screen v2" role="img" aria-label="V2 黄铜仪表主题预览" tabindex="0">
+          <div class="deco"></div>
+          <div class="wpm-bars"></div>
+          <div class="wpm-num">42</div>
+          <div class="wpm-name">SOFLE</div>
+          <div class="layer-name">BASE</div>
+          <div class="layer-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="battery">
+            <div class="cell" style="--pct:85"><div class="pct">85</div></div>
+            <div class="cell" style="--pct:62"><div class="pct">62</div></div>
+          </div>
+          <div class="output">
+            <div class="out-row"><div class="out-btn usb on">USB</div><div class="out-btn ble off">BLE</div></div>
+            <div class="slots"><div class="slot current">0</div><div class="slot bonded">1</div><div class="slot bonded">2</div><div class="slot">3</div><div class="slot">4</div></div>
+          </div>
+          <div class="caps-badge"><div class="lock-shackle"></div><div class="lock-body"></div><div class="caps-text">CAPS</div></div>
+          <div class="mods"><div class="mod">CMD</div><div class="sep"></div><div class="mod">OPT</div><div class="sep"></div><div class="mod on">CTRL</div><div class="sep"></div><div class="mod">SHFT</div></div>
+        </div>
+      </div>
+
+      <div class="meta">
+        <p class="desc"><b>重点</b>：黄铜描边、仪表螺丝、细网格和宽字距。颜色最克制，金色更像氧化黄铜而不是高亮黄。<br>适合想要「复古工业、耐看」的方向。</p>
+        <div class="chips">
+          <span class="chip"><i style="background:#6f7d6c"></i>6F7D6C</span>
+          <span class="chip"><i style="background:#c9a227"></i>C9A227</span>
+          <span class="chip"><i style="background:#4c584a"></i>4C584A</span>
+          <span class="chip"><i style="background:#e9dcbb"></i>E9DCBB</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- V3 -->
+    <article class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-index">V3 / HAZARD</div>
+          <h2>朋克警示</h2>
+          <p class="tagline">莫兰迪绿打底，黑金危险条纹和切角铭牌，最张扬的一版。</p>
+          <div class="tags"><span class="tag">HAZARD</span><span class="tag">CUT CORNER</span><span class="tag">BLACK &amp; GOLD</span></div>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="screen v3" role="img" aria-label="V3 朋克警示主题预览" tabindex="0">
+          <div class="deco"></div>
+          <div class="wpm-bars"></div>
+          <div class="wpm-num">42</div>
+          <div class="wpm-name">SOFLE</div>
+          <div class="layer-name">BASE</div>
+          <div class="layer-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="battery">
+            <div class="cell" style="--pct:85"><div class="pct">85</div></div>
+            <div class="cell" style="--pct:62"><div class="pct">62</div></div>
+          </div>
+          <div class="output">
+            <div class="out-row"><div class="out-btn usb on">USB</div><div class="out-btn ble off">BLE</div></div>
+            <div class="slots"><div class="slot current">0</div><div class="slot bonded">1</div><div class="slot bonded">2</div><div class="slot">3</div><div class="slot">4</div></div>
+          </div>
+          <div class="caps-badge active"><div class="lock-shackle"></div><div class="lock-body"></div><div class="caps-text">CAPS</div></div>
+          <div class="mods"><div class="mod">CMD</div><div class="sep"></div><div class="mod">OPT</div><div class="sep"></div><div class="mod on">CTRL</div><div class="sep"></div><div class="mod">SHFT</div></div>
+        </div>
+      </div>
+
+      <div class="meta">
+        <p class="desc"><b>重点</b>：上下危险条纹、电池两侧竖向警示块、切角铭牌和黑色电池内圈。Caps 以金色激活态展示。<br>适合想要「明显朋克、有态度」的方向。</p>
+        <div class="chips">
+          <span class="chip"><i style="background:#8a9a82"></i>8A9A82</span>
+          <span class="chip"><i style="background:#e3b341"></i>E3B341</span>
+          <span class="chip"><i style="background:#14180f"></i>14180F</span>
+          <span class="chip"><i style="background:#a9b5a1"></i>A9B5A1</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- V4 -->
+    <article class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-index">V4 / FIELD TAG</div>
+          <h2>战地标签</h2>
+          <p class="tagline">浅莫兰迪绿 + 墨黑 + 少量旧金，靠排版和细线制造工业感。</p>
+          <div class="tags"><span class="tag">MINIMAL</span><span class="tag">RULER TICKS</span><span class="tag">STENCIL TAG</span></div>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="screen v4" role="img" aria-label="V4 战地标签主题预览" tabindex="0">
+          <div class="deco"></div>
+          <div class="wpm-bars"></div>
+          <div class="wpm-num">42</div>
+          <div class="wpm-name">SOFLE</div>
+          <div class="layer-name">BASE</div>
+          <div class="layer-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="battery">
+            <div class="cell" style="--pct:85"><div class="pct">85</div></div>
+            <div class="cell" style="--pct:62"><div class="pct">62</div></div>
+          </div>
+          <div class="output">
+            <div class="out-row"><div class="out-btn usb on">USB</div><div class="out-btn ble off">BLE</div></div>
+            <div class="slots"><div class="slot current">0</div><div class="slot bonded">1</div><div class="slot bonded">2</div><div class="slot">3</div><div class="slot">4</div></div>
+          </div>
+          <div class="caps-badge"><div class="lock-shackle"></div><div class="lock-body"></div><div class="caps-text">CAPS</div></div>
+          <div class="mods"><div class="mod">CMD</div><div class="sep"></div><div class="mod">OPT</div><div class="sep"></div><div class="mod on">CTRL</div><div class="sep"></div><div class="mod">SHFT</div></div>
+        </div>
+      </div>
+
+      <div class="meta">
+        <p class="desc"><b>重点</b>：浅绿底、墨黑层名条、旧金下划线和左侧刻度。几乎没有大面积金色，靠留白和字距撑起工业感。<br>适合想要「清爽一点、但仍然硬朗」的方向。</p>
+        <div class="chips">
+          <span class="chip"><i style="background:#a9b5a3"></i>A9B5A3</span>
+          <span class="chip"><i style="background:#b8892f"></i>B8892F</span>
+          <span class="chip"><i style="background:#222a24"></i>222A24</span>
+          <span class="chip"><i style="background:#f1efe4"></i>F1EFE4</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="footer">
+    <b>下一步</b>：先从四版里选一个主方向（或指出想混合的部分，例如 V1 的绿色 + V3 的危险条纹）。
+    确定后我会先做一版 1:1 的静态稿，再改 <code>display_colors.h</code> 和少量布局装饰，最后才编译固件。
+    复杂的纹理（网格、螺丝、切角）会在 LVGL 里用纯色块、细线和圆角近似实现，不影响刷新性能。
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.wpm-bars').forEach((host) => {
+    for (let i = 0; i < 26; i++) {
+      const b = document.createElement('div');
+      b.className = 'bar' + (i < 9 ? ' on' : '');
+      host.appendChild(b);
+    }
+  });
+</script>
+</body>
+</html>

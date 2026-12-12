@@ -9,6 +9,7 @@
 
 #include <fonts.h>
 #include "display_colors.h"
+#include "decorations.h"
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
@@ -123,7 +124,7 @@ static lv_obj_t *create_toggle_btn(lv_obj_t *parent, const char *text, int x) {
     lv_obj_t *btn = lv_obj_create(parent);
     lv_obj_set_size(btn, 56, 29);
     lv_obj_set_pos(btn, x, 0);
-    lv_obj_set_style_radius(btn, 6, LV_PART_MAIN);
+    lv_obj_set_style_radius(btn, 1, LV_PART_MAIN);
     lv_obj_set_style_pad_all(btn, 0, LV_PART_MAIN);
 
     lv_obj_t *label = lv_label_create(btn);
@@ -132,6 +133,8 @@ static lv_obj_t *create_toggle_btn(lv_obj_t *parent, const char *text, int x) {
     lv_obj_center(label);
     lv_obj_set_style_translate_y(label, 1, LV_PART_MAIN);
 
+    theme_chamfer_add(btn, THEME_CORNER_BOTTOM_RIGHT, 7);
+
     return btn;
 }
 
@@ -139,7 +142,7 @@ static lv_obj_t *create_slot_btn(lv_obj_t *parent, int index, int x, int width, 
     lv_obj_t *slot = lv_obj_create(parent);
     lv_obj_set_size(slot, width, 29);
     lv_obj_set_pos(slot, x, 33);
-    lv_obj_set_style_radius(slot, 6, LV_PART_MAIN);
+    lv_obj_set_style_radius(slot, 1, LV_PART_MAIN);
     lv_obj_set_style_bg_opa(slot, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_border_width(slot, 0, LV_PART_MAIN);
     lv_obj_set_style_pad_all(slot, 0, LV_PART_MAIN);
@@ -154,6 +157,8 @@ static lv_obj_t *create_slot_btn(lv_obj_t *parent, int index, int x, int width, 
         lv_obj_center(label);
         lv_obj_set_style_translate_y(label, 1, LV_PART_MAIN);
     }
+
+    theme_chamfer_add(slot, THEME_CORNER_BOTTOM_LEFT, 4);
 
     return slot;
 }

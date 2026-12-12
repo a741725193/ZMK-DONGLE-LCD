@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZMK-DONGLE-LCD · V3-B 朋克警示 · 最终预览</title>
+<style>
+  :root {
+    --bg: #5e6d59;
+    --ink: #12160e;
+    --gold: #e3b341;
+    --gold-soft: #f0cf7a;
+    --bar-off: #4b5946;
+    --dot-off: #3d4938;
+    --batt-ring: #2a3228;
+    --disc: #394236;
+    --disc-ring: #4a5547;
+    --mod-off: #c6d0bc;
+    --slot-conf: #a9b5a1;
+    --slot-conf-text: #12160e;
+    --slot-off-text: #94a088;
+    --dim: #8b957f;
+    --label: #94a088;
+    --low: #fbbf24;
+    --low-ring: #6b5a24;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    padding: 34px 26px 56px;
+    background:
+      radial-gradient(900px 520px at 16% 0%, #27331f 0%, transparent 60%),
+      radial-gradient(800px 520px at 100% 100%, #2b2414 0%, transparent 55%),
+      #0e110d;
+    color: #eae5d3;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 1180px; display: flex; gap: 42px; align-items: flex-start; }
+  .preview-col { flex: 0 0 auto; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 12px; border-radius: 999px;
+    border: 1px solid rgba(227,179,65,.4);
+    background: rgba(227,179,65,.09);
+    color: #e8c46a; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase;
+  }
+  h1 { margin: 14px 0 7px; font-size: 25px; line-height: 1.25; font-weight: 650; }
+  h1 em { color: var(--gold); font-style: normal; }
+  .sub { margin: 0 0 22px; max-width: 700px; color: #a3a692; font-size: 13px; line-height: 1.7; }
+  .sub b { color: #eae5d3; font-weight: 600; }
+
+  .stage {
+    --s: 3;
+    width: calc(240px * var(--s));
+    height: calc(280px * var(--s));
+    max-width: 100%;
+    position: relative;
+    border-radius: 10px;
+    padding: 0;
+    filter: drop-shadow(0 24px 55px rgba(0,0,0,.55));
+  }
+  .screen {
+    width: 240px; height: 280px;
+    position: relative; overflow: hidden;
+    background: var(--bg);
+    transform: scale(var(--s));
+    transform-origin: top left;
+    font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  }
+
+  /* hazard tape */
+  .screen::before {
+    content: "";
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left top / 100% 6px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) left 114px / 6px 62px no-repeat,
+      repeating-linear-gradient(45deg, var(--ink) 0 4px, var(--gold) 4px 8px) right 114px / 6px 62px no-repeat;
+  }
+
+  .wpm-bars {
+    position: absolute; left: 17px; top: 8px; z-index: 1;
+    width: 206px; height: 62px;
+    display: flex; gap: 2px; align-items: stretch;
+  }
+  .bar { flex: 0 0 6px; height: 62px; background: var(--bar-off); }
+  .bar.on { background: var(--gold); }
+
+  .wpm-num {
+    position: absolute; left: 10px; top: 8px; z-index: 2;
+    padding: 0 10px 0 5px;
+    background: var(--ink); color: var(--gold);
+    font-size: 31px; font-weight: 650; line-height: 1.25; letter-spacing: -.03em;
+    border: 1px solid var(--gold);
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 86% 100%, 0 100%);
+  }
+  .wpm-name {
+    position: absolute; left: 98px; top: 8px; z-index: 2;
+    width: 132px; height: 28px;
+    background: var(--gold); color: var(--ink);
+    font-size: 24px; font-weight: 750; line-height: 28px; text-align: center;
+    letter-spacing: .06em; white-space: nowrap; overflow: hidden;
+    clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+  }
+  .layer-name {
+    position: absolute; left: 10px; top: 70px; z-index: 1;
+    width: 220px; height: 28px;
+    background: var(--ink); color: var(--gold);
+    font-size: 24px; font-weight: 600; line-height: 28px; text-align: center;
+    letter-spacing: .2em; white-space: nowrap; overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, 98.5% 100%, 0 100%);
+  }
+  .layer-dots {
+    position: absolute; left: 10px; top: 102px; z-index: 1;
+    width: 220px; height: 6px; display: flex; gap: 3px;
+  }
+  .dot { flex: 1 1 0; height: 6px; border-radius: 3px; background: var(--dot-off); }
+  .dot.on { background: var(--gold); }
+
+  .battery { position: absolute; left: 54px; top: 114px; width: 132px; height: 62px; z-index: 1; }
+  .cell {
+    position: absolute; top: 2px;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: conic-gradient(var(--gold) calc(var(--pct) * 1%), var(--batt-ring) 0);
+  }
+  .cell:nth-child(1) { left: 0; }
+  .cell:nth-child(2) { left: 66px; }
+  .cell::after {
+    content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--ink);
+  }
+  .cell .pct {
+    position: absolute; inset: 0; z-index: 2;
+    display: grid; place-items: center;
+    color: var(--gold); font-size: 24px; font-weight: 650; letter-spacing: -.02em;
+  }
+  .cell.low { background: conic-gradient(var(--low) calc(var(--pct) * 1%), var(--low-ring) 0); }
+  .cell.low .pct { color: var(--low); }
+  .cell.disc { background: conic-gradient(var(--disc) 0 100%); }
+  .cell.disc::after { inset: 2px; }
+  .cell.disc .pct { color: var(--label); }
+
+  .output { position: absolute; left: 8px; top: 182px; width: 116px; height: 62px; z-index: 1; }
+  .out-row { display: flex; gap: 2px; height: 29px; }
+  .out-btn {
+    width: 56px; height: 29px;
+    display: grid; place-items: center;
+    font-size: 20px; font-weight: 650; line-height: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 86% 100%, 0 100%);
+    user-select: none; cursor: pointer;
+  }
+  .out-btn.usb.on { background: var(--gold); color: var(--ink); }
+  .out-btn.usb.off { background: transparent; border: 2px solid var(--dim); color: var(--dim); font-weight: 500; }
+  .out-btn.ble.on { background: var(--gold); color: var(--ink); }
+  .out-btn.ble.off { background: transparent; border: 2px solid var(--gold); color: var(--gold); font-weight: 500; }
+  .slots { display: flex; gap: 2px; margin-top: 4px; height: 29px; }
+  .slot {
+    flex: 1 1 0; height: 29px;
+    display: grid; place-items: center;
+    font-size: 20px;
+    background: var(--ink); color: var(--slot-off-text);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 10% 100%);
+    user-select: none; cursor: pointer;
+  }
+  .slot.current { background: var(--gold); color: var(--ink); font-weight: 700; }
+  .slot.bonded { background: var(--slot-conf); color: var(--slot-conf-text); font-weight: 650; }
+
+  .caps-badge {
+    position: absolute; left: 148px; top: 182px; z-index: 1;
+    width: 84px; height: 60px;
+    border: 2px solid var(--gold); background: var(--ink); color: var(--gold);
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
+    cursor: pointer; user-select: none;
+  }
+  .caps-badge.active { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .lock-shackle {
+    position: absolute; left: 31px; top: -1px;
+    width: 14px; height: 12px;
+    border: 2px solid currentColor; border-radius: 6px;
+  }
+  .lock-body {
+    position: absolute; left: 27px; top: 9px;
+    width: 22px; height: 14px;
+    border: 2px solid currentColor; border-radius: 3px; background: var(--ink);
+  }
+  .caps-badge.active .lock-body { background: var(--gold); }
+  .caps-text {
+    position: absolute; left: 0; right: 0; bottom: 1px;
+    text-align: center; font-size: 24px; font-weight: 700; letter-spacing: .04em; line-height: 1;
+  }
+
+  .mods {
+    position: absolute; left: 5px; top: 252px; z-index: 1;
+    width: 230px; height: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    letter-spacing: .06em;
+  }
+  .mod {
+    font-size: 20px; line-height: 1; color: var(--mod-off);
+    user-select: none; cursor: pointer; transition: color .12s;
+  }
+  .mod.on { color: var(--gold); font-weight: 650; }
+  .sep { width: 2px; height: 24px; flex: 0 0 2px; background: var(--ink); }
+
+  .screen-off {
+    position: absolute; inset: 0; z-index: 40; background: #050807;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .screen-off.on { opacity: 1; pointer-events: auto; }
+
+  .legend { display: flex; gap: 15px; flex-wrap: wrap; color: #8f9583; font-size: 12px; margin-top: 16px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  .controls { flex: 1 1 360px; min-width: 320px; padding-top: 4px; }
+  .panel {
+    border: 1px solid #262b22;
+    background: linear-gradient(180deg, #161a13 0%, #10130e 100%);
+    border-radius: 15px; padding: 17px 17px 19px; margin-bottom: 13px;
+  }
+  .panel h2 {
+    margin: 0 0 13px; font-size: 11.5px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; color: #e0bd6e;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-bottom: 11px; }
+  .row:last-child { margin-bottom: 0; }
+  .grow { flex: 1 1 150px; }
+  label.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: #d6dccb; cursor: pointer; }
+  input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--gold); }
+  button {
+    border: 1px solid #343a2c; background: #1c2118; color: #dbe0cf;
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  button:hover { border-color: #4d563f; background: #242b1e; }
+  button.active { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 650; }
+  input[type="range"] { width: 100%; accent-color: var(--gold); }
+  .text-input {
+    width: 150px; border: 1px solid #343a2c; background: #0d110b; color: #eae5d3;
+    border-radius: 8px; padding: 7px 10px; font-size: 13px;
+  }
+  .text-input::placeholder { color: #5f6a55; }
+  .note { color: #8f9583; font-size: 12.5px; line-height: 1.7; }
+  .key { color: #e8c46a; font-weight: 600; }
+  .mini-label { color: #7f8975; font-size: 12px; min-width: 44px; }
+  .state-pill {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(227,179,65,.12); color: #e8c46a;
+    border: 1px solid rgba(227,179,65,.32);
+  }
+  .badge-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .palette { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; }
+  .palette-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #bfc5b2; }
+  .palette-item i { width: 16px; height: 16px; border-radius: 4px; flex: 0 0 16px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.28); }
+  .palette-item code { margin-left: auto; color: #747f68; font-size: 11px; }
+
+  @media (max-width: 1100px) {
+    .wrap { flex-direction: column; align-items: center; }
+    .preview-col { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .sub { text-align: center; }
+    .controls { width: 100%; max-width: 760px; }
+  }
+  @media (max-width: 800px) {
+    body { padding: 22px 12px 44px; }
+    .stage { --s: 2.2; }
+  }
+  @media (max-width: 600px) {
+    .stage { --s: 1.55; }
+  }
+  @media (max-width: 420px) {
+    .stage { --s: 1.3; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="preview-col">
+    <span class="eyebrow">V3-B · final preview</span>
+    <h1>朋克警示 · <em>#5E6D59</em></h1>
+    <p class="sub">
+      固件实现前的最终交互稿。背景、金黄、黑铭牌、危险条纹、切角与代码里的
+      <b>display_colors.h</b> / <b>decorations.c</b> 一致；点击屏幕或右侧面板切换状态。
+    </p>
+
+    <div class="stage" id="stage">
+      <div class="screen" id="screen">
+        <div class="wpm-bars" id="wpmBars"></div>
+        <div class="wpm-num" id="wpmNum">42</div>
+        <div class="wpm-name" id="wpmName">SOFLE</div>
+        <div class="layer-name" id="layerName">BASE</div>
+        <div class="layer-dots" id="layerDots">
+          <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+
+        <div class="battery">
+          <div class="cell" id="cell0" style="--pct:85"><div class="pct">85</div></div>
+          <div class="cell" id="cell1" style="--pct:62"><div class="pct">62</div></div>
+        </div>
+
+        <div class="output">
+          <div class="out-row">
+            <div class="out-btn usb on" id="usbBtn">USB</div>
+            <div class="out-btn ble off" id="bleBtn">BLE</div>
+          </div>
+          <div class="slots" id="slots">
+            <div class="slot current">0</div>
+            <div class="slot bonded">1</div>
+            <div class="slot bonded">2</div>
+            <div class="slot">3</div>
+            <div class="slot">4</div>
+          </div>
+        </div>
+
+        <div class="caps-badge" id="capsBadge">
+          <div class="lock-shackle"></div><div class="lock-body"></div>
+          <div class="caps-text">CAPS</div>
+        </div>
+
+        <div class="mods" id="mods">
+          <div class="mod">CMD</div><div class="sep"></div>
+          <div class="mod">OPT</div><div class="sep"></div>
+          <div class="mod on">CTRL</div><div class="sep"></div>
+          <div class="mod">SHFT</div>
+        </div>
+
+        <div class="screen-off" id="screenOff"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--gold)"></span>金黄 / 激活</span>
+      <span><span class="swatch" style="background:var(--ink)"></span>黑铭牌</span>
+      <span><span class="swatch" style="background:var(--slot-conf)"></span>已配置通道</span>
+      <span><span class="swatch" style="background:var(--low)"></span>低电量</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="panel">
+      <div class="badge-line">
+        <h2 style="margin:0">状态模拟</h2>
+        <span class="state-pill" id="statePill">USB · PROFILE 0</span>
+      </div>
+      <div class="row">
+        <span class="mini-label">WPM</span>
+        <input class="grow" type="range" id="wpmSlider" min="0" max="120" value="42">
+        <span class="note" style="min-width:34px;text-align:right" id="wpmValue">42</span>
+      </div>
+      <div class="row">
+        <span class="mini-label">层</span>
+        <div class="grow" style="display:flex;gap:7px;flex-wrap:wrap" id="layerButtons">
+          <button data-layer="0" class="active">BASE</button>
+          <button data-layer="1">LOWER</button>
+          <button data-layer="2">RAISE</button>
+          <button data-layer="3">ADJUST</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="mini-label">名字</span>
+        <input class="text-input" id="customName" placeholder="自定义名字（可留空）">
+        <input class="text-input" id="keyboardName" value="SOFLE" aria-label="键盘名字">
+      </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="capsToggle"> Caps Lock 激活</label>
+        <label class="toggle"><input type="checkbox" id="blankToggle"> 模拟空闲熄屏</label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>输出 / 通道</h2>
+      <div class="row">
+        <button id="usbToggle" class="active">USB</button>
+        <button id="bleToggle">BLE</button>
+        <span class="note" id="outputNote">USB 已连接</span>
+      </div>
+      <div class="row">
+        <span class="mini-label">当前</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap" id="profileButtons">
+          <button data-profile="0" class="active">0</button>
+          <button data-profile="1">1</button>
+          <button data-profile="2">2</button>
+          <button data-profile="3">3</button>
+          <button data-profile="4">4</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="mini-label">已配置</span>
+        <label class="toggle"><input type="checkbox" data-bonded="0" checked> 0</label>
+        <label class="toggle"><input type="checkbox" data-bonded="1" checked> 1</label>
+        <label class="toggle"><input type="checkbox" data-bonded="2" checked> 2</label>
+        <label class="toggle"><input type="checkbox" data-bonded="3"> 3</label>
+        <label class="toggle"><input type="checkbox" data-bonded="4"> 4</label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>左右半身电量</h2>
+      <div class="row">
+        <span class="mini-label">左 85%</span>
+        <input class="grow" type="range" id="batt0" min="0" max="100" value="85">
+        <label class="toggle"><input type="checkbox" id="conn0" checked> 连接</label>
+      </div>
+      <div class="row">
+        <span class="mini-label">右 62%</span>
+        <input class="grow" type="range" id="batt1" min="0" max="100" value="62">
+        <label class="toggle"><input type="checkbox" id="conn1" checked> 连接</label>
+      </div>
+      <div class="note">低于 20% 时电池环和数字转为琥珀色；断开时细灰环 + 黑色内盘。</div>
+    </div>
+
+    <div class="panel">
+      <h2>配色（固件实际值）</h2>
+      <div class="palette">
+        <span class="palette-item"><i style="background:#5e6d59"></i>背景<code>#5E6D59</code></span>
+        <span class="palette-item"><i style="background:#e3b341"></i>金黄<code>#E3B341</code></span>
+        <span class="palette-item"><i style="background:#12160e"></i>黑铭牌<code>#12160E</code></span>
+        <span class="palette-item"><i style="background:#4b5946"></i>WPM 未激活<code>#4B5946</code></span>
+        <span class="palette-item"><i style="background:#a9b5a1"></i>已配置通道<code>#A9B5A1</code></span>
+        <span class="palette-item"><i style="background:#fbbf24"></i>低电量<code>#FBBF24</code></span>
+      </div>
+      <div class="note" style="margin-top:11px">
+        点击 CMD / OPT / CTRL / SHFT 可单独切换修饰键高亮；WPM 柱、层点、通道、Caps 都会实时变化。
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>实现说明</h2>
+      <div class="note">
+        <p><span class="key">危险条纹</span>：用 8×8 RGB565 的平铺贴图实现，不增加子对象；顶部 6px、底部 4px、电池两侧 6×62。</p>
+        <p><span class="key">切角</span>：在对象绘制完成后用背景色三角形盖住角部，42 铭牌、名字带、层名条、按钮、通道、Caps 都已加。</p>
+        <p><span class="key">电量</span>：圆形内部改为黑色实心盘，数字金黄；低电量变琥珀，断开变细灰环。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const barCount = 26;
+  document.querySelectorAll('#wpmBars').forEach((host) => {
+    for (let i = 0; i < barCount; i++) {
+      const b = document.createElement('div');
+      b.className = 'bar';
+      host.appendChild(b);
+    }
+  });
+
+  const bars = Array.from(document.querySelectorAll('.bar'));
+  const wpmSlider = document.getElementById('wpmSlider');
+  const wpmNum = document.getElementById('wpmNum');
+  const wpmValue = document.getElementById('wpmValue');
+  const statePill = document.getElementById('statePill');
+
+  let usb = true;
+  let currentProfile = 0;
+  const configured = [true, true, true, false, false];
+
+  function renderWpm() {
+    const wpm = Number(wpmSlider.value);
+    wpmNum.textContent = String(wpm);
+    wpmValue.textContent = String(wpm);
+    const on = Math.floor(wpm * barCount / 120);
+    bars.forEach((b, i) => b.classList.toggle('on', i < on));
+  }
+  wpmSlider.addEventListener('input', renderWpm);
+  renderWpm();
+
+  const capsToggle = document.getElementById('capsToggle');
+  const capsBadge = document.getElementById('capsBadge');
+  function renderCaps() { capsBadge.classList.toggle('active', capsToggle.checked); }
+  capsToggle.addEventListener('change', renderCaps);
+  capsBadge.addEventListener('click', () => { capsToggle.checked = !capsToggle.checked; renderCaps(); });
+
+  const customName = document.getElementById('customName');
+  const keyboardName = document.getElementById('keyboardName');
+  const wpmName = document.getElementById('wpmName');
+  function renderName() {
+    const name = customName.value.trim() || keyboardName.value.trim();
+    wpmName.textContent = name || '';
+    wpmName.style.display = name ? 'block' : 'none';
+  }
+  customName.addEventListener('input', renderName);
+  keyboardName.addEventListener('input', renderName);
+  renderName();
+
+  const usbBtn = document.getElementById('usbBtn');
+  const bleBtn = document.getElementById('bleBtn');
+  function renderTransport() {
+    usbBtn.classList.toggle('on', usb);
+    usbBtn.classList.toggle('off', !usb);
+    bleBtn.classList.toggle('on', !usb);
+    bleBtn.classList.toggle('off', usb);
+    document.getElementById('usbToggle').classList.toggle('active', usb);
+    document.getElementById('bleToggle').classList.toggle('active', !usb);
+    document.getElementById('outputNote').textContent = usb ? 'USB 已连接' : 'BLE 已连接';
+    updatePill();
+  }
+  document.getElementById('usbToggle').addEventListener('click', () => { usb = true; renderTransport(); });
+  document.getElementById('bleToggle').addEventListener('click', () => { usb = false; renderTransport(); });
+  usbBtn.addEventListener('click', () => { usb = true; renderTransport(); });
+  bleBtn.addEventListener('click', () => { usb = false; renderTransport(); });
+
+  const slots = Array.from(document.querySelectorAll('#slots .slot'));
+  function renderProfiles() {
+    slots.forEach((slot, i) => {
+      slot.classList.remove('current', 'bonded');
+      if (i === currentProfile) slot.classList.add('current');
+      else if (configured[i]) slot.classList.add('bonded');
+    });
+    document.querySelectorAll('#profileButtons button').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.profile) === currentProfile);
+    });
+    updatePill();
+  }
+  function selectProfile(p) { currentProfile = p; renderProfiles(); }
+  document.getElementById('profileButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-profile]');
+    if (btn) selectProfile(Number(btn.dataset.profile));
+  });
+  slots.forEach((slot, i) => slot.addEventListener('click', () => selectProfile(i)));
+  document.getElementById('slots').addEventListener('change', (e) => {
+    const cb = e.target.closest('input[data-bonded]');
+    if (!cb) return;
+    configured[Number(cb.dataset.bonded)] = cb.checked;
+    renderProfiles();
+  });
+
+  function updatePill() {
+    statePill.textContent = (usb ? 'USB' : 'BLE') + ' · PROFILE ' + currentProfile;
+  }
+
+  const batteryState = [{ level: 85, connected: true }, { level: 62, connected: true }];
+  function renderCell(index) {
+    const cell = document.getElementById('cell' + index);
+    const state = batteryState[index];
+    cell.style.setProperty('--pct', state.level);
+    cell.classList.toggle('disc', !state.connected);
+    cell.classList.toggle('low', state.connected && state.level <= 20);
+    cell.querySelector('.pct').textContent = state.connected ? state.level : '-';
+  }
+  [0, 1].forEach((i) => {
+    const slider = document.getElementById('batt' + i);
+    const toggle = document.getElementById('conn' + i);
+    slider.addEventListener('input', () => {
+      batteryState[i].level = Number(slider.value);
+      slider.parentElement.querySelector('.mini-label').textContent =
+        (i === 0 ? '左 ' : '右 ') + slider.value + '%';
+      renderCell(i);
+    });
+    toggle.addEventListener('change', () => {
+      batteryState[i].connected = toggle.checked;
+      renderCell(i);
+    });
+    renderCell(i);
+  });
+
+  const layerNames = ['BASE', 'LOWER', 'RAISE', 'ADJUST'];
+  const layerName = document.getElementById('layerName');
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  document.getElementById('layerButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-layer]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.layer);
+    layerName.textContent = layerNames[idx];
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    document.querySelectorAll('#layerButtons button').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.layer) === idx);
+    });
+  });
+
+  document.querySelectorAll('.mod').forEach((m) => {
+    m.addEventListener('click', () => m.classList.toggle('on'));
+  });
+
+  const blankToggle = document.getElementById('blankToggle');
+  const screenOff = document.getElementById('screenOff');
+  blankToggle.addEventListener('change', () => {
+    screenOff.classList.toggle('on', blankToggle.checked);
+  });
+  screenOff.addEventListener('click', () => {
+    blankToggle.checked = false;
+    screenOff.classList.remove('on');
+  });
+
+  renderTransport();
+  renderProfiles();
+  renderCaps();
+</script>
+</body>
+</html>
