@@ -40,6 +40,8 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM)
     ${ZMK_DONGLE_LCD_ROOT}/src/display/brightness.c
     ${ZMK_DONGLE_LCD_ROOT}/src/display/orientation.c
     ${ZMK_DONGLE_LCD_ROOT}/src/ui/modifier_order.c
+    ${ZMK_DONGLE_LCD_ROOT}/src/events/split_central_status_changed.c
+    ${ZMK_DONGLE_LCD_ROOT}/src/split/bluetooth/central_status_changed_observer.c
     ${UI_SOURCES}
     ${FONT_SOURCES}
   )
