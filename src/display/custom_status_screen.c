@@ -8,6 +8,7 @@
  * status screen is compiled directly.
  */
 #include <lvgl.h>
+#include <zephyr/sys/util.h>
 
 #include <zmk/ble.h>
 
