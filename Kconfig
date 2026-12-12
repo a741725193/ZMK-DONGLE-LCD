@@ -88,6 +88,16 @@ config ZMK_DONGLE_LCD_PORTRAIT_ORIENTATION
       its own disp_set_orientation(), overriding the prospector_adapter
       module's landscape definition.
 
+config ZMK_DONGLE_LCD_USER_NAME
+    string "Custom name shown in the WPM area"
+    default ""
+    depends on ZMK_DISPLAY
+    help
+      Optional name shown at the top-right of the WPM area. If empty, the
+      value of CONFIG_ZMK_KEYBOARD_NAME is used. If that is also empty, no
+      name is displayed. The name uses the same font size as the layer name
+      strip.
+
 config ZMK_DONGLE_LCD_PORTRAIT_MINIMAL
     bool "Minimal portrait 240x280 bring-up screen"
     default n
