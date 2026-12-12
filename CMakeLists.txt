@@ -8,6 +8,11 @@
 # compiled by boards/shields/dongle-lcd/CMakeLists.txt when the dongle-lcd
 # shield is used.
 
+# The module's own sources need the ZMK app headers (zmk/ble.h, zmk/display.h)
+# as well as this module's include/ directory.
+zephyr_include_directories(${APPLICATION_SOURCE_DIR}/include)
+zephyr_include_directories(include)
+
 zephyr_library()
 
 if(CONFIG_ZMK_BATTERY_RGB)
