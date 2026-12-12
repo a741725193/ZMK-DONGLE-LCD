@@ -12,7 +12,9 @@
  * turns the panel and the backlight back on.
  *
  * display_blanking_on() sends DISP_OFF, so the static image is not left driven
- * for hours, which also reduces the risk of LCD image sticking.
+ * for hours, which also reduces the risk of LCD image sticking. The blank /
+ * unblank work runs on the ZMK display work queue so it is serialized with
+ * the LVGL flush path on the same SPI bus.
  */
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
@@ -22,6 +24,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
 
+#include <zmk/display.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/position_state_changed.h>
 #include <zmk/events/sensor_event.h>
@@ -30,18 +33,44 @@ static const struct device *display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 static const struct device *pwm_leds = DEVICE_DT_GET_ONE(pwm_leds);
 #define DISP_BL DT_NODE_CHILD_IDX(DT_NODELABEL(disp_bl))
 
+#ifndef CONFIG_PROSPECTOR_FIXED_BRIGHTNESS
+#define CONFIG_PROSPECTOR_FIXED_BRIGHTNESS 100
+#endif
+
 static atomic_t screen_off;
 
 static void idle_work_cb(struct k_work *work);
+static void blank_work_cb(struct k_work *work);
 static void wake_work_cb(struct k_work *work);
 
 K_WORK_DELAYABLE_DEFINE(idle_work, idle_work_cb);
+K_WORK_DEFINE(blank_work, blank_work_cb);
 K_WORK_DEFINE(wake_work, wake_work_cb);
+
+static void submit_to_display_queue(struct k_work *work) {
+    struct k_work_q *queue = zmk_display_work_q();
+
+    if (queue != NULL) {
+        k_work_submit_to_queue(queue, work);
+    } else {
+        k_work_submit(work);
+    }
+}
 
 static void idle_work_cb(struct k_work *work) {
     ARG_UNUSED(work);
 
     if (!atomic_cas(&screen_off, 0, 1)) {
+        return;
+    }
+
+    submit_to_display_queue(&blank_work);
+}
+
+static void blank_work_cb(struct k_work *work) {
+    ARG_UNUSED(work);
+
+    if (!atomic_get(&screen_off)) {
         return;
     }
 
@@ -76,7 +105,7 @@ static void note_activity(void) {
                       K_MSEC(CONFIG_ZMK_DONGLE_LCD_IDLE_TIMEOUT_MS));
 
     if (atomic_get(&screen_off)) {
-        k_work_submit(&wake_work);
+        submit_to_display_queue(&wake_work);
     }
 }
 
