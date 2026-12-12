@@ -44,3 +44,11 @@ if(CONFIG_ZMK_DONGLE_LCD_PORTRAIT_ORIENTATION)
     src/portrait_minimal/portrait_orientation.c
   )
 endif()
+
+# Blank the panel and switch the backlight off after inactivity, then wake on
+# split key, trackball / touchpad and encoder activity.
+if(CONFIG_ZMK_DONGLE_LCD_DISPLAY_IDLE)
+  target_sources(app PRIVATE
+    src/display_idle.c
+  )
+endif()
