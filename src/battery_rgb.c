@@ -39,6 +39,8 @@
 #include <zmk/split/transport/central.h>
 #include <zmk/usb.h>
 
+#include "battery_rgb.h"
+
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #define BATTERY_RGB_NODE DT_NODELABEL(battery_rgb)
@@ -56,6 +58,7 @@ static bool battery_reported[ZMK_SPLIT_BLE_PERIPHERAL_COUNT];
 
 static struct k_work_delayable render_work;
 static bool battery_rgb_ready;
+static bool suspended;
 static bool blink_phase = true;
 static uint8_t breath_level = 8;
 static int8_t breath_dir = 1;
@@ -198,6 +201,12 @@ static void render_work_cb(struct k_work *work) {
         return;
     }
 
+    if (suspended) {
+        /* Make sure an in-flight render does not leave the chain lit. */
+        led_strip_update_rgb(led, pixels, chain);
+        return;
+    }
+
     bool connected[ZMK_SPLIT_BLE_PERIPHERAL_COUNT] = {false};
     int connected_count = get_connected_sources(connected);
 
@@ -264,10 +273,35 @@ static void render_work_cb(struct k_work *work) {
 }
 
 static void schedule_render(void) {
-    if (!battery_rgb_ready) {
+    if (!battery_rgb_ready || suspended) {
         return;
     }
     k_work_reschedule(&render_work, K_NO_WAIT);
+}
+
+void zmk_battery_rgb_set_suspended(bool value) {
+    suspended = value;
+
+    if (!battery_rgb_ready) {
+        return;
+    }
+
+    if (value) {
+        const struct device *led = DEVICE_DT_GET(BATTERY_RGB_NODE);
+        const uint8_t chain = DT_PROP(BATTERY_RGB_NODE, chain_length);
+        struct led_rgb off[MAX_LEDS] = {0};
+
+        k_work_cancel_delayable(&render_work);
+
+        if (device_is_ready(led)) {
+            led_strip_update_rgb(led, off, chain);
+        }
+    } else {
+        blink_phase = true;
+        breath_level = 8;
+        breath_dir = 1;
+        schedule_render();
+    }
 }
 
 #if IS_ENABLED(CONFIG_BT)
