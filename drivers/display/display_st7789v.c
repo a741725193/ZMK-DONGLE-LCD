@@ -91,6 +91,17 @@ static int st7789v_exit_sleep(const struct device *dev)
 	return ret;
 }
 
+/*
+ * ST7789V reset timing (datasheet 7.4.5, table 8):
+ *   - RESX low pulse: at least 10 us;
+ *   - reset cancel time after RESX is released: 5 ms when the reset happens
+ *     in Sleep In mode, but 120 ms when it happens in Sleep Out mode;
+ *   - SWRESET needs the same 120 ms;
+ *   - note 7: SLPOUT must not be sent until 120 ms after RESX release.
+ */
+#define ST7789V_RESET_PULSE_MS  10
+#define ST7789V_RESET_CANCEL_MS 120
+
 static int st7789v_reset_display(const struct device *dev)
 {
 	const struct st7789v_config *config = dev->config;
@@ -99,19 +110,32 @@ static int st7789v_reset_display(const struct device *dev)
 	LOG_DBG("Resetting display");
 
 	k_sleep(K_MSEC(1));
-	ret = mipi_dbi_reset(config->mipi_dbi, 6);
+	ret = mipi_dbi_reset(config->mipi_dbi, ST7789V_RESET_PULSE_MS);
 	if (ret == -ENOTSUP) {
-		/* Send software reset command */
+		/* No reset GPIO: send software reset command */
 		ret = st7789v_transmit(dev, ST7789V_CMD_SW_RESET, NULL, 0);
 		if (ret < 0) {
 			return ret;
 		}
-		k_sleep(K_MSEC(5));
-	} else {
-		k_sleep(K_MSEC(20));
+	} else if (ret < 0) {
+		return ret;
 	}
 
-	return ret;
+	/*
+	 * Always wait the full reset cancel time.
+	 *
+	 * A cold boot starts with the panel in Sleep In mode, where 5 ms is
+	 * enough, so Zephyr's original 20 ms post-reset delay worked. After
+	 * flashing over UF2 the MCU resets while the panel stays powered and
+	 * is still in Sleep Out mode from the previous firmware: the reset
+	 * then needs 120 ms and the old 20 ms wait made the SLPOUT (sent about
+	 * 25 ms after RESX release) be ignored, leaving the screen dark until
+	 * the next reset - at which point the panel was in Sleep In mode again
+	 * and the short wait happened to be sufficient.
+	 */
+	k_sleep(K_MSEC(ST7789V_RESET_CANCEL_MS));
+
+	return 0;
 }
 
 static int st7789v_blanking_on(const struct device *dev)

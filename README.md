@@ -180,6 +180,18 @@ config/mykeyboard_dongle.conf   # dongle 专用（可选）
 
 其他板子需要在 `boards/shields/dongle-lcd/boards/` 下增加对应 overlay。
 
+### 刷机后第一次启动屏幕不亮（ST7789 热复位时序）
+
+UF2 刷机完成后 MCU 复位，但面板不断电，仍处于上一固件留下的 Sleep Out 状态。
+ST7789V 在 Sleep Out 状态下被 RESX 复位后需要 **120 ms** 的 reset cancel 时间，
+且 120 ms 内不能发 SLPOUT。旧驱动复位后只等 20 ms，SLPOUT 被忽略、面板留在
+Sleep In，所以屏幕黑屏；再按一次 reset 时面板已在 Sleep In（reset cancel 只需
+5 ms），于是又能显示。
+
+`drivers/display/display_st7789v.c` 现在在 `st7789v_reset_display()` 里复位后固定
+等待 120 ms（`ST7789V_RESET_CANCEL_MS`，软件复位同样等待 120 ms），
+冷启动和 UF2 刷机后的第一次启动都会直接显示。
+
 ---
 
 ## 8. 旧主题
